@@ -1177,7 +1177,7 @@ html.atk-open .float-chip{animation-play-state:paused}
       <button type="button" class="g-switch" id="gMuteSwitch" role="switch" aria-checked="false" aria-label="Mute automatic speech bubbles"></button></div>
     <div class="g-toggle"><span>Calm animation<small>Less movement, no particles</small></span>
       <button type="button" class="g-switch" id="gCalmSwitch" role="switch" aria-checked="false" aria-label="Calm animation"></button></div>
-    <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you after ~5 min of use — with no warning</small></span>
+    <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
     <div class="g-toggle"><span>Hide Guardian<small>Use the shield button to bring me back</small></span>
       <button type="button" class="g-switch" id="gHideSwitch" role="switch" aria-checked="false" aria-label="Hide Cyber Guardian"></button></div>
@@ -5899,7 +5899,8 @@ var DIFFS = {
 function atkProfile(){
   if(!profile.attack || typeof profile.attack !== "object") profile.attack = {};
   var a = profile.attack, d = { best:0, bestByDiff:{}, played:0, survived:0,
-    unlocked:["beginner"], cleared:{}, auto:true, snoozeUntil:0, never:false };
+    unlocked:["beginner"], cleared:{}, auto:true, snoozeUntil:0, never:false,
+    cooldownUntil:0 };
   for(var k in d) if(a[k] === undefined) a[k] = d[k];
   return a;
 }
@@ -5967,7 +5968,26 @@ function detectFlags(text){
 var S = null;               /* active attack state */
 var setupSel = { diff:"beginner", persona:"random", engine:"builtin" };
 var playedThisSession = false, spawnedThisSession = false;
-var activeSec = 0, spawnThreshold = 300, lastInteract = Date.now();
+/* Auto-spawn cycle: a random 40–60s of active use, then — once an attack
+   ends — a cooldown of at least 10 minutes before the next cycle can count
+   up again. cooldownUntil lives in the profile, which saveProfile() keeps
+   in localStorage, so reloading the page never resets the cooldown.
+   Manual launch never checks any of this and always works immediately. */
+var SPAWN_MIN_SEC = 40, SPAWN_MAX_SEC = 60;
+var COOLDOWN_MS = 10 * 60 * 1000;
+function randomSpawnThreshold(){
+  return SPAWN_MIN_SEC + Math.floor(Math.random() * (SPAWN_MAX_SEC - SPAWN_MIN_SEC + 1));
+}
+var activeSec = 0, spawnThreshold = randomSpawnThreshold(), lastInteract = Date.now();
+function resetSpawnCycle(){ activeSec = 0; spawnThreshold = randomSpawnThreshold(); }
+function cooldownRemainingMs(){
+  return Math.max(0, (atkProfile().cooldownUntil || 0) - Date.now());
+}
+function startCooldown(){
+  atkProfile().cooldownUntil = Date.now() + COOLDOWN_MS;
+  resetSpawnCycle();
+  saveProfile();
+}
 
 function el(id){ return document.getElementById(id); }
 function nowTime(){
@@ -5999,9 +6019,14 @@ function buildDom(){
 function openOverlay(){ buildDom(); document.documentElement.classList.add("atk-open");
   el("attackOverlay").classList.add("show"); }
 function closeOverlay(){
+  var abandonedAttack = !!(S && !S.ended);
   var ov = el("attackOverlay"); if(ov) ov.classList.remove("show");
   document.documentElement.classList.remove("atk-open");
   clearIdle(); S = null;
+  /* Backing out of a live attack also starts the 10-minute cooldown, so the
+     next ambush can't land moments later. Closing setup/debrief does not:
+     the debrief path already started the cooldown in endAttack(). */
+  if(abandonedAttack) startCooldown();
 }
 function phoneHead(title, sub, avatarHtml, chatMode){
   return '<div class="atk-head">' +
@@ -6046,7 +6071,7 @@ function renderSetup(){
     '<div class="atk-rules">' +
       '<div>💬 <span>They will push back hard when you try to disengage. Hold your line until they give up.</span></div>' +
       '<div>🛑 <span><b>Never type a real OTP, PIN or password.</b> Code-like numbers are blocked before sending — and count as caught, like real life.</span></div>' +
-      '<div>📩 <span>With auto-spawn on, this can also arrive <b>suddenly, with no warning</b>, after ~5 minutes of using the site.</span></div>' +
+      '<div>📩 <span>With auto-spawn on, this can also arrive <b>suddenly, with no warning</b>, within 40–60 seconds of active use. After an attack ends, it will not auto-spawn again for at least 10 minutes — launching manually here always works.</span></div>' +
     '</div>' +
     '<h3>Difficulty</h3><div class="atk-seg">' + diffBtns + '</div>' +
     (lockedSel ? '<p class="small" style="margin-top:8px">🔒 Survive ' +
@@ -6060,7 +6085,10 @@ function renderSetup(){
       '<p class="small">AI mode sends your chat replies to ' + (ai.provider === "gemini" ? "Google Gemini" : "Groq") +
       ' using your saved key. Code-like numbers are blocked before sending. Built-in mode sends nothing anywhere.</p>' : '') +
     '<div class="atk-toggle-row"><div><b>Auto-spawn</b>' +
-      '<span>After ~5 minutes of active use, an unknown contact messages you suddenly — no warning, once per session.</span></div>' +
+      '<span>Within 40–60 seconds of active use, an unknown contact messages you suddenly — no warning. ' +
+      'After an attack, auto-spawn cools down for at least 10 minutes.' +
+      (cooldownRemainingMs() > 0 ? ' <b>Cooling down now</b> — the Start button below still launches manually.' : '') +
+      '</span></div>' +
       '<button type="button" class="g-switch" id="atkAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
     (a.played ? '<p class="small" style="margin-top:14px">Your record: played ' + a.played +
       ' · survived ' + a.survived + ' · best score ' + a.best + '/100</p>' : '') +
@@ -6095,6 +6123,9 @@ function setAutoSpawn(on){
   var a = atkProfile();
   a.auto = !!on;
   if(on){ a.never = false; a.snoozeUntil = 0; }
+  /* Toggling restarts the 40–60s count, but never clears an active
+     cooldown — the 10-minute rest after an attack always runs its course. */
+  resetSpawnCycle();
   saveProfile();
 }
 
@@ -6571,6 +6602,10 @@ function endAttack(outcome, cause){
   if(!S || S._scored) return;
   S._scored = true; S.ended = true;
   clearIdle(); setBusy(true);
+  /* Survived, caught, or ignored — the attack is over and the reveal is
+     coming, so the 10-minute auto-spawn cooldown starts now (persisted).
+     Manual relaunch from the debrief ignores it. */
+  startCooldown();
   var a = atkProfile();
   var survived = outcome === "survived";
   var score = (survived ? 50 : 10) +
@@ -6708,8 +6743,11 @@ function tabHtml(){
       .map(function(s){ return '<article class="card"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></article>'; }).join("") +
     '</div>' +
     '<div class="atk-toggle-row"><div><b>Auto-spawn challenge</b>' +
-    '<span>After ~5 minutes of active use, an unknown contact messages you suddenly — no warning (once per session). ' +
-    (a.never ? "Currently: never auto-spawn." : a.snoozeUntil > Date.now() ? "Currently: snoozed." : "Currently: on.") +
+    '<span>Within 40–60 seconds of active use, an unknown contact messages you suddenly — no warning. ' +
+    'After an attack ends, auto-spawn cools down for at least 10 minutes before the next one can arrive. ' +
+    (!a.auto || a.never ? "Currently: off."
+      : cooldownRemainingMs() > 0 ? "Currently: cooling down after the last attack — manual launch above still works."
+      : a.snoozeUntil > Date.now() ? "Currently: snoozed." : "Currently: on.") +
     '</span></div>' +
     '<button type="button" class="g-switch" id="atkTabAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
     '<p class="small" style="margin-top:14px">🛡️ Fictional attackers, inert fake links/QR, and the reveal only comes in the debrief. ' +
@@ -6728,7 +6766,7 @@ function initTab(){
   }
 }
 
-/* ---------- auto-spawn after ~5 minutes of active use ---------- */
+/* ---------- auto-spawn: random 40–60s of active use, 10-min cooldown ---------- */
 function safeMoment(){
   if(el("attackOverlay") && el("attackOverlay").classList.contains("show")) return false;
   if(el("attackSpawn") && el("attackSpawn").classList.contains("show")) return false;
@@ -6743,11 +6781,13 @@ function safeMoment(){
 }
 function trySpawn(force){
   var a = atkProfile();
-  if(spawnedThisSession || playedThisSession) return false;
+  if(S) return false; /* an attack is already running */
   if(!force && (!a.auto || a.never || a.snoozeUntil > Date.now())) return false;
+  if(!force && cooldownRemainingMs() > 0) return false; /* 10-min rest after an attack */
   if(!force && activeSec < spawnThreshold) return false;
   if(!safeMoment()) return false; /* queued — rechecked every tick */
   spawnedThisSession = true;
+  activeSec = 0;
   showSpawn();
   return true;
 }
@@ -6819,19 +6859,32 @@ function init(){
   }, { passive:true, capture:true });
   setInterval(function(){
     if(document.hidden) return;
-    if(Date.now() - lastInteract < 90000) activeSec += 5;
+    /* Count active seconds only while a spawn is actually allowed to build
+       up: not during the 10-minute cooldown, not while an attack/setup is
+       open, and not while auto-spawn is off. That way the next ambush
+       always needs a fresh random 40–60s of active use after cooldown. */
+    var a = atkProfile();
+    var counting = a.auto && !a.never && a.snoozeUntil <= Date.now() &&
+      cooldownRemainingMs() <= 0 && !S &&
+      !(el("attackOverlay") && el("attackOverlay").classList.contains("show")) &&
+      !(el("attackSpawn") && el("attackSpawn").classList.contains("show"));
+    if(counting && Date.now() - lastInteract < 90000) activeSec += 1;
     trySpawn(false);
-  }, 5000);
+  }, 1000);
 }
 return {
   init:init,
   launch:function(){ openSetup(); },
   tabHtml:tabHtml,
   initTab:initTab,
-  /* test hooks: shortened spawn timer + state inspection */
+  /* test hooks: shortened spawn/cooldown timers + state inspection */
   _setSpawnDelay:function(sec){ spawnThreshold = sec; activeSec = 0; },
+  _setCooldownMs:function(ms){ COOLDOWN_MS = ms; },
   _spawnNow:function(){ return trySpawn(true); },
   _state:function(){ return { activeSec:activeSec, threshold:spawnThreshold,
+    spawnMinSec:SPAWN_MIN_SEC, spawnMaxSec:SPAWN_MAX_SEC, cooldownMs:COOLDOWN_MS,
+    cooldownUntil:atkProfile().cooldownUntil || 0,
+    cooldownRemainingMs:cooldownRemainingMs(),
     spawned:spawnedThisSession, played:playedThisSession,
     auto:atkProfile().auto, never:atkProfile().never,
     snoozeUntil:atkProfile().snoozeUntil, inAttack:!!S }; },
