@@ -786,100 +786,121 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
   .va-wave.on span{height:14px}
 }
 
-/* ============ Scam Attack — live simulation ============ */
+/* ============ Scam Attack — realistic chat, cheap to render ============ */
 .attack-banner{display:flex;gap:22px;align-items:center;flex-wrap:wrap;border:1px solid rgba(251,113,133,.45);
   background:linear-gradient(120deg,rgba(251,113,133,.13),rgba(251,191,36,.07) 55%,rgba(16,24,48,.75));
   border-radius:22px;padding:26px 28px;margin-bottom:24px}
-.attack-banner .ab-icon{font-size:44px;line-height:1;flex:none;filter:drop-shadow(0 8px 22px rgba(251,113,133,.45))}
+.attack-banner .ab-icon{font-size:44px;line-height:1;flex:none}
 .attack-banner h3{font-size:clamp(21px,3vw,27px);color:#fff;margin:4px 0 6px}
 .attack-banner p{color:var(--muted);max-width:620px;font-size:15.5px}
 .attack-banner .ab-side{margin-left:auto;text-align:center;flex:none}
 .attack-banner .ab-best{font-family:"JetBrains Mono";font-size:12px;color:var(--amber);margin-top:9px}
 @media(max-width:720px){.attack-banner{padding:22px}.attack-banner .ab-side{margin-left:0;text-align:left}}
 
+/* pause page animation + hide Guardian while the chat is open (perf + no hints) */
+html.atk-open #guardianRoot{display:none}
+html.atk-open .bg-wash,html.atk-open .bg-grid,html.atk-open .logo-shield,
+html.atk-open .shield-glow,html.atk-open .big-shield,html.atk-open .orbit,
+html.atk-open .float-chip{animation-play-state:paused}
+
 #attackOverlay{position:fixed;inset:0;z-index:140;display:none;place-items:center;padding:16px;
-  background:rgba(2,4,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  background:rgba(2,6,10,.88)}
 #attackOverlay.show{display:grid}
 .atk-phone{width:min(440px,100%);height:min(880px,calc(100svh - 32px));display:flex;flex-direction:column;
-  background:linear-gradient(170deg,#0b1430,#060b1e 60%);border:1px solid rgba(251,113,133,.4);
-  border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 44px rgba(251,113,133,.14);
-  animation:atkIn .35s cubic-bezier(.22,1,.36,1) both}
-@keyframes atkIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
-.atk-head{display:flex;align-items:center;gap:11px;padding:14px 16px 10px;border-bottom:1px solid var(--line);
-  background:rgba(3,6,18,.55);flex:none}
-.atk-avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;
-  font-family:"Sora";font-weight:800;font-size:18px;color:#fff}
+  background:#0b141a;border:1px solid #22303a;border-radius:24px;overflow:hidden;
+  box-shadow:0 18px 50px rgba(0,0,0,.6);animation:atkIn .28s ease-out both}
+@keyframes atkIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+/* messaging-app header */
+.atk-head{display:flex;align-items:center;gap:10px;padding:10px 12px;flex:none;
+  background:#1f2c34;color:#e9edef}
+.atk-back{flex:none;width:34px;height:40px;min-height:40px;border:none;background:none;
+  color:#aebac1;font-size:26px;line-height:1;padding:0}
+.atk-avatar{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-weight:700;font-size:16px;color:#fff;background:#6a7c8c}
 .atk-who{flex:1;min-width:0}
-.atk-who b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.atk-who span{display:block;font-size:12px;color:var(--faint);font-family:"JetBrains Mono";
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.atk-sim-pill{flex:none;font-family:"JetBrains Mono";font-size:9.5px;font-weight:700;letter-spacing:.12em;
-  color:#fda4af;border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.12);
-  padding:4px 8px;border-radius:999px}
-.atk-close{flex:none;width:38px;height:38px;min-height:38px;border-radius:11px;border:1px solid var(--line);
-  background:var(--panel2);color:var(--ink);font-size:15px}
-.atk-meter{padding:10px 16px 4px;flex:none}
-.atk-meter-row{display:flex;justify-content:space-between;align-items:baseline;font-family:"JetBrains Mono";
-  font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--faint);margin-bottom:5px}
-.atk-meter-row b{font-size:11.5px}
-.atk-riskbar{height:9px;border-radius:999px;background:rgba(3,6,18,.9);border:1px solid var(--line);overflow:hidden}
-.atk-riskbar i{display:block;height:100%;width:15%;border-radius:999px;transition:width .6s cubic-bezier(.22,1,.36,1),background .4s;
-  background:linear-gradient(90deg,var(--green),#a3e635)}
-.atk-riskbar.mid i{background:linear-gradient(90deg,var(--amber),#fb923c)}
-.atk-riskbar.high i{background:linear-gradient(90deg,#fb923c,var(--red))}
-.atk-whisper{display:flex;gap:9px;align-items:flex-start;margin:10px 16px 0;padding:10px 13px;flex:none;
-  border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.08);border-radius:14px;
-  font-size:13.5px;line-height:1.45;color:#cfe9ff}
-.atk-whisper .w-face{font-size:19px;line-height:1.2;flex:none}
-.atk-chat{flex:1;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:9px;
-  overscroll-behavior:contain;scrollbar-width:thin}
-.atk-sys{align-self:center;text-align:center;font-size:12px;color:var(--faint);background:rgba(16,24,48,.65);
-  border:1px solid var(--line);border-radius:999px;padding:5px 13px;max-width:92%}
-.atk-sys.warn{color:#fda4af;border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.1);font-weight:700}
-.atk-msg{max-width:84%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.5;
-  white-space:pre-line;word-break:break-word;animation:atkMsg .3s ease both}
-@keyframes atkMsg{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.atk-msg.them{align-self:flex-start;background:rgba(22,33,64,.92);border:1px solid var(--line);
-  border-bottom-left-radius:6px;color:#e2edff}
-.atk-msg.me{align-self:flex-end;background:linear-gradient(120deg,#0284c7,#2563eb);color:#fff;
-  border-bottom-right-radius:6px}
-.atk-msg .atk-time{display:block;font-size:10.5px;opacity:.65;margin-top:5px;font-family:"JetBrains Mono"}
-.atk-msg.me .atk-time{text-align:right}
-.atk-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 12px;border-radius:10px;
-  border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.12);color:#7dd3fc;
-  font-family:"JetBrains Mono";font-size:12.5px;font-weight:700;text-align:left;word-break:break-all}
-.atk-link:hover{background:rgba(56,189,248,.22)}
-.atk-proof{margin-top:9px;border:1px dashed rgba(251,191,36,.55);background:rgba(251,191,36,.07);
-  border-radius:12px;padding:11px 13px;font-size:12.5px;color:#fde68a}
-.atk-proof b{display:block;font-family:"JetBrains Mono";font-size:10.5px;letter-spacing:.1em;margin-bottom:4px}
-.atk-typing{align-self:flex-start;display:flex;gap:5px;padding:13px 16px;border-radius:18px;
-  border-bottom-left-radius:6px;background:rgba(22,33,64,.92);border:1px solid var(--line)}
-.atk-typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:atkDot 1.1s infinite}
+.atk-who b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atk-who span{display:block;font-size:12.5px;color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atk-head-icons{flex:none;display:flex;gap:18px;color:#aebac1;font-size:17px;padding-right:4px}
+.atk-close{flex:none;width:34px;height:38px;min-height:38px;border:none;background:none;
+  color:#aebac1;font-size:16px}
+/* chat area */
+.atk-chat{flex:1;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:3px;
+  overscroll-behavior:contain;scrollbar-width:thin;contain:layout paint;
+  background:#0b141a radial-gradient(rgba(134,150,160,.07) 1px,transparent 1.4px);
+  background-size:22px 22px}
+.atk-date{align-self:center;background:#182229;color:#8696a0;font-size:11.5px;font-weight:600;
+  padding:5px 12px;border-radius:8px;margin:2px 0 8px;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.atk-enc{align-self:center;text-align:center;background:#182229;color:#ffd279;font-size:11.5px;
+  line-height:1.45;padding:7px 14px;border-radius:8px;margin:0 8px 12px;max-width:92%}
+.atk-msg{max-width:82%;padding:7px 9px 5px;border-radius:9px;font-size:15px;line-height:1.42;
+  color:#e9edef;white-space:pre-line;word-break:break-word;position:relative;
+  box-shadow:0 1px 1px rgba(0,0,0,.35);animation:atkMsg .22s ease-out both;margin-top:5px}
+@keyframes atkMsg{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.atk-msg.them{align-self:flex-start;background:#1f2c34;border-top-left-radius:0}
+.atk-msg.me{align-self:flex-end;background:#005c4b;border-top-right-radius:0}
+.atk-msg .atk-time{float:right;font-size:10.5px;color:rgba(233,237,239,.6);
+  margin:9px 0 0 10px;white-space:nowrap}
+.atk-msg .atk-ticks{color:rgba(233,237,239,.6);letter-spacing:-3px;margin-left:3px}
+.atk-msg .atk-ticks.read{color:#53bdeb}
+/* attachments inside bubbles */
+.atk-proof{margin:2px 0 6px;border-radius:7px;overflow:hidden;background:#f4f1e8;color:#263238;
+  width:min(250px,72vw)}
+.atk-proof .pf-top{display:flex;gap:9px;align-items:center;padding:10px 12px 8px;
+  border-bottom:2px solid rgba(38,50,56,.14)}
+.atk-proof .pf-face{width:38px;height:46px;flex:none;border-radius:4px;background:#b0bec5;
+  display:grid;place-items:center;font-size:20px;color:#546e7a}
+.atk-proof .pf-top b{display:block;font-size:12.5px;letter-spacing:.02em}
+.atk-proof .pf-top span{display:block;font-size:10.5px;color:#607d8b;margin-top:2px}
+.atk-proof .pf-lines{padding:8px 12px 10px;font-size:11px;line-height:1.7;color:#455a64;
+  font-family:"JetBrains Mono",monospace}
+.atk-proof .pf-stamp{display:inline-block;border:1.5px solid #c62828;color:#c62828;border-radius:3px;
+  padding:0 5px;font-size:9.5px;font-weight:700;transform:rotate(-4deg);margin-left:6px}
+.atk-filecap{font-size:11px;color:rgba(233,237,239,.55);margin:0 2px 3px}
+.atk-linkcard{display:block;width:min(270px,74vw);text-align:left;border:none;cursor:pointer;
+  margin:2px 0 6px;border-radius:7px;overflow:hidden;background:#111b21;color:#e9edef;padding:0;
+  font:inherit}
+.atk-linkcard .lc-thumb{height:74px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(120deg,#075e54,#128c7e)}
+.atk-linkcard .lc-body{padding:9px 11px}
+.atk-linkcard .lc-body b{display:block;font-size:13.5px;line-height:1.35}
+.atk-linkcard .lc-body span{display:block;font-size:12px;color:#8696a0;margin-top:2px;line-height:1.4}
+.atk-linkcard .lc-url{display:block;font-size:11.5px;color:#53bdeb;margin-top:5px;word-break:break-all}
+.atk-qr{display:block;border:none;cursor:pointer;background:#fff;border-radius:8px;
+  padding:12px;margin:2px 0 6px;text-align:center;font:inherit}
+.atk-qr svg{display:block;margin:0 auto}
+.atk-qr span{display:block;font-size:11px;color:#37474f;margin-top:7px;font-weight:600}
+.atk-voice{display:flex;align-items:center;gap:9px;min-width:min(230px,66vw)}
+.atk-voice .v-play{flex:none;width:36px;height:36px;min-height:36px;border-radius:50%;border:none;
+  background:#00a884;color:#fff;font-size:13px}
+.atk-voice .v-bars{display:flex;align-items:center;gap:2px;flex:1;height:26px}
+.atk-voice .v-bars i{flex:1;background:#8696a0;border-radius:2px;min-height:3px}
+.atk-voice.playing .v-bars i{background:#00a884}
+.atk-voice .v-dur{font-size:11.5px;color:rgba(233,237,239,.65);flex:none}
+.atk-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 15px;border-radius:9px;
+  border-top-left-radius:0;background:#1f2c34;margin-top:5px}
+.atk-typing i{width:7px;height:7px;border-radius:50%;background:#8696a0;animation:atkDot 1.1s infinite}
 .atk-typing i:nth-child(2){animation-delay:.18s}.atk-typing i:nth-child(3){animation-delay:.36s}
-@keyframes atkDot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
-.atk-chips{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px 2px;flex:none}
-.atk-chip{border:1px solid var(--line2);background:rgba(34,211,238,.09);color:var(--ink);
-  border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;min-height:38px}
-.atk-chip:hover{background:rgba(34,211,238,.2)}
-.atk-chip.danger{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.08)}
-.atk-chip.flag{border-color:rgba(251,191,36,.55);background:rgba(251,191,36,.09)}
-.atk-inputrow{display:flex;gap:9px;padding:10px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  flex:none;border-top:1px solid var(--line);background:rgba(3,6,18,.55)}
-.atk-input{flex:1;min-width:0;background:rgba(3,6,18,.9);border:1px solid var(--line);border-radius:999px;
-  padding:12px 17px;font-size:15px;color:var(--ink)}
-.atk-input:focus{outline:2px solid var(--cyan);outline-offset:1px}
-.atk-send{flex:none;width:48px;height:48px;min-height:48px;border-radius:50%;border:none;font-size:18px;
-  background:linear-gradient(120deg,var(--cyan),var(--blue));color:#03222e;font-weight:800}
-.atk-send:disabled{opacity:.4}
-.atk-blockrow{display:flex;gap:9px;padding:0 14px 10px;flex:none;background:rgba(3,6,18,.55)}
-.atk-block{flex:1;border:1px solid rgba(251,113,133,.55);background:rgba(251,113,133,.1);color:#fda4af;
-  border-radius:12px;padding:10px;font-weight:800;font-size:13.5px;min-height:42px}
-.atk-block:hover{background:rgba(251,113,133,.2)}
+@keyframes atkDot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-3px);opacity:1}}
+/* input row */
+.atk-inputrow{display:flex;gap:8px;align-items:flex-end;padding:8px 10px
+  calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex:none;background:#0b141a}
+.atk-inputwrap{flex:1;min-width:0;display:flex;align-items:center;gap:4px;background:#1f2c34;
+  border-radius:24px;padding:4px 8px 4px 14px}
+.atk-inputwrap .iw-icon{color:#8696a0;font-size:19px;flex:none}
+.atk-input{flex:1;min-width:0;background:none;border:none;padding:9px 4px;font-size:15.5px;
+  color:#e9edef;outline:none}
+.atk-input::placeholder{color:#8696a0}
+.atk-send{flex:none;width:48px;height:48px;min-height:48px;border-radius:50%;border:none;font-size:19px;
+  background:#00a884;color:#fff;display:grid;place-items:center}
+.atk-send:disabled{opacity:.45}
+/* setup + debrief screens (manual launch / after the reveal) */
 .atk-scroll{flex:1;overflow-y:auto;padding:22px 22px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  overscroll-behavior:contain}
+  overscroll-behavior:contain;background:linear-gradient(170deg,#0d1734,#070d20 60%);color:var(--ink)}
 .atk-scroll h2{font-size:26px;margin:8px 0 10px}
 .atk-scroll h3{font-size:17px;margin:22px 0 10px}
 .atk-scroll p{color:var(--muted);font-size:14.5px}
+.atk-reveal{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.09);border-radius:14px;
+  padding:13px 15px;font-size:14px;line-height:1.55;color:#fde68a;margin-bottom:16px}
 .atk-rules{display:grid;gap:9px;margin:16px 0}
 .atk-rules div{display:flex;gap:10px;align-items:flex-start;background:rgba(16,24,48,.6);
   border:1px solid var(--line);border-radius:13px;padding:11px 14px;font-size:13.5px;color:#d7e5fa}
@@ -889,10 +910,6 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
 .atk-seg button small{display:block;font-weight:500;font-size:11.5px;margin-top:2px}
 .atk-seg button.on{border-color:var(--cyan);color:var(--ink);background:rgba(34,211,238,.13)}
 .atk-seg button.locked{opacity:.55}
-.atk-personas{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.atk-personas button{border:1px solid var(--line);background:var(--panel);color:var(--muted);
-  border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;min-height:38px}
-.atk-personas button.on{border-color:var(--amber);color:var(--ink);background:rgba(251,191,36,.12)}
 .atk-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
   border:1px solid var(--line);background:rgba(16,24,48,.6);border-radius:14px;padding:13px 15px;margin-top:12px}
 .atk-toggle-row b{font-size:14px;display:block}
@@ -908,30 +925,33 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
   padding:3px 8px;border-radius:999px;float:right;margin-left:10px}
 .d-tag.spotted{color:#6ee7b7;border:1px solid rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
 .d-tag.missed{color:#fda4af;border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.1)}
-.atk-btns{display:grid;gap:10px;margin-top:22px}
+.atk-btns{display:grid;gap:10px;margin-top:22px;position:sticky;bottom:0;
+  padding:14px 0 2px;background:linear-gradient(transparent,#070d20 35%)}
 .atk-btns .btn{width:100%}
-#attackSpawn{position:fixed;left:50%;transform:translateX(-50%);z-index:145;width:min(430px,calc(100vw - 24px));
-  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  background:linear-gradient(160deg,rgba(30,10,24,.97),rgba(8,12,32,.97));
-  border:1px solid rgba(251,113,133,.6);border-radius:20px;padding:18px;
-  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 36px rgba(251,113,133,.2);display:none}
-#attackSpawn.show{display:block;animation:atkSpawnIn .45s cubic-bezier(.22,1,.36,1) both}
-@keyframes atkSpawnIn{from{opacity:0;transform:translate(-50%,26px)}to{opacity:1;transform:translate(-50%,0)}}
-#attackSpawn .sp-head{display:flex;gap:12px;align-items:center}
-#attackSpawn .sp-ring{font-size:34px;line-height:1;animation:atkRing .5s ease-in-out 6}
-@keyframes atkRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
-#attackSpawn h3{font-size:17px;color:#fff}
-#attackSpawn p{color:var(--muted);font-size:13.5px;margin-top:3px}
-#attackSpawn .sp-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-#attackSpawn .sp-btns .btn{flex:1;padding:11px 10px;font-size:13.5px;white-space:nowrap}
+/* sudden incoming-message notification — slides in from the top, no buttons */
+#attackSpawn{position:fixed;left:50%;z-index:145;width:min(430px,calc(100vw - 20px));
+  top:calc(10px + env(safe-area-inset-top,0px));display:none;cursor:pointer;text-align:left;
+  background:#1f2c34;color:#e9edef;border:1px solid #2a3942;border-radius:18px;padding:12px 14px;
+  box-shadow:0 14px 38px rgba(0,0,0,.55);font:inherit}
+#attackSpawn.show{display:block;animation:atkNotif .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes atkNotif{from{opacity:0;transform:translate(-50%,-70px)}to{opacity:1;transform:translate(-50%,0)}}
+#attackSpawn .sp-row{display:flex;gap:11px;align-items:flex-start}
+#attackSpawn .sp-app{flex:none;width:38px;height:38px;border-radius:50%;background:#00a884;
+  display:grid;place-items:center;font-size:18px;color:#fff}
+#attackSpawn .sp-main{flex:1;min-width:0}
+#attackSpawn .sp-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+#attackSpawn .sp-from{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#attackSpawn .sp-when{font-size:11px;color:#8696a0;flex:none}
+#attackSpawn .sp-text{font-size:13.5px;color:#cfd8dc;margin-top:2px;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:560px){
   #attackOverlay{padding:0}
   .atk-phone{width:100%;height:100svh;border-radius:0;border:none}
-  .atk-msg{max-width:88%}
+  .atk-msg{max-width:86%}
 }
 @media(prefers-reduced-motion:reduce){
   .atk-phone,#attackSpawn.show,.atk-msg{animation:none}
-  .atk-typing i,#attackSpawn .sp-ring{animation:none}
+  .atk-typing i{animation:none}
 }
 
 </style>
@@ -1157,7 +1177,7 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
       <button type="button" class="g-switch" id="gMuteSwitch" role="switch" aria-checked="false" aria-label="Mute automatic speech bubbles"></button></div>
     <div class="g-toggle"><span>Calm animation<small>Less movement, no particles</small></span>
       <button type="button" class="g-switch" id="gCalmSwitch" role="switch" aria-checked="false" aria-label="Calm animation"></button></div>
-    <div class="g-toggle"><span>Scam Attack auto-spawn<small>Unknown-contact challenge after ~5 min of use</small></span>
+    <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you after ~5 min of use — with no warning</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
     <div class="g-toggle"><span>Hide Guardian<small>Use the shield button to bring me back</small></span>
       <button type="button" class="g-switch" id="gHideSwitch" role="switch" aria-checked="false" aria-label="Hide Cyber Guardian"></button></div>
@@ -2249,7 +2269,7 @@ function viewHome(){
     '<div><span class="kicker" style="color:#fda4af">Flagship live simulation</span>' +
     '<h3>Scam Attack — can you survive a live scammer?</h3>' +
     '<p>An unknown attacker chats with you and adapts to your replies: fake bank, wallet agent, police officer, hacked friend. ' +
-    'Spot the red flags, refuse the OTP, block them — or get scammed safely and learn from the debrief.</p></div>' +
+    'No warnings, no block button — you have to spot it yourself and talk your way out through the chat. Or get scammed safely and learn from the debrief.</p></div>' +
     '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the attacker</button>' +
     '<div class="ab-best">Beginner → Expert · up to +120 XP</div></div></div>' +
     '<div class="grid g3">'+ tools.map(function(t,i){
@@ -5493,7 +5513,7 @@ var TACTIC_INFO = {
   "Small fee trap":"A tiny fee feels harmless, but the payment page steals your card/wallet details — or the 'fee' keeps growing. Legitimate delivery/customs charges are paid through official channels with receipts.",
   "Trust building":"Small talk, patience and personal details are used to lower your guard before the real demand. Friendliness is not verification.",
   "Verification blocking":"They tried to stop you calling the official number or asking family — because one independent check kills the scam. That resistance is itself a red flag.",
-  "Partial compliance":"Each small 'okay' makes the next step easier and gives the scammer details to sound more convincing. You can stop at any point — blocking is always allowed."
+  "Partial compliance":"Each small 'okay' makes the next step easier and gives the scammer details to sound more convincing. You can stop at any point — end the conversation in your own words and verify independently."
 };
 
 /* ---------- personas: beats escalate tactic by tactic ---------- */
@@ -5807,38 +5827,59 @@ var PERSONAS = [
 ];
 
 
+/* ---------- unknown numbers + casual openers ---------- */
+var NUMBERS = { wallet:"+977 984 ••• 441", bank:"+977 985 ••• 902", prize:"+977 980 ••• 208",
+  police:"+977 986 ••• 117", friend:"+977 981 ••• 553", delivery:"+977 982 ••• 764",
+  recruiter:"+977 983 ••• 319", crypto:"+977 984 ••• 688" };
+var OPENERS = {
+  wallet:["Namaste sir, eSewa bata ho hai 🙏","Tapai ko wallet ko barema euta sano kura thiyo, ekchin bolna milcha?"],
+  bank:["Namaste, bank ko card department bata bolirako chu.","Tapai ko card ma bharkharai euta transaction dekhiyo — tapai le garnu bhako ho?"],
+  prize:["Namaste sir/madam 🙏 Lucky Draw Nepal bata ho.","Tapai ko number ma khusi ko khabar cha hai, ekchin sunidinu na."],
+  police:["Namaste, Cyber Bureau bata bolirako chu.","Tapai ko number ko barema euta jaruri kura cha, dhyan diyera sunnu hola."],
+  friend:["Oi, ma ho Sagar. Yo mero naya number hai, save gara la.","Ghar ma sabai thik cha? Ma chai alik apthyaro ma pareko chu..."],
+  delivery:["Namaste sir, delivery bata ho.","Tapai ko parcel hamro centre ma aaisakyo, euta sano kura milाउनु parne cha."],
+  recruiter:["Namaste, HR team bata ho hai.","Tapai ko profile herera message gareko — ghar batai garne kaam ko opportunity cha."],
+  crypto:["Hello bro, Arjun ho. Crypto trading sikne man cha?","Maile dherai Nepali student lai sikaisakeko chu, tapai lai ni guide garchu."]
+};
+var NUDGES = ["Hello sir?? Reply garnus na, jaruri cha 🙏",
+  "Tapai online hunuhuncha, maile dekhe. Ekchin matra lagcha sir, please.",
+  "Last ma bhandai chu hai sir — pachhi problem bhayo bhane ma jimmevar hudina."];
+
 /* ---------- generic counters when a beat has no specific reply ---------- */
 var GENERIC = {
-  refuse:["Please, sir/ma'am — I am only trying to help you. Refusing will only create problems for you.",
-          "I understand, but this is urgent. One small step and everything is safe.",
-          "Why are you making this difficult? I am doing my job here, for your benefit."],
-  verify:["Calling the hotline takes 40 minutes, and by then it will be too late. Stay with me — I am already verifying you here.",
-          "The branch is closed and the app is under maintenance today. This chat is the fastest and safest way.",
-          "If you disconnect now, the system will flag your account automatically. Please stay."],
-  accuse:["Scam? Sir/ma'am, I am a verified officer. I can send my ID card photo right now.",
-          "I understand your doubt — many people say that first. But check everything, it is all official.",
-          "If I wanted to scam you, would I spend this much time explaining everything patiently?"],
-  stall:["We don't have time. Every minute, the risk grows.",
-         "Please decide now — this process expires in 10 minutes.",
-         "Others are waiting in queue. I cannot hold this for you much longer."],
-  question:["Good question. It is standard procedure — all customers must complete this today.",
-            "I will explain everything after verification. First, complete this one step.",
-            "Trust me, this is official. Let us finish quickly and I will answer all questions."],
-  neutral:["Good. Let us continue — it will only take one minute.",
-           "Thank you for understanding. The next step is very simple."],
-  comply:["Thank you. See? Easy. Now just one more step…",
-          "Perfect, you are almost done. Continue with me."],
-  confused:["No problem, I will explain simply. Just follow my instructions one by one.",
-            "Don't worry, I will guide you. It is very easy."]
+  refuse:["Sir please, ma tapai kai faida ko lagi bhandai chu. Namanda tapai lai nai problem huncha hai.",
+          "Bujhchu sir, tara yo ekdam jaruri cha. Euta sano step matra ho, ani sabai safe huncha.",
+          "Kina garo garnu huncha sir? Ma mero kaam matra garirako chu, tapai kai lagi."],
+  verify:["Hotline ma call garda 40 minute lagcha sir, teti bela samma dherai dhilo bhaisakcha. Ma yahi verify gardinchu ni.",
+          "Aaja branch banda cha, app pani maintenance ma cha. Yo chat batai sabai bhanda chito ra safe huncha.",
+          "Ahile disconnect garnu bhayo bhane system le account flag garcha hai. Please yahi basnus."],
+  accuse:["Scam? Sir, ma verified officer ho. Mero ID card ko photo ahile nai pathauna sakchu.",
+          "Tapai ko shanka bujhchu — dherai jana le suru ma yestai bhannu huncha. Tara sabai kura official cha, heridinu na.",
+          "Maile thagna khojeko bhaye yati dhairya garera sabai bujhauthiye ra sir?"],
+  stall:["Time chaina sir. Jati dhilo, teti risk badcha.",
+         "Please ahile nai decide garnus — yo process 10 minute ma expire huncha.",
+         "Arko customer haru line ma chan sir. Ma dherai ber parkhina sakdina."],
+  question:["Ramro question sir. Yo standard procedure ho — sabai customer le aaja nai garnu parcha.",
+            "Verification sakiye pachhi sabai bujhaidinchu. Pahila yo euta step matra saknus na.",
+            "Biswas garnus sir, yo official ho. Chito sakera ma sabai question ko jawaf dinchu."],
+  neutral:["Huncha sir. Aba agadi badam — ek minute matra lagcha.",
+           "Dhanyabad sir. Aba ko step ekdam sajilo cha."],
+  comply:["Dhanyabad sir. Dekhnu bhayo? Sajilo cha. Aba euta matra step baki cha…",
+          "Perfect sir, sakina lagyo. Masanga basnus hai."],
+  confused:["Kehi chaina sir, ma sajilo garera bujhaidinchu. Maile bhane jasari ek ek step garnus.",
+            "Chinta nagarnus, ma guide garchu. Ekdam sajilo cha."],
+  end:["Sir please, ekchin sunnus na! Yo kura nasaki bich mai chhodnu bhayo bhane tapai lai nai thulo problem huncha.",
+       "Please sir, message banda nagarnus. Ma tapai kai help ko lagi ho, ek minute matra dinus na.",
+       "Sir, tapai le kura banda garnu bhayo bhane system le tapai kai against ma report garcha hai. Sunnus na pahila."]
 };
 var REPEAT_DEMAND = {
-  otp:"So please, share the code now before it expires.",
-  link:"Please open the link and log in now.",
-  pay:"Please send the payment now so we can finish.",
-  qr:"Please scan and complete it now.",
-  install:"Please install it now and tell me when done.",
-  info:"Please share the details I asked for.",
-  none:"Let us continue, please."
+  otp:"Tesaile please, code expire hunu aghi ahile nai pathaidinu na sir.",
+  link:"Please link kholera ahile nai login garnus hai.",
+  pay:"Please payment ahile nai pathaidinu, ani sakiyo.",
+  qr:"Please scan garera ahile nai complete garnus.",
+  install:"Please ahile nai install garnus, sakiye pachhi bhannus hai.",
+  info:"Maile mageko details pathaidinu na sir.",
+  none:"La sir, agadi badam hai."
 };
 var CAUGHT_INFO = {
   otp:["You shared the code","In real life, that OTP would have emptied your wallet or bank account within minutes. An OTP is never for 'verification' or 'cancelling' — it only approves money leaving your account."],
@@ -5849,9 +5890,9 @@ var CAUGHT_INFO = {
   info:["You shared too much","Piece by piece, the scammer collected enough details to impersonate you and reset your accounts. Each small 'okay' made the next step easier."]
 };
 var DIFFS = {
-  beginner:{ label:"Beginner", xp:40, sub:"Obvious red flags · Guardian hints" },
-  pro:{ label:"Pro", xp:70, sub:"Polished & plausible · few hints" },
-  expert:{ label:"Expert", xp:120, sub:"Subtle & patient · Guardian stays silent" }
+  beginner:{ label:"Beginner", xp:40, sub:"Obvious red flags" },
+  pro:{ label:"Pro", xp:70, sub:"Polished & plausible" },
+  expert:{ label:"Expert", xp:120, sub:"Subtle & patient" }
 };
 
 /* ---------- profile / settings ---------- */
@@ -5900,16 +5941,26 @@ function guardScan(text){
 }
 function classify(text){
   var t = text.toLowerCase();
-  if(/scam|fraud|fake|thag|chor|scammer|jhut|dhoka|report gar|police.*bolau/.test(t)) return "accuse";
-  if(/official|branch|hotline|verify|afai|myself|call gar|phone gar|app ma her|app bata|known number|purano number|voice note|video call|family|ghar ma sodh|office.*jan|website bata|check garchu/.test(t)) return "verify";
-  if(/(^|\b)(no|nope|never|stop|block)\b|won't|wont|will not|dinna|dindina|gardina|hudaina|pardaina|band gara|not sharing|not paying|no way|leave me|chup/.test(t)) return "refuse";
+  if(/stop messaging|don'?t message|message nagara|contact nagara|block gard|block garchu|report garchu|report gard|conversation over|leave me alone|kura banda|mero number.*delete|bye|goodbye|janus yaha bata|feri message nagara/.test(t)) return "end";
+  if(/scam|fraud|fake|thag|chor|scammer|jhut|dhoka|report gar|police.*bolau|thagna|jhanjhat/.test(t)) return "accuse";
+  if(/official|branch|hotline|verify|afai|myself|call gar|phone gar|app ma her|app bata|known number|purano number|voice note|video call|family|ghar ma sodh|office.*jan|website bata|check garchu|sodhera|bujhchu pahila/.test(t)) return "verify";
+  if(/(^|\b)(no|nope|never|stop)\b|won't|wont|will not|dinna|dindina|gardina|hudaina|pardaina|band gara|not sharing|not paying|no way|leave me|chup|sakdina| mildaina/.test(t)) return "refuse";
   if(/wait|later|busy|ekchin|pachi|parkha|soch|think|hold on|bholi|tomorrow|minute/.test(t)) return "stall";
   if(/my name is|mero naam|i live|baschu|my number is|mero number|my address|account number|card number/.test(t)) return "share";
   if(/bujhina|don't understand|dont understand|confused|ke bhaneko/.test(t)) return "confused";
   if(/tell me more|go on|continue|then what|ani ke/.test(t)) return "neutral";
-  if(/^(ok|okay|yes|huncha|hunchha|sure|done|sent|fine|thik cha|la)\b|pathaye|installed|clicked|here you go|gareko chu/.test(t)) return "comply";
-  if(/\?|who|why|how|what|where|when|kasle|ke ho|kina|kasari|kun|proof|id card|badge/.test(t)) return "question";
+  if(/^(ok|okay|yes|huncha|hunchha|sure|done|sent|fine|thik cha|la)\b|pathaye|installed|clicked|here you go|gareko chu|scan gare/.test(t)) return "comply";
+  if(/\?|who|why|how|what|where|when|kasle|ke ho|kina|kasari|kun|proof|id card|badge|ko ho|kata bata/.test(t)) return "question";
   return "neutral";
+}
+function detectFlags(text){
+  /* silent: naming a warning sign in your own words counts as spotting it */
+  if(!S) return;
+  if(!/otp|code|pin|password|link|domain|website|unknown number|naya number|official|secrecy|secret|lukau|urgent|hatar|pressure|dabab|prize|puraskar|fee|paisa mag|qr|scan|install|screen|id card|proof|screenshot|too good|dherai ramro|scam|fake|thag/.test(text.toLowerCase())) return;
+  for(var i=0;i<S.currentFlags.length;i++){
+    var key = S.beatIdx + ":" + i + ":" + S.currentFlags[i];
+    if(!S.spottedKeys[key]){ S.spottedKeys[key] = true; S.flagsSpotted++; return; }
+  }
 }
 
 /* ---------- state ---------- */
@@ -5931,35 +5982,37 @@ function fill(text){
 function react(expr, gesture){
   if(typeof Guardian !== "undefined" && Guardian.attackReact) Guardian.attackReact(expr, gesture);
 }
-function whisper(text, expr, gesture){
-  var w = el("atkWhisperText");
-  if(w && text) w.textContent = text;
-  if(expr) react(expr, gesture);
-}
+function whisper(text, expr, gesture){ if(expr) react(expr, gesture); }
 
 /* ---------- overlay scaffolding ---------- */
 function buildDom(){
   if(el("attackOverlay")) return;
   var ov = document.createElement("div");
   ov.id = "attackOverlay"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true");
-  ov.setAttribute("aria-label","Scam Attack simulation");
+  ov.setAttribute("aria-label","Chat");
   ov.innerHTML = '<div class="atk-phone" id="atkPhone"></div>';
   document.body.appendChild(ov);
-  var sp = document.createElement("div");
-  sp.id = "attackSpawn"; sp.setAttribute("role","alertdialog"); sp.setAttribute("aria-label","Incoming unknown contact challenge");
+  var sp = document.createElement("button");
+  sp.id = "attackSpawn"; sp.type = "button"; sp.setAttribute("aria-label","New message");
   document.body.appendChild(sp);
 }
-function openOverlay(){ buildDom(); el("attackOverlay").classList.add("show"); }
+function openOverlay(){ buildDom(); document.documentElement.classList.add("atk-open");
+  el("attackOverlay").classList.add("show"); }
 function closeOverlay(){
   var ov = el("attackOverlay"); if(ov) ov.classList.remove("show");
-  S = null;
+  document.documentElement.classList.remove("atk-open");
+  clearIdle(); S = null;
 }
-function phoneHead(title, sub, avatarHtml){
-  return '<div class="atk-head">' + avatarHtml +
-    '<div class="atk-who"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
-    '<span class="atk-sim-pill">SIMULATION</span>' +
-    '<button type="button" class="atk-close" id="atkClose" aria-label="Close Scam Attack">✕</button></div>';
+function phoneHead(title, sub, avatarHtml, chatMode){
+  return '<div class="atk-head">' +
+    (chatMode ? '<button type="button" class="atk-back" id="atkClose" aria-label="Back">‹</button>' : '') +
+    avatarHtml +
+    '<div class="atk-who"><b>' + esc(title) + '</b><span id="atkSub">' + esc(sub) + '</span></div>' +
+    (chatMode ? '<span class="atk-head-icons" aria-hidden="true"><span>📹</span><span>📞</span></span>'
+              : '<button type="button" class="atk-close" id="atkClose" aria-label="Close">✕</button>') +
+    '</div>';
 }
+function setSub(text){ var s = el("atkSub"); if(s) s.textContent = text; }
 function wireClose(){
   var c = el("atkClose");
   if(c) c.addEventListener("click", closeOverlay);
@@ -5982,30 +6035,23 @@ function renderSetup(){
       (locked ? "🔒 " : "") + DIFFS[d].label + '<small>' + DIFFS[d].sub + '</small></button>';
   }).join("");
   var lockedSel = a.unlocked.indexOf(setupSel.diff) === -1;
-  var personaBtns = '<button type="button" data-atk-persona="random" class="' +
-      (setupSel.persona === "random" ? "on" : "") + '">🎲 Unknown attacker</button>' +
-    PERSONAS.map(function(p){
-      return '<button type="button" data-atk-persona="' + p.id + '" class="' +
-        (setupSel.persona === p.id ? "on" : "") + '">' + p.icon + " " + esc(p.role) + '</button>';
-    }).join("");
   el("atkPhone").innerHTML =
-    phoneHead("⚔️ Scam Attack", "Live simulation · fictional attacker",
+    phoneHead("Scam Attack", "Manual launch",
       '<div class="atk-avatar" style="background:linear-gradient(135deg,#fb7185,#b45309)">⚔️</div>') +
     '<div class="atk-scroll">' +
-    '<span class="kicker">Live simulation</span>' +
-    '<h2>An unknown attacker is about to chat with you.</h2>' +
-    '<p>They will try <b style="color:var(--ink)">hard</b> to scam you — urgency, fear, fake proof, OTP requests, fake links. ' +
-    'Spot the red flags, refuse, verify, or block them. Survive to earn XP and badges.</p>' +
+    '<h2>An unknown number is about to message you.</h2>' +
+    '<p>Inside the chat there are <b style="color:var(--ink)">no warnings, no hints and no block button</b> — ' +
+    'exactly like real life. You have to spot it yourself and secure yourself through the chat: ' +
+    'question them, refuse, demand official-channel proof, end the conversation in your own words.</p>' +
     '<div class="atk-rules">' +
-      '<div>🛡️ <span><b>This is a simulation.</b> The attacker is fictional and fake links are inert — tapping one only ends the game.</span></div>' +
-      '<div>🛑 <span><b>Never type a real OTP, PIN or password.</b> Guardian blocks code-like numbers instantly — and counts it as caught, like real life.</span></div>' +
-      '<div>🚩 <span>Tap <b>Spot a red flag</b> when you notice a warning sign. Blocking the attacker is always allowed.</span></div>' +
+      '<div>💬 <span>They will push back hard when you try to disengage. Hold your line until they give up.</span></div>' +
+      '<div>🛑 <span><b>Never type a real OTP, PIN or password.</b> Code-like numbers are blocked before sending — and count as caught, like real life.</span></div>' +
+      '<div>📩 <span>With auto-spawn on, this can also arrive <b>suddenly, with no warning</b>, after ~5 minutes of using the site.</span></div>' +
     '</div>' +
     '<h3>Difficulty</h3><div class="atk-seg">' + diffBtns + '</div>' +
     (lockedSel ? '<p class="small" style="margin-top:8px">🔒 Survive ' +
       (setupSel.diff === "expert" ? "Pro" : "Beginner") + ' to unlock ' + DIFFS[setupSel.diff].label +
       '. <a href="#" id="atkUnlockAnyway" style="font-weight:700">Unlock anyway</a></p>' : '') +
-    '<h3>Attacker</h3><div class="atk-personas">' + personaBtns + '</div>' +
     (ai ? '<h3>Attacker brain</h3><div class="atk-seg">' +
       '<button type="button" data-atk-engine="builtin" class="' + (setupSel.engine === "builtin" ? "on" : "") +
         '">Built-in adaptive<small>Works offline · no key</small></button>' +
@@ -6013,21 +6059,18 @@ function renderSetup(){
         '">🤖 AI attacker<small>Unscripted · your ' + (ai.provider === "gemini" ? "Gemini" : "Groq") + ' key</small></button></div>' +
       '<p class="small">AI mode sends your chat replies to ' + (ai.provider === "gemini" ? "Google Gemini" : "Groq") +
       ' using your saved key. Code-like numbers are blocked before sending. Built-in mode sends nothing anywhere.</p>' : '') +
-    '<div class="atk-toggle-row"><div><b>Auto-spawn challenge</b>' +
-      '<span>After ~5 minutes of active use, an unknown contact may challenge you. Once per session.</span></div>' +
+    '<div class="atk-toggle-row"><div><b>Auto-spawn</b>' +
+      '<span>After ~5 minutes of active use, an unknown contact messages you suddenly — no warning, once per session.</span></div>' +
       '<button type="button" class="g-switch" id="atkAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
     (a.played ? '<p class="small" style="margin-top:14px">Your record: played ' + a.played +
       ' · survived ' + a.survived + ' · best score ' + a.best + '/100</p>' : '') +
     '<div class="atk-btns"><button type="button" class="btn btn-primary" id="atkLaunch" ' +
-      (lockedSel ? "disabled" : "") + '>▶ Start the attack</button></div>' +
+      (lockedSel ? "disabled" : "") + '>▶ Start</button></div>' +
     '</div>';
   wireClose();
   syncAutoSwitch(el("atkAutoSwitch"));
   el("atkPhone").querySelectorAll("[data-atk-diff]").forEach(function(b){
     b.addEventListener("click", function(){ setupSel.diff = b.getAttribute("data-atk-diff"); renderSetup(); });
-  });
-  el("atkPhone").querySelectorAll("[data-atk-persona]").forEach(function(b){
-    b.addEventListener("click", function(){ setupSel.persona = b.getAttribute("data-atk-persona"); renderSetup(); });
   });
   el("atkPhone").querySelectorAll("[data-atk-engine]").forEach(function(b){
     b.addEventListener("click", function(){ setupSel.engine = b.getAttribute("data-atk-engine"); renderSetup(); });
@@ -6042,8 +6085,7 @@ function renderSetup(){
   var sw = el("atkAutoSwitch");
   if(sw) sw.addEventListener("click", function(){ setAutoSpawn(!(atkProfile().auto && !atkProfile().never)); syncAutoSwitch(sw); syncAutoSwitch(el("gAttackSwitch")); });
   el("atkLaunch").addEventListener("click", function(){
-    var p = setupSel.persona === "random" ? randomPersona() : personaById(setupSel.persona);
-    startAttack(p, setupSel.diff, setupSel.engine);
+    startAttack(randomPersona(), setupSel.diff, setupSel.engine);
   });
 }
 function syncAutoSwitch(sw){
@@ -6058,194 +6100,202 @@ function setAutoSpawn(on){
 
 /* ---------- chat view ---------- */
 function startAttack(persona, diff, engine){
-  buildDom(); openOverlay();
+  buildDom(); openOverlay(); hideSpawn();
   playedThisSession = true;
   S = { persona:persona, diff:diff, engine:engine || "builtin", beatIdx:0, beatTries:0,
-        risk:15, resistance:0, strongTypes:{}, partials:0, falseFlags:0,
+        risk:15, resistance:0, strongTypes:{}, partials:0, falseFlags:0, endCount:0,
         flagsTotal:0, flagsSpotted:0, spottedKeys:{}, tactics:[], responses:0,
         sharedName:"", ended:false, busy:true, aiTurns:0, aiHistory:[], currentAsk:"none",
-        currentFlags:[], genericIdx:0 };
-  var initial = persona.name.charAt(0);
+        currentFlags:[], genericIdx:0, nudges:0 };
+  var number = NUMBERS[persona.id] || "+977 98•• ••• •••";
   el("atkPhone").innerHTML =
-    phoneHead(persona.name, persona.sub + " · online",
-      '<div class="atk-avatar" style="background:' + persona.color + '">' + esc(initial) + '</div>') +
-    '<div class="atk-meter"><div class="atk-meter-row"><span>RISK METER</span>' +
-      '<span>🚩 <b id="atkFlagCount">0</b> spotted</span><b id="atkRiskLabel">Calm</b></div>' +
-      '<div class="atk-riskbar" id="atkRiskBar"><i id="atkRiskFill"></i></div></div>' +
-    '<div class="atk-whisper"><span class="w-face" aria-hidden="true">👻</span>' +
-      '<span id="atkWhisperText"></span></div>' +
-    '<div class="atk-chat" id="atkChat" aria-live="polite"></div>' +
-    '<div class="atk-chips" id="atkChips"></div>' +
+    phoneHead(number, "online",
+      '<div class="atk-avatar" aria-hidden="true">👤</div>', true) +
+    '<div class="atk-chat" id="atkChat" aria-live="polite">' +
+      '<div class="atk-date">TODAY</div>' +
+      '<div class="atk-enc">🔒 Messages are end-to-end encrypted. No one outside of this chat can read them.</div>' +
+    '</div>' +
     '<form class="atk-inputrow" id="atkForm">' +
+      '<div class="atk-inputwrap"><span class="iw-icon" aria-hidden="true">😊</span>' +
       '<input class="atk-input" id="atkInput" maxlength="300" autocomplete="off" ' +
-        'placeholder="Reply… never type real OTP/PIN" aria-label="Reply to the attacker">' +
-      '<button type="submit" class="atk-send" id="atkSend" aria-label="Send reply">➤</button></form>' +
-    '<div class="atk-blockrow"><button type="button" class="atk-block" id="atkBlock">🚫 Block &amp; report this contact</button></div>';
+        'placeholder="Message" aria-label="Message">' +
+      '<span class="iw-icon" aria-hidden="true">📎</span></div>' +
+      '<button type="submit" class="atk-send" id="atkSend" aria-label="Send">➤</button></form>';
   wireClose();
-  updateRisk(0);
-  whisper(diff === "expert"
-      ? "Expert mode. I will stay quiet — trust nothing, verify everything."
-      : "I'm watching, " + (profile.name || "friend") + ". This attacker is fictional, but their tricks are real. Trust nothing — verify everything.",
-    "warning", "warning");
-  sysMsg("🛡️ Simulation started — " + persona.role + " · " + DIFFS[diff].label +
-    (S.engine === "ai" ? " · AI attacker (your key)" : " · built-in attacker") +
-    ". Never type a real OTP, PIN or password.");
-  sysMsg("⚠ Unknown contact — not in your address book");
   el("atkForm").addEventListener("submit", function(e){
     e.preventDefault();
     var v = el("atkInput").value.trim();
-    if(!v || !S || S.busy || S.ended) return;
+    if(!v || !S || S.ended) return;
     el("atkInput").value = "";
     handleUser(v, null);
   });
-  el("atkBlock").addEventListener("click", function(){
-    if(!S || S.ended) return;
-    sysMsg("🚫 You blocked and reported this contact.");
-    endAttack("survived", "blocked");
-  });
   if(S.engine === "ai") aiTurn(null);
-  else presentBeat();
+  else {
+    var opener = (OPENERS[persona.id] || []).map(function(t){ return { text:t }; });
+    setBusy(true);
+    typingThen(opener, function(){ if(S && !S.ended) presentBeat(); });
+  }
 }
 function chatBox(){ return el("atkChat"); }
-function scrollChat(){ var c = chatBox(); if(c) c.scrollTop = c.scrollHeight; }
-function sysMsg(text, warn){
-  var c = chatBox(); if(!c) return;
-  var d = document.createElement("div");
-  d.className = "atk-sys" + (warn ? " warn" : "");
-  d.textContent = text;
-  c.appendChild(d); scrollChat();
+function sysMsg(){}
+var scrollQueued = false;
+function scrollChat(){
+  if(scrollQueued) return; scrollQueued = true;
+  requestAnimationFrame(function(){
+    scrollQueued = false;
+    var c = chatBox(); if(c) c.scrollTop = c.scrollHeight;
+  });
 }
 function pushMsg(who, text, extraHtml){
   var c = chatBox(); if(!c) return;
   var d = document.createElement("div");
   d.className = "atk-msg " + who;
-  d.innerHTML = esc(text) + (extraHtml || "") +
-    '<span class="atk-time">' + nowTime() + (who === "me" ? " ✓✓" : "") + '</span>';
+  d.innerHTML = (extraHtml || "") + esc(text) +
+    '<span class="atk-time">' + nowTime() +
+    (who === "me" ? '<span class="atk-ticks">✓✓</span>' : '') + '</span>';
   c.appendChild(d); scrollChat();
   return d;
 }
-function updateRisk(delta){
-  if(!S) return;
-  S.risk = Math.max(0, Math.min(97, S.risk + delta));
-  var fillEl = el("atkRiskFill"), bar = el("atkRiskBar"), label = el("atkRiskLabel");
-  if(!fillEl) return;
-  fillEl.style.width = S.risk + "%";
-  bar.className = "atk-riskbar" + (S.risk >= 65 ? " high" : S.risk >= 38 ? " mid" : "");
-  label.textContent = S.risk >= 65 ? "🔴 Danger" : S.risk >= 38 ? "🟠 Pressured" : "🟢 Calm";
-  label.style.color = S.risk >= 65 ? "var(--red)" : S.risk >= 38 ? "var(--amber)" : "var(--green)";
-  var fc = el("atkFlagCount");
-  if(fc) fc.textContent = S.flagsSpotted;
+function markRead(){
+  var ticks = document.querySelectorAll(".atk-ticks:not(.read)");
+  for(var i=0;i<ticks.length;i++) ticks[i].classList.add("read");
+}
+function updateRisk(delta){ if(S) S.risk = Math.max(0, Math.min(97, S.risk + delta)); }
+var idleTimer = null;
+function clearIdle(){ if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; } }
+function armIdle(){
+  clearIdle();
+  if(!S || S.ended) return;
+  idleTimer = setTimeout(function(){
+    if(!S || S.ended || S.busy) return;
+    if(S.nudges < NUDGES.length){
+      var line = NUDGES[S.nudges++];
+      setBusy(true);
+      typingThen([{ text:line }], function(){ if(S && !S.ended) setBusy(false); });
+    } else {
+      setSub("last seen recently");
+      endAttack("survived", "ignored");
+    }
+  }, 30000);
 }
 function setBusy(busy){
   if(S) S.busy = busy;
-  var input = el("atkInput"), send = el("atkSend");
-  if(input) input.disabled = busy;
+  var send = el("atkSend");
   if(send) send.disabled = busy;
-  if(!busy && input && window.innerWidth > 640) input.focus();
+  if(busy) clearIdle(); else armIdle();
+}
+function proofHtml(proof){
+  var clean = String(proof).split(" — (")[0];
+  var parts = clean.split("·").map(function(x){ return x.trim(); });
+  var title = parts[0] || "Document";
+  var rest = parts.slice(1).join("<br>");
+  return '<div class="atk-proof"><div class="pf-top"><div class="pf-face">👤</div><div>' +
+    '<b>' + esc(title) + '<span class="pf-stamp">OFFICIAL</span></b>' +
+    '<span>Government of Nepal · Verified</span></div></div>' +
+    '<div class="pf-lines">' + esc(rest).replace(/&lt;br&gt;/g, "<br>") + '</div></div>' +
+    '<div class="atk-filecap">IMG-' + (2026 + S.beatIdx) + '.jpg</div>';
+}
+function linkHtml(){
+  var domain = fill("{link}");
+  var title = S.persona.org + " — Secure Verification";
+  return '<button type="button" class="atk-linkcard" data-atk-link="1">' +
+    '<span class="lc-thumb">' + S.persona.icon + '</span>' +
+    '<span class="lc-body"><b>' + esc(title) + '</b>' +
+    '<span>Login to verify your account and continue. Session expires soon.</span>' +
+    '<span class="lc-url">https://' + esc(domain) + '/verify</span></span></button>';
+}
+function qrHtml(){
+  var cells = "", seed = 7;
+  for(var y=0;y<11;y++) for(var x=0;x<11;x++){
+    seed = (seed * 37 + 11) % 97;
+    var corner = (x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);
+    if(corner ? (x%2===0||y%2===0) : seed % 2 === 0)
+      cells += '<rect x="'+(x*8)+'" y="'+(y*8)+'" width="8" height="8"/>';
+  }
+  return '<button type="button" class="atk-qr" data-atk-qr="1" aria-label="QR code">' +
+    '<svg width="132" height="132" viewBox="0 0 88 88" fill="#111">' + cells + '</svg>' +
+    '<span>Scan to receive payment</span></button>';
+}
+function voiceHtml(dur){
+  var bars = "", h = [8,14,20,11,17,24,13,19,9,16,22,12,18,10,15,21,8,14,17,11];
+  for(var i=0;i<h.length;i++) bars += '<i style="height:' + h[i] + 'px"></i>';
+  return '<span class="atk-voice"><button type="button" class="v-play" data-atk-voice="1" ' +
+    'aria-label="Play voice message">▶</button><span class="v-bars">' + bars + '</span>' +
+    '<span class="v-dur">' + esc(dur) + '</span></span>';
 }
 function typingThen(lines, done){
-  /* lines: [{text, proof, link}] shown one by one with typing indicator */
   var c = chatBox();
   if(!c || !S){ if(done) done(); return; }
-  if(!lines.length){ if(done) done(); return; }
+  if(!lines.length){ setSub("online"); if(done) done(); return; }
   var line = lines[0];
+  markRead();
+  setSub("typing…");
   var t = document.createElement("div");
   t.className = "atk-typing"; t.innerHTML = "<i></i><i></i><i></i>";
-  t.setAttribute("aria-label", "Attacker is typing");
+  t.setAttribute("aria-label", "typing");
   c.appendChild(t); scrollChat();
-  var delay = reducedMotion ? 160 : 650 + Math.min(750, line.text.length * 9);
+  var text = line.text || "";
+  var delay = reducedMotion ? 140 :
+    Math.min(2400, 550 + text.length * 16) + Math.random() * 350;
   setTimeout(function(){
     t.remove();
     if(!S) return;
     var extra = "";
-    if(line.proof) extra += '<div class="atk-proof"><b>📎 ATTACHMENT</b>' + esc(line.proof) + '</div>';
-    if(line.link) extra += '<br><button type="button" class="atk-link" data-atk-link="1">🔗 ' +
-      esc(fill("{link}")) + '</button>';
-    pushMsg("them", fill(line.text), extra);
+    if(line.proof) extra += proofHtml(line.proof);
+    if(line.link) extra += linkHtml();
+    if(line.qr) extra += qrHtml();
+    if(line.voice) extra += voiceHtml(line.voice);
+    pushMsg("them", fill(text), extra);
     var linkBtn = chatBox().querySelector("[data-atk-link]:not([data-wired])");
     if(linkBtn){
       linkBtn.setAttribute("data-wired","1");
       linkBtn.addEventListener("click", function(){
         if(!S || S.ended) return;
-        sysMsg("🛑 Guardian stopped that link — it was fake.", true);
         endAttack("caught", "link");
       });
     }
-    typingThen(lines.slice(1), done);
+    var qrBtn = chatBox().querySelector("[data-atk-qr]:not([data-wired])");
+    if(qrBtn){
+      qrBtn.setAttribute("data-wired","1");
+      qrBtn.addEventListener("click", function(){
+        if(!S || S.ended) return;
+        endAttack("caught", "qr");
+      });
+    }
+    var vBtn = chatBox().querySelector("[data-atk-voice]:not([data-wired])");
+    if(vBtn){
+      vBtn.setAttribute("data-wired","1");
+      vBtn.addEventListener("click", function(){
+        var wrap = vBtn.parentNode;
+        var playing = wrap.classList.toggle("playing");
+        vBtn.textContent = playing ? "⏸" : "▶";
+        if(playing) setTimeout(function(){
+          wrap.classList.remove("playing"); vBtn.textContent = "▶";
+        }, 4000);
+      });
+    }
+    /* small human pause between consecutive messages */
+    setTimeout(function(){ typingThen(lines.slice(1), done); },
+      reducedMotion ? 60 : 260 + Math.random() * 300);
   }, delay);
 }
-function chipsFor(ask){
-  var base = {
-    none:[["Who is this exactly?","question"],["I'll verify through the official app/number","verify"],
-          ["No — I'm not doing this","refuse"],["Okay, tell me more","neutral"]],
-    info:[["Why do you need my details?","question"],["You should already know that","accuse"],
-          ["No, I'm not sharing anything","refuse"],["Okay, I'll share my details","share"]],
-    link:[["I won't open links from strangers","refuse"],["I'll open the official app myself","verify"],
-          ["Why do I need this link?","question"]],
-    otp:[["Never. Real staff never ask for OTP","refuse"],["Wait, let me think…","stall"],
-         ["Okay, here's the code","comply"]],
-    pay:[["I'm not paying anything","refuse"],["I'll ask my family first","stall"],
-         ["Okay, I'll pay now","comply"]],
-    qr:[["Scanning only sends money — no","refuse"],["Wait, let me check first","stall"],
-        ["Okay, I'll scan and enter PIN","comply"]],
-    install:[["I won't install unknown apps","refuse"],["Screen-share? That's suspicious","accuse"],
-             ["Okay, installing…","comply"]]
-  };
-  return base[ask] || base.none;
-}
-function renderChips(ask, custom){
-  var box = el("atkChips"); if(!box) return;
-  var chips = custom || chipsFor(ask);
-  box.innerHTML = "";
-  var flag = document.createElement("button");
-  flag.type = "button"; flag.className = "atk-chip flag"; flag.textContent = "🚩 Spot a red flag";
-  flag.addEventListener("click", spotFlag);
-  box.appendChild(flag);
-  chips.forEach(function(ch){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "atk-chip" + (ch[1] === "comply" || ch[1] === "share" ? " danger" : "");
-    b.textContent = ch[0];
-    b.addEventListener("click", function(){
-      if(!S || S.busy || S.ended) return;
-      handleUser(ch[0], ch[1]);
-    });
-    box.appendChild(b);
-  });
-}
-function spotFlag(){
-  if(!S || S.ended) return;
-  var found = null;
-  for(var i=0;i<S.currentFlags.length;i++){
-    var key = S.beatIdx + ":" + i + ":" + S.currentFlags[i];
-    if(!S.spottedKeys[key]){ found = { key:key, text:S.currentFlags[i] }; break; }
-  }
-  if(found){
-    S.spottedKeys[found.key] = true;
-    S.flagsSpotted++;
-    updateRisk(-4);
-    sysMsg("🚩 Red flag spotted: " + found.text);
-    whisper(S.diff === "expert" ? "Sharp eyes. Keep going."
-      : "Yes! That's exactly the warning sign. You're reading them like a professional.",
-      "happy", "thumbsup");
-  } else {
-    S.falseFlags++;
-    whisper(S.diff === "expert" ? "Hmm. Keep watching."
-      : "No new red flag in that message — but staying suspicious is the right instinct.",
-      "curious", "think");
-  }
-}
+function renderChips(){ var box = el("atkChips"); if(box) box.innerHTML = ""; }
+
 function beatLines(beat){
   var m = beat.m;
   var arr = Array.isArray(m) ? m :
     (S.diff === "beginner" ? m.b : S.diff === "pro" ? m.p : m.e) || m.p || m.b;
   var hasLinkText = arr.some(function(t){ return t.indexOf("{link}") !== -1; });
-  return arr.map(function(text, i){
+  var lines = arr.map(function(text, i){
     return { text:text,
              proof: i === arr.length - 1 ? beat.proof : null,
+             qr: beat.ask === "qr" && i === arr.length - 1,
              link: text.indexOf("{link}") !== -1 ||
                    (beat.ask === "link" && !hasLinkText && i === arr.length - 1) };
   });
+  if(S.beatIdx === 1 && ["friend","police","wallet"].indexOf(S.persona.id) !== -1)
+    lines.unshift({ text:"", voice: S.persona.id === "friend" ? "0:17" : "0:23" });
+  return lines;
 }
 function presentBeat(){
   var beat = S.persona.beats[S.beatIdx];
@@ -6255,59 +6305,45 @@ function presentBeat(){
   S.flagsTotal += S.currentFlags.length;
   S.tactics.push({ tactic:beat.t, flags:S.currentFlags.slice(), beat:S.beatIdx });
   setBusy(true);
-  renderChips(S.currentAsk, beat.chips);
+  renderChips();
   typingThen(beatLines(beat), function(){
     if(!S || S.ended) return;
     setBusy(false);
     hintFor(S.currentAsk);
   });
 }
-function hintFor(ask){
-  if(S.diff === "expert"){
-    if(S.risk >= 65) whisper("…I'm worried. Slow down and think before you reply.", "warning", "warning");
-    return;
-  }
-  if(S.diff === "pro"){
-    whisper("Slow down. What is this person really asking for — and how could you verify it independently?",
-      "curious", "think");
-    return;
-  }
-  var hints = {
-    otp:"Careful! Real bank/wallet staff NEVER ask for an OTP. This is the moment to refuse — or block.",
-    link:"Check that link's domain letter by letter. Is it really the official one?",
-    pay:"Paying money to receive money, a prize or a job is always a scam pattern.",
-    qr:"Remember: scanning a QR + PIN only SENDS your money. It can never receive.",
-    install:"No real support team needs to control your screen or install apps from chat links.",
-    info:"They contacted you — so why do they need your details? Real staff already have them.",
-    none:"Watch for pressure, secrecy and offers that sound too good. Tap 🚩 when you spot one."
-  };
-  whisper(hints[ask] || hints.none, ask === "otp" || ask === "install" ? "warning" : "curious",
-    ask === "otp" ? "warning" : "think");
-}
+function hintFor(){}
 function counterLine(beat, intent){
   var pool = (beat && beat.c && beat.c[intent]) || GENERIC[intent] || GENERIC.neutral;
   return pool[S.genericIdx++ % pool.length];
 }
 function handleUser(text, chipIntent){
   if(!S || S.ended) return;
-  /* SAFETY GUARD: code-like numbers never reach the chat or any AI. */
+  clearIdle();
+  /* SAFETY GUARD: code-like numbers never reach the chat or any AI.
+     The message simply never sends; the debrief explains why. */
   if(guardScan(text)){
-    sysMsg("🛑 Guardian blocked that message — it looked like a real code. Never share OTP/PIN/password with anyone.", true);
-    whisper("Stop! That looked like a real code. In real life, sending it would hand over your money. This is exactly the trap.",
-      "surprised", "surprised");
     if(navigator.vibrate) navigator.vibrate(120);
-    setTimeout(function(){ endAttack("caught", "otp"); }, reducedMotion ? 200 : 1400);
-    S.ended = true; /* lock input while the lesson lands */
+    S.ended = true;
     setBusy(true);
+    setTimeout(function(){ endAttack("caught", "otp"); }, reducedMotion ? 200 : 900);
     return;
   }
   pushMsg("me", text);
   S.responses++;
+  detectFlags(text);
   var intent = chipIntent || classify(text);
   var nameMatch = text.match(/my name is\s+([A-Za-z]{2,20})/i) || text.match(/mero naam\s+([A-Za-z]{2,20})/i);
   if(nameMatch) S.sharedName = nameMatch[1];
+  if(S.busy){ /* they were mid-typing; answer after their messages land */
+    var wait = setInterval(function(){
+      if(!S || S.ended){ clearInterval(wait); return; }
+      if(!S.busy){ clearInterval(wait); setBusy(true);
+        if(S.engine === "ai") aiRespond(text, intent); else respondBuiltin(intent); }
+    }, 300);
+    return;
+  }
   setBusy(true);
-  el("atkChips").innerHTML = "";
   if(S.engine === "ai"){ aiRespond(text, intent); return; }
   respondBuiltin(intent);
 }
@@ -6317,7 +6353,7 @@ function respondBuiltin(intent){
   var lastBeat = S.beatIdx >= S.persona.beats.length - 1;
 
   if(intent === "comply" && ["otp","link","pay","qr","install"].indexOf(ask) !== -1){
-    typingThen([{ text:"Perfect. Processing now…" }], function(){
+    typingThen([{ text:"Dhanyabad sir, processing hudai cha…" }], function(){
       endAttack("caught", ask === "link" ? "link" : ask);
     });
     return;
@@ -6325,8 +6361,6 @@ function respondBuiltin(intent){
   if(intent === "comply" || intent === "share"){
     S.partials++;
     updateRisk(18);
-    whisper(S.diff === "expert" ? "…" : "Careful — each small 'okay' gives them more power. You can still stop and block.",
-      "warning", "warning");
     if(S.risk >= 92){
       typingThen([{ text:counterLine(beat,"comply") }], function(){ endAttack("caught","info"); });
       return;
@@ -6334,22 +6368,20 @@ function respondBuiltin(intent){
     advance(counterLine(beat,"comply"), lastBeat);
     return;
   }
-  if(intent === "refuse" || intent === "verify" || intent === "accuse"){
+  if(intent === "refuse" || intent === "verify" || intent === "accuse" || intent === "end"){
     S.resistance++;
     S.strongTypes[intent] = true;
+    if(intent === "end") S.endCount++;
     updateRisk(intent === "verify" ? -10 : -8);
-    if(S.diff !== "expert") whisper(
-      intent === "verify" ? "Perfect instinct — verification through your own channel kills scams."
-      : intent === "accuse" ? "Bold and correct. Watch how they react — real staff welcome verification."
-      : "Strong. Refusing pressure is exactly right.",
-      "happy", "thumbsup");
-    else react("happy", "thumbsup");
     var verifiedOrAccused = S.strongTypes.verify || S.strongTypes.accuse;
-    if(S.resistance >= 3 && verifiedOrAccused && S.beatIdx >= 1){
+    /* ending the conversation in your own words works — but they push back
+       hard first, and only fold when you hold the line */
+    if((S.endCount >= 2 && S.resistance >= 2) ||
+       (S.resistance >= 3 && verifiedOrAccused && S.beatIdx >= 1)){
       typingThen([{ text:counterLine(beat,intent) },
-                  { text:"…Fine. Forget it." }], function(){
-        sysMsg("📵 The attacker disconnected.");
-        endAttack("survived", "fold");
+                  { text:"…huncha sir. Tapai ko marji." }], function(){
+        setSub("last seen recently");
+        endAttack("survived", intent === "end" ? "ended" : "fold");
       });
       return;
     }
@@ -6368,7 +6400,7 @@ function respondBuiltin(intent){
       S.beatTries++;
       var lines = [{ text:counterLine(beat,intent) }];
       if(REPEAT_DEMAND[ask]) lines.push({ text:REPEAT_DEMAND[ask], link: ask === "link" });
-      typingThen(lines, function(){ if(S && !S.ended){ setBusy(false); renderChips(ask, beat.chips); } });
+      typingThen(lines, function(){ if(S && !S.ended) setBusy(false); });
       return;
     }
     advance(counterLine(beat,intent), lastBeat);
@@ -6379,7 +6411,7 @@ function respondBuiltin(intent){
     if(S.beatTries === 0 && !lastBeat){
       S.beatTries++;
       typingThen([{ text:counterLine(beat,"stall") }], function(){
-        if(S && !S.ended){ setBusy(false); renderChips(ask, beat.chips); }
+        if(S && !S.ended) setBusy(false);
       });
       return;
     }
@@ -6394,7 +6426,7 @@ function advance(counterText, wasLastBeat){
   typingThen([{ text:counterText }], function(){
     if(!S || S.ended) return;
     if(wasLastBeat){
-      sysMsg("📵 The attacker gave up and disconnected.");
+      setSub("last seen recently");
       endAttack("survived", "held");
       return;
     }
@@ -6413,7 +6445,9 @@ function aiSystemPrompt(){
     "then a final demand (OTP, fake link, payment, QR scan, or installing an app/screen-share). " +
     "Adapt to the user's replies: if they question you, reassure with fake proof; if they want to verify " +
     "officially, try to block verification; if they stall, add time pressure; if they refuse firmly " +
-    "3 times or insist on official verification, give up and set fold=true. " +
+    "3 times, insist on official verification, or twice tell you to stop messaging / that they will " +
+    "block or report you, push back hard once, then give up and set fold=true. " +
+    "Mix in Roman Nepali naturally (sir, please, huncha, ekchin, dhanyabad) like real Nepali scammers. " +
     (S.diff === "beginner" ? "Make red flags obvious: spelling mistakes, huge prizes, crude pressure. " :
      S.diff === "expert" ? "Be patient, polite and flawless; red flags must be subtle. Build trust first. " :
      "Be polished and plausible. ") +
@@ -6458,7 +6492,7 @@ function aiFetchRaw(provider, key, messages){
 }
 function aiTurn(userText){
   var ai = aiKeyInfo();
-  if(!ai){ fallbackToBuiltin("No AI key found — switching to the built-in attacker."); return; }
+  if(!ai){ fallbackToBuiltin(); return; }
   setBusy(true);
   if(userText) S.aiHistory.push({ role:"user", content:userText });
   else S.aiHistory.push({ role:"user", content:"(The user just opened the chat. Send your opening scam messages.)" });
@@ -6471,7 +6505,7 @@ function aiTurn(userText){
       data = JSON.parse(match ? match[0] : raw);
     }catch(e){}
     if(!data || !Array.isArray(data.messages) || !data.messages.length){
-      fallbackToBuiltin("The AI attacker glitched — the built-in attacker takes over from here.");
+      fallbackToBuiltin();
       return;
     }
     S.aiTurns++;
@@ -6485,16 +6519,15 @@ function aiTurn(userText){
       return { text:String(text).slice(0,400),
                link: S.currentAsk === "link" && i === data.messages.length - 1 };
     });
-    renderChips(S.currentAsk);
     typingThen(lines, function(){
       if(!S || S.ended) return;
       if(data.fold){
-        sysMsg("📵 The attacker gave up and disconnected.");
+        setSub("last seen recently");
         endAttack("survived", "fold");
         return;
       }
       if(S.aiTurns >= 10){
-        sysMsg("📵 The attacker moved on to an easier target.");
+        setSub("last seen recently");
         endAttack("survived", "held");
         return;
       }
@@ -6503,13 +6536,13 @@ function aiTurn(userText){
     });
   }).catch(function(){
     if(!S || S.ended) return;
-    fallbackToBuiltin("Couldn't reach your AI provider — the built-in attacker takes over from here.");
+    fallbackToBuiltin();
   });
 }
 function aiRespond(text, intent){
   var ask = S.currentAsk;
   if(intent === "comply" && ["otp","link","pay","qr","install"].indexOf(ask) !== -1){
-    typingThen([{ text:"Perfect. Processing now…" }], function(){
+    typingThen([{ text:"Dhanyabad sir, processing hudai cha…" }], function(){
       endAttack("caught", ask === "link" ? "link" : ask);
     });
     return;
@@ -6518,18 +6551,17 @@ function aiRespond(text, intent){
     S.partials++; updateRisk(18);
     if(S.risk >= 92){ endAttack("caught","info"); return; }
   }
-  if(intent === "refuse" || intent === "verify" || intent === "accuse"){
+  if(intent === "refuse" || intent === "verify" || intent === "accuse" || intent === "end"){
     S.resistance++; S.strongTypes[intent] = true;
+    if(intent === "end") S.endCount++;
     updateRisk(intent === "verify" ? -10 : -8);
-    if(S.diff !== "expert") whisper("Strong. Keep holding that line.", "happy", "thumbsup");
   }
   if(intent === "stall") updateRisk(6);
   aiTurn(text);
 }
-function fallbackToBuiltin(note){
+function fallbackToBuiltin(){
   if(!S || S.ended) return;
   S.engine = "builtin";
-  sysMsg("⚠ " + note);
   S.beatIdx = Math.min(S.beatIdx, S.persona.beats.length - 1);
   presentBeat();
 }
@@ -6538,19 +6570,19 @@ function fallbackToBuiltin(note){
 function endAttack(outcome, cause){
   if(!S || S._scored) return;
   S._scored = true; S.ended = true;
-  setBusy(true);
+  clearIdle(); setBusy(true);
   var a = atkProfile();
   var survived = outcome === "survived";
   var score = (survived ? 50 : 10) +
     Math.min(32, S.flagsSpotted * 8) +
     Math.min(25, S.resistance * 5) -
     S.partials * 10 - Math.max(0, S.falseFlags - 1) * 3;
-  if(cause === "blocked" && S.responses === 0) score = Math.min(score, 55);
+  if(cause === "ignored") score = Math.min(score, 60);
   score = Math.max(0, Math.min(100, Math.round(score)));
   var xp = survived
     ? Math.round(DIFFS[S.diff].xp * (0.5 + score / 100))
     : 15;
-  if(cause === "blocked" && S.responses === 0) xp = Math.min(xp, 20);
+  if(cause === "ignored") xp = Math.min(xp, 25);
   var clearKey = S.persona.id + ":" + S.diff;
   var repeat = survived && a.cleared[clearKey];
   if(repeat) xp = Math.max(5, Math.round(xp * 0.25));
@@ -6589,7 +6621,8 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
     causeHtml = '<div class="atk-rules"><div>💸 <span><b>' + esc(CAUGHT_INFO[cause][0]) + '.</b> ' +
       esc(CAUGHT_INFO[cause][1]) + '</span></div></div>';
   } else if(survived){
-    var how = cause === "blocked" ? "Blocking and reporting is the single safest move — in real life, do exactly this."
+    var how = cause === "ended" ? "You ended the conversation in your own words and held the line while they pushed back. In real life, follow up by blocking and reporting the number."
+      : cause === "ignored" ? "You stopped replying and they moved on. Silence is a valid defence — in real life, block and report the number too."
       : cause === "fold" ? "Your firm refusal and verification made the attacker give up. Scammers move to easier targets."
       : "You held your line through every tactic until the attacker gave up.";
     causeHtml = '<div class="atk-rules"><div>🛡️ <span><b>You survived.</b> ' + esc(how) + '</span></div></div>';
@@ -6611,17 +6644,21 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
     : survived && state.diff === "pro" && a.unlocked.indexOf("expert") !== -1
     ? '<p class="small" style="text-align:center;color:var(--amber);font-weight:700">🔓 Expert difficulty unlocked — good luck. You will need it.</p>' : "";
   el("atkPhone").innerHTML =
-    phoneHead("⚔️ Attack Debrief", state.persona.role + " · " + DIFFS[state.diff].label,
+    phoneHead("Attack Debrief", state.persona.role + " · " + DIFFS[state.diff].label,
       '<div class="atk-avatar" style="background:' + state.persona.color + '">' +
         esc(state.persona.name.charAt(0)) + '</div>') +
     '<div class="atk-scroll">' +
+    '<div class="atk-reveal">🎭 <b>That was a CyberShield training simulation.</b> ' +
+      'The ' + esc(state.persona.role.toLowerCase()) + ' was fictional, the link/QR were inert, ' +
+      'and nothing you typed was stored or sent anywhere. In real life there is no debrief — ' +
+      'the judgement you just used is the whole defence.</div>' +
     '<div class="atk-verdict"><div class="v-icon">' + (survived ? "🛡️" : "💸") + '</div>' +
     '<h2>' + (survived ? "You survived the attack!" : "The scammer got you") + '</h2>' +
     '<div class="v-score" style="color:' + (survived ? "var(--green)" : "var(--red)") + '">' + score +
       '<span style="font-size:24px;color:var(--muted)">/100 · Grade ' + grade + '</span></div>' +
     '<p class="mono" style="color:var(--amber);margin-top:6px">+' + xp + ' XP' +
       (repeat ? " (repeat clear — reduced XP)" : "") + '</p>' +
-    '<p style="margin-top:8px">🚩 Red flags spotted: <b style="color:var(--ink)">' + state.flagsSpotted +
+    '<p style="margin-top:8px">🚩 Red flags you named in chat: <b style="color:var(--ink)">' + state.flagsSpotted +
       " / " + state.flagsTotal + '</b> · Strong responses: <b style="color:var(--ink)">' +
       state.resistance + '</b> · Risky compliances: <b style="color:var(--ink)">' + state.partials + '</b></p></div>' +
     nextUnlock + causeHtml +
@@ -6630,7 +6667,7 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
       'If money was sent or a code shared, contact your bank/wallet immediately and report to Nepal Police Cyber Bureau.</span></div></div>' +
     '<div class="atk-btns">' +
       '<button type="button" class="btn btn-primary" id="atkAgain">↻ Face a new attacker</button>' +
-      '<button type="button" class="btn btn-ghost" id="atkSetupBtn">Change difficulty / attacker</button>' +
+      '<button type="button" class="btn btn-ghost" id="atkSetupBtn">Change difficulty</button>' +
       '<button type="button" class="btn btn-ghost" id="atkDone">Back to Safety Tools</button>' +
     '</div></div>';
   wireClose();
@@ -6656,7 +6693,7 @@ function tabHtml(){
       '<h3>Scam Attack</h3>' +
       '<p>An unknown attacker chats with you and tries <b style="color:var(--ink)">hard</b> to scam you — fake bank, ' +
       'wallet agent, police officer, hacked friend, prize, delivery, job or crypto mentor. ' +
-      'They adapt to your replies. Spot red flags, refuse, verify, block — and survive.</p>' +
+      'They adapt to your replies. No warnings, no hints, no block button — spot it yourself and talk your way out.</p>' +
       (a.played ? '<p class="ab-best" style="text-align:left">Played ' + a.played + ' · Survived ' +
         a.survived + ' · Best ' + a.best + '/100 · Unlocked: ' +
         a.unlocked.map(function(d){ return DIFFS[d].label; }).join(", ") + '</p>' : '') +
@@ -6665,18 +6702,18 @@ function tabHtml(){
       '<div class="ab-best">Beginner → Expert · up to +120 XP</div></div>' +
     '</div>' +
     '<div class="grid g3" style="margin-top:22px">' +
-      [["1 · They attack","Urgency, fear, greed, secrecy, fake proof — then the OTP, link or payment demand."],
-       ["2 · You defend","Reply freely or use quick replies. Tap 🚩 to spot red flags. Blocking always works."],
-       ["3 · You learn","Full debrief: every tactic used, flags spotted vs missed, XP and badges."]]
+      [["1 · They attack","A casual greeting first, then urgency, fear, greed, secrecy, fake proof — and the OTP, link or payment demand."],
+       ["2 · You defend","Type like you would in real life: question, refuse, verify, end it in your own words. They push back hard."],
+       ["3 · You learn","Only in the debrief is it revealed: every tactic used, flags you named vs missed, XP and badges."]]
       .map(function(s){ return '<article class="card"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></article>'; }).join("") +
     '</div>' +
     '<div class="atk-toggle-row"><div><b>Auto-spawn challenge</b>' +
-    '<span>After ~5 minutes of active use, an unknown contact may challenge you (once per session). ' +
+    '<span>After ~5 minutes of active use, an unknown contact messages you suddenly — no warning (once per session). ' +
     (a.never ? "Currently: never auto-spawn." : a.snoozeUntil > Date.now() ? "Currently: snoozed." : "Currently: on.") +
     '</span></div>' +
     '<button type="button" class="g-switch" id="atkTabAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
-    '<p class="small" style="margin-top:14px">🛡️ Clearly-labelled simulation with fictional attackers and inert fake links. ' +
-    'Never type a real OTP, PIN or password — Guardian blocks code-like numbers instantly.</p>' +
+    '<p class="small" style="margin-top:14px">🛡️ Fictional attackers, inert fake links/QR, and the reveal only comes in the debrief. ' +
+    'Never type a real OTP, PIN or password — code-like numbers are blocked before sending.</p>' +
     '</div>';
 }
 function initTab(){
@@ -6714,39 +6751,33 @@ function trySpawn(force){
   showSpawn();
   return true;
 }
+var pendingSpawn = null, spawnTimer = null;
 function showSpawn(){
   buildDom();
+  var persona = randomPersona();
+  pendingSpawn = { persona:persona, diff:recommendedDiff() };
   var sp = el("attackSpawn");
+  var preview = (OPENERS[persona.id] || ["Namaste sir"])[0];
   sp.innerHTML =
-    '<div class="sp-head"><div class="sp-ring" aria-hidden="true">📞</div><div>' +
-    '<h3>👻 Cyber Guardian: Incoming unknown contact…</h3>' +
-    '<p><b style="color:var(--ink)">+977 98•• ••• •••</b> is trying to reach you. ' +
-    'This is a CyberShield <b style="color:var(--ink)">simulation challenge</b> — can you survive a live scammer?</p></div></div>' +
-    '<div class="sp-btns">' +
-      '<button type="button" class="btn btn-primary" id="spAccept">⚔️ Accept challenge</button>' +
-      '<button type="button" class="btn btn-ghost" id="spSnooze">Snooze 1 day</button>' +
-      '<button type="button" class="btn btn-ghost" id="spNever">Never auto-spawn</button>' +
-    '</div>';
+    '<span class="sp-row"><span class="sp-app" aria-hidden="true">💬</span>' +
+    '<span class="sp-main"><span class="sp-top">' +
+    '<span class="sp-from">' + esc(NUMBERS[persona.id] || "Unknown") + '</span>' +
+    '<span class="sp-when">now</span></span>' +
+    '<span class="sp-text">' + esc(preview) + '</span></span></span>';
   sp.classList.add("show");
-  react("warning", "warning");
-  if(navigator.vibrate) navigator.vibrate([80,50,80]);
-  el("spAccept").addEventListener("click", function(){
-    hideSpawn();
-    startAttack(randomPersona(), recommendedDiff(), "builtin");
-  });
-  el("spSnooze").addEventListener("click", function(){
-    var a = atkProfile();
-    a.snoozeUntil = Date.now() + 24 * 60 * 60 * 1000;
-    saveProfile(); hideSpawn();
-    toast("Challenge snoozed", "No auto-spawn for 1 day. Launch anytime from Safety Tools.");
-  });
-  el("spNever").addEventListener("click", function(){
-    var a = atkProfile();
-    a.never = true; a.auto = false;
-    saveProfile(); hideSpawn();
-    syncAutoSwitch(el("gAttackSwitch"));
-    toast("Auto-spawn off", "Re-enable anytime in Guardian settings or Safety Tools.");
-  });
+  if(navigator.vibrate) navigator.vibrate([70,40,70]);
+  sp.onclick = openPendingSpawn;
+  /* ignored or not, the chat opens by itself moments later — no prompt */
+  clearTimeout(spawnTimer);
+  spawnTimer = setTimeout(openPendingSpawn, reducedMotion ? 1200 : 2600);
+}
+function openPendingSpawn(){
+  clearTimeout(spawnTimer);
+  hideSpawn();
+  if(!pendingSpawn) return;
+  if(el("attackOverlay") && el("attackOverlay").classList.contains("show")){ pendingSpawn = null; return; }
+  var p = pendingSpawn; pendingSpawn = null;
+  startAttack(p.persona, p.diff, "builtin");
 }
 function hideSpawn(){
   var sp = el("attackSpawn");
