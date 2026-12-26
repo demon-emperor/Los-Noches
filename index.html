@@ -1373,6 +1373,184 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 @media(prefers-reduced-motion:reduce){
   #hackerCursor,.hc-spark,.hc-glyph,.hc-burst-p,.hc-burst-ring{display:none!important}
 }
+/* ============================================================
+   Professional polish layer — design tokens, hierarchy,
+   micro-interactions. Transform/opacity only; low-end safe.
+   ============================================================ */
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;
+  --r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:24px;
+  --surface:linear-gradient(180deg,#0b1a36,#071326);
+  --surface-2:linear-gradient(180deg,#0d2044,#081831);
+  --hairline:rgba(125,211,252,.16);
+  --shadow-sm:0 6px 18px rgba(1,6,24,.35);
+  --shadow-md:0 14px 38px rgba(1,6,24,.45);
+  --shadow-lg:0 24px 60px rgba(1,6,24,.55);
+  --ring:0 0 0 3px rgba(56,189,248,.22);
+  --accent-grad:linear-gradient(92deg,#2563eb,#0284c7 55%,#38bdf8);
+}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{text-wrap:balance}
+p,li{text-wrap:pretty}
+.big-num,.stat b,.xp-chip,.hstat b,.ring-center b,.score-box .big{font-variant-numeric:tabular-nums}
+::placeholder{color:#8fa6c9;opacity:1}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#020617}
+::-webkit-scrollbar-thumb{background:#1c3560;border-radius:8px;border:2px solid #020617}
+::-webkit-scrollbar-thumb:hover{background:#2563eb}
+
+/* nav: glass depth + scrolled state */
+nav{transition:box-shadow .3s,background .3s}
+nav.scrolled{box-shadow:0 12px 34px rgba(1,6,24,.55);background:linear-gradient(180deg,rgba(3,8,24,.97),rgba(2,6,23,.93))}
+.nav-in{transition:padding .3s var(--ease-out)}
+nav.scrolled .nav-in{padding-top:8px;padding-bottom:8px}
+.brand{transition:transform .2s var(--ease-out)}
+.brand:hover{transform:translateY(-1px)}
+.xp-chip{background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(251,191,36,.05));border-color:rgba(251,191,36,.35)}
+.help-cta{background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 8px 22px rgba(37,99,235,.35)}
+.help-cta:hover{background:linear-gradient(92deg,#1d4ed8,#0369a1);border-color:transparent}
+.mobile-menu a{display:flex;align-items:center;justify-content:space-between;min-height:50px;border:1px solid transparent;margin-bottom:4px}
+.mobile-menu a::after{content:"›";color:var(--faint);font-size:19px;line-height:1}
+.mobile-menu a.active{background:rgba(37,99,235,.20);border-color:rgba(56,189,248,.4)}
+
+/* hero: stats strip + trust line */
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:38px;max-width:620px;
+  background:linear-gradient(180deg,rgba(13,32,68,.72),rgba(7,19,38,.72));
+  border:1px solid var(--hairline);border-radius:var(--r-lg);box-shadow:var(--shadow-md);
+  animation:viewIn .8s .65s ease both;overflow:hidden}
+.hstat{padding:16px 18px;text-align:left}
+.hstat+.hstat{border-left:1px solid var(--hairline)}
+.hstat b{display:block;font-family:"Sora",system-ui,sans-serif;font-size:27px;font-weight:800;line-height:1.05;color:#fff}
+.hstat b .plus{color:var(--cyan)}
+.hstat>span{display:block;margin-top:4px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.hero-trust{margin-top:16px;color:var(--faint);font-size:13.5px;font-weight:600;animation:viewIn .8s .8s ease both}
+.hero-trust .tick{color:var(--green);font-weight:800}
+@media(max-width:560px){
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .hstat{padding:14px 16px}
+  .hstat:nth-child(3){border-left:none}
+  .hstat:nth-child(n+3){border-top:1px solid var(--hairline)}
+  .cta-row .btn{flex:1 1 100%}
+}
+
+/* section rhythm */
+.sec-head{position:relative}
+.sec-head p{line-height:1.68}
+.page-head{position:relative}
+.page-head::after{content:"";display:block;width:72px;height:3px;border-radius:3px;margin-top:22px;
+  background:var(--accent-grad);box-shadow:0 0 16px rgba(56,189,248,.55)}
+
+/* cards: equal height, top hairline, focus ring */
+.grid{align-items:stretch}
+.grid>.card,.badge-grid>.badge,.dash-grid>.card{height:100%}
+.card{display:flex;flex-direction:column}
+.card::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(125,211,252,.55),transparent);opacity:.65}
+a.card:focus-visible,button.card:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.card-link .go{margin-top:auto;padding-top:18px;transition:transform .2s var(--ease-out)}
+.card-link:hover .go{transform:translateX(4px)}
+.icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px rgba(1,6,24,.35)}
+.mini-row{box-shadow:var(--shadow-sm)}
+.road-step{box-shadow:var(--shadow-sm)}
+.tag,.risk{white-space:nowrap}
+
+/* buttons + chips */
+.btn{min-height:50px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.btn-ghost{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.chip{min-height:44px}
+.small-btn{min-height:48px;transition:border-color .18s,transform .16s var(--ease-out),background .18s}
+.small-btn:hover{background:rgba(37,99,235,.18)}
+.small-btn:active{transform:scale(.96)}
+
+/* forms: focus glow + validation */
+.search-box{transition:border-color .2s,box-shadow .2s}
+.search-box:focus-within{border-color:var(--cyan);box-shadow:var(--ring)}
+.text-input,.pw-row input,select.sel,.va-form input,.va-select,.va-key{transition:border-color .2s,box-shadow .2s}
+.text-input:focus,.pw-row input:focus,select.sel:focus,.va-form input:focus,.va-select:focus,.va-key:focus{
+  outline:none;border-color:var(--cyan);box-shadow:var(--ring)}
+.text-input:user-invalid,.pw-row input:user-invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(251,113,133,.18)}
+input[type=range]{cursor:pointer}
+
+/* quiz / assessment answer states */
+.opt-btn{position:relative;padding-right:48px;transition:border-color .18s,background .18s,transform .18s var(--ease-out)}
+.opt-btn:hover:not(:disabled){transform:translateX(4px)}
+.opt-btn.right::after,.opt-btn.wrong::after{position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800}
+.opt-btn.right::after{content:"✓";background:rgba(52,211,153,.22);color:#6ee7b7}
+.opt-btn.wrong::after{content:"✕";background:rgba(251,113,133,.22);color:#fda4af}
+.choice-btns button{min-height:56px}
+.feedback{box-shadow:var(--shadow-sm)}
+
+/* progress + password meter */
+.bar{box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.bar i{position:relative;background:linear-gradient(90deg,#2563eb,#38bdf8 70%,#7dd3fc)}
+.meter{position:relative;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.meter::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),rgba(2,6,23,.85) calc(25% - 2px) 25%)}
+.meter i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.checks li .box{transition:background .2s,border-color .2s,color .2s,transform .2s var(--ease-out)}
+.checks li.ok .box{transform:scale(1.08)}
+
+/* dashboard */
+.dash-grid .card::before{left:0;right:0;height:3px;border-radius:3px 3px 0 0;opacity:1;
+  background:var(--accent-grad)}
+.badge{display:flex;flex-direction:column;align-items:center}
+.badge.earned{box-shadow:0 14px 34px rgba(1,6,24,.45),0 0 0 1px rgba(251,191,36,.35),0 0 28px rgba(251,191,36,.10)}
+.badge .medal{box-shadow:inset 0 2px 6px rgba(255,255,255,.18),0 10px 24px rgba(1,6,24,.4)}
+.cat-bar-row .bar{height:9px}
+.history-row{transition:background .18s;border-radius:8px;padding-left:8px;padding-right:8px}
+.history-row:hover{background:rgba(37,99,235,.08)}
+.score-panel{box-shadow:var(--shadow-lg)}
+
+/* modal / toast */
+.modal{box-shadow:var(--shadow-lg),0 0 0 1px rgba(56,189,248,.14)}
+.toast{position:relative;overflow:hidden;padding-left:22px}
+.toast::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--amber),var(--cyan))}
+
+/* footer: structured columns */
+.foot{grid-template-columns:1.5fr 1fr 1fr 1.2fr}
+@media(max-width:980px){.foot{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.foot{grid-template-columns:1fr}}
+.foot .foot-h{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+.foot .foot-brand{font-size:20px;font-weight:800;color:#fff}
+.foot a{min-height:36px;display:flex;align-items:center}
+.foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  grid-column:1/-1;border-top:1px solid var(--line);padding-top:20px;color:var(--faint)}
+.foot-bottom .credit b{color:var(--muted)}
+
+/* back to top (JS injected) */
+#backTop{position:fixed;left:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:95;width:48px;height:48px;border-radius:14px;border:1px solid rgba(56,189,248,.45);
+  background:linear-gradient(160deg,rgba(13,32,68,.94),rgba(7,19,38,.94));color:#7dd3fc;
+  font-size:20px;font-weight:800;display:none;place-items:center;cursor:pointer;
+  box-shadow:var(--shadow-md);
+  transition:transform .3s var(--ease-out),border-color .2s}
+#backTop.show{display:grid;animation:backTopIn .32s var(--ease-out) both}
+@keyframes backTopIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#backTop:hover{border-color:var(--cyan);color:#fff;transform:translateY(-3px)}
+#backTop:active{transform:scale(.94)}
+
+/* touch targets + small screens */
+@media(max-width:640px){
+  section{padding:56px 0}
+  .sec-head{margin-bottom:30px}
+  .card{padding:22px}
+  .lesson-block{padding:22px}
+  .modal{padding:24px 20px}
+  .g-act{min-height:42px}
+  .faq-item>button{min-height:56px}
+  .check-item{min-height:56px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-stats,.hero-trust{animation:none}
+  #backTop{transition:none}
+  .opt-btn:hover:not(:disabled),.card-link:hover .go::after{transform:none;margin-left:0}
+}
+html.low-power .hero-stats,html.low-power .hero-trust{animation:none}
+html.low-power #backTop{transition:none}
 </style>
 </head>
 <body>
@@ -1613,25 +1791,33 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 <footer>
   <div class="wrap foot">
     <div>
-      <b>CyberShield</b>
-      <p style="margin-top:8px;max-width:420px">A cybersecurity education and digital-safety awareness platform. Your Digital World. Your Responsibility.</p>
-      <p style="margin-top:10px">Learn. Detect. Protect.</p>
+      <b class="foot-brand">🛡️ CyberShield</b>
+      <p style="margin-top:10px;max-width:380px">A cybersecurity education and digital-safety awareness platform. Your Digital World. Your Responsibility.</p>
+      <p style="margin-top:12px;color:var(--cyan);font-weight:700;letter-spacing:.04em">Learn. Detect. Protect.</p>
     </div>
     <div>
-      <b>Explore</b>
+      <span class="foot-h">Explore</span>
       <a href="#/learn">Learn Center</a><a href="#/threats">Threat Library</a>
       <a href="#/simulations">Simulations</a><a href="#/quiz">Quiz Center</a>
       <a href="#/dashboard">My Dashboard</a>
     </div>
     <div>
-      <b>Need help now?</b>
+      <span class="foot-h">Practice</span>
+      <a href="#/simulations" data-open-tab="password">Password tools</a>
+      <a href="#/simulations" data-open-tab="phishing">Phishing simulator</a>
+      <a href="#/simulations" data-open-tab="attack">Scam Attack</a>
+      <a href="#/simulations" data-open-tab="assessment">Safety assessment</a>
+      <a href="#/dashboard">Badges &amp; XP</a>
+    </div>
+    <div>
+      <span class="foot-h">Need help now?</span>
       <a href="#/safety">Emergency guides</a>
       <a href="https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/" target="_blank" rel="noopener">Nepal Police Cyber Bureau — report cyber crime ↗</a>
       <a href="#/about">About &amp; FAQ</a>
     </div>
-    <div style="grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px">
-      Educational content only — not legal or financial advice. All messages, people and scenarios on this site are fictional teaching examples.
-      Never enter a real password, OTP or banking detail into any training tool. Your progress is saved only in this browser on this device.
+    <div class="foot-bottom">
+      <span>Educational content only — not legal or financial advice. All messages, people and scenarios are fictional teaching examples. Never enter a real password, OTP or banking detail into any training tool. Progress is saved only in this browser on this device.</span>
+      <span class="credit">© <span id="footYear">2026</span> <b>CyberShield</b> · By Las Noches</span>
     </div>
   </div>
 </footer>
@@ -3154,7 +3340,12 @@ function viewHome(){
     '<p class="sub">Learn to spot scams, protect your accounts and money, and use the internet with confidence — in simple steps anyone can follow.</p>'+
     '<div class="cta-row"><a class="btn btn-primary" href="#/learn">▶ Start Learning</a>'+
     '<a class="btn btn-ghost" href="#/simulations">Explore Safety Tools</a></div>'+
-    '<p class="hero-note"><b><span data-count="'+ALL_LESSONS.length+'">0</span> lessons</b> · <b><span data-count="'+THREATS.length+'">0</span> threats</b> explained · <b><span data-count="'+QUIZ_BANK.length+'">0</span> quiz questions</b> · free, no account</p></div>'+
+    '<div class="hero-stats" aria-label="What is inside CyberShield">'+
+      '<div class="hstat"><b><span data-count="'+ALL_LESSONS.length+'">0</span></b><span>Guided lessons</span></div>'+
+      '<div class="hstat"><b><span data-count="'+THREATS.length+'">0</span></b><span>Threats explained</span></div>'+
+      '<div class="hstat"><b><span data-count="'+QUIZ_BANK.length+'">0</span></b><span>Quiz questions</span></div>'+
+      '<div class="hstat"><b>Free</b><span>No account needed</span></div></div>'+
+    '<p class="hero-trust"><span class="tick">✓</span> Private by design — progress stays on your device &nbsp;·&nbsp; <span class="tick">✓</span> Built for Nepal &amp; beyond &nbsp;·&nbsp; <span class="tick">✓</span> Most tools take 2 minutes</p></div>'+
     '<div class="globe-stage"><div class="globe-glow" aria-hidden="true"></div>'+
       '<canvas id="particles" aria-hidden="true"></canvas>'+
       '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button></div>'+
@@ -10153,6 +10344,68 @@ render();
         nativeHidden: document.documentElement.classList.contains("hacker-cursor") };
     }
   };
+})();
+</script>
+<script>
+/* Professional polish interactions: nav shadow, back-to-top,
+   magnetic primary CTAs (desktop), "/" focuses search. */
+(function(){
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var fine = window.matchMedia("(hover:hover) and (pointer:fine)");
+  function calm(){ return reduce.matches || document.documentElement.classList.contains("low-power"); }
+
+  var year = document.getElementById("footYear");
+  if(year) year.textContent = new Date().getFullYear();
+
+  var nav = document.querySelector("nav");
+  var top = document.createElement("button");
+  top.id = "backTop"; top.type = "button";
+  top.setAttribute("aria-label", "Back to top");
+  top.textContent = "↑";
+  document.body.appendChild(top);
+  top.addEventListener("click", function(){
+    window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  });
+
+  var ticking = false;
+  function onScroll(){
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var y = window.scrollY || 0;
+      if(nav) nav.classList.toggle("scrolled", y > 12);
+      top.classList.toggle("show", y > 720);
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* magnetic pull on hero / CTA-band primary buttons */
+  var magnet = null;
+  document.addEventListener("pointermove", function(e){
+    if(!fine.matches || calm()) return;
+    var btn = e.target.closest ? e.target.closest(".cta-row .btn-primary, .cta-band .btn") : null;
+    if(magnet && magnet !== btn){ magnet.style.transform = ""; magnet = null; }
+    if(!btn) return;
+    magnet = btn;
+    var r = btn.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+    var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    btn.style.transform = "translate(" + (dx * 7).toFixed(1) + "px," + (dy * 5 - 2).toFixed(1) + "px)";
+  }, { passive: true });
+  document.addEventListener("pointerleave", function(){
+    if(magnet){ magnet.style.transform = ""; magnet = null; }
+  }, true);
+
+  /* "/" jumps to the page search, like professional docs sites */
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target;
+    if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    var search = document.getElementById("lessonSearch") || document.getElementById("threatSearch");
+    if(search){ e.preventDefault(); search.focus(); search.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }
+  });
 })();
 </script>
 </body>
