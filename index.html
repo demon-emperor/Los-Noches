@@ -5108,6 +5108,17 @@ return {
      models total, before any built-in fallback; the busy model
      is skipped for 10 minutes (cooldown in localStorage) and the
      model that finally answers becomes the cached one,
+   - payload compatibility: *-lite / *-latest Gemini models get a
+     MINIMAL payload by default (one merged user message, nothing
+     else) and no model ever gets thinkingConfig — lite/latest
+     reject thinkingBudget:0 with a generic HTTP 400
+     INVALID_ARGUMENT ("Request contains an invalid argument.")
+     that never mentions thinking, so keying the retry off the
+     error text cannot work. ANY non-auth 400 therefore retries
+     the same model once with the minimal payload, remembers
+     per-model in localStorage when minimal is what worked, and
+     hops to the next model (up to 3 models) if minimal also
+     400s. Same defensive minimal retry for Groq 400s,
    - surface the provider's exact error message instead of guessing.
    Used by the Guardian and the Scam Attack AI attacker so both
    behave identically.
@@ -5345,52 +5356,155 @@ function clearCooldowns(){
 function wait(ms){
   return new Promise(function(resolve){ setTimeout(resolve, ms); });
 }
-/* Fast generation config: small output cap (~600) and thinking
-   OFF (thinkingBudget 0) on 2.5+/latest Flash-Lite/Flash — a
-   thinking model generating up to 1536 tokens is what blew the
-   old 20s timeout. No temperature: provider default. */
-function geminiGenConfig(name, maxTokens, withThinking){
-  var cfg = { maxOutputTokens:Math.min(Math.max(maxTokens || 600, 64), 600) };
-  var vm = String(name || "").match(/^gemini-(\d+(?:\.\d+)?)/);
-  var version = vm ? parseFloat(vm[1]) : 99; /* *-latest: current gen */
-  if(withThinking !== false && version >= 2.5)
-    cfg.thinkingConfig = { thinkingBudget:0 };
-  return cfg;
+/* Fast generation config: small output cap (~600) only. NO
+   thinkingConfig ever: gemini-flash-lite-latest (and lite/latest
+   aliases generally) reject thinkingBudget:0 with a generic
+   HTTP 400 INVALID_ARGUMENT that never names the field, and
+   speed already comes from preferring lite models + this cap.
+   No temperature/topP/topK: provider defaults. */
+function geminiGenConfig(name, maxTokens){
+  return { maxOutputTokens:Math.min(Math.max(maxTokens || 600, 64), 600) };
 }
-function isThinkingRejected(r){
+/* ---- payload compatibility (full vs minimal) ----
+   Full Gemini:    {systemInstruction:{parts:[{text}]},
+                    contents:[{role:"user"|"model",parts:[{text}]}],
+                    generationConfig:{maxOutputTokens}}
+   Minimal Gemini: {contents:[{role:"user",parts:[{text}]}]} only —
+                    system + transcript merged into that one text;
+                    no systemInstruction, no generationConfig, no
+                    safetySettings, nothing else to reject.
+   Full Groq:      {model, messages:[system,...turns], max_tokens,
+                    temperature?}
+   Minimal Groq:   {model, messages:[{role:"user",content:merged}]}
+   *-lite / *-latest Gemini models start minimal (they are the
+   ones that 400 on richer payloads); every other model starts
+   full and drops to minimal on any non-auth 400. When minimal
+   succeeds after a 400, that model is remembered (localStorage)
+   and starts minimal from then on. */
+var MINIMAL_KEY = "cybershield_ai_minimal_payload_v1";
+function readMinimalFlags(){
+  try{ return JSON.parse(localStorage.getItem(MINIMAL_KEY) || "{}") || {}; }
+  catch(e){ return {}; }
+}
+function markMinimal(provider, model){
+  try{
+    var all = readMinimalFlags();
+    all[provider + ":" + model] = 1;
+    localStorage.setItem(MINIMAL_KEY, JSON.stringify(all));
+  }catch(e){}
+}
+function needsMinimal(provider, model){
+  return !!readMinimalFlags()[provider + ":" + model];
+}
+function clearMinimalFlags(){
+  try{ localStorage.removeItem(MINIMAL_KEY); }catch(e){}
+}
+function prefersMinimal(provider, name){
+  if(needsMinimal(provider, name)) return true;
+  return provider === "gemini" && /lite|latest/.test(String(name || ""));
+}
+/* A 400 that a simpler payload might fix. Auth 400s (invalid /
+   blocked key, API disabled) are excluded: no payload shape
+   fixes those, and hopping would only bury the exact guidance.
+   The generic owner error — INVALID_ARGUMENT, "Request contains
+   an invalid argument.", no detail reason — passes this test. */
+function isPayloadRejected(r){
   if(!r || r.status !== 400) return false;
-  return /thinking/i.test(providerMessage(r.body) + " " + providerReason(r.body));
+  var reason = providerReason(r.body);
+  if(/API_KEY_INVALID|API_KEY_SERVICE_BLOCKED|SERVICE_DISABLED|PERMISSION_DENIED|UNAUTHENTICATED/.test(reason))
+    return false;
+  var msg = providerMessage(r.body);
+  if(/api key not valid|invalid api key|api_key_invalid|authentication|unauthorized/i.test(msg))
+    return false;
+  return true;
 }
-/* send(withThinking) -> Promise<result>. If the provider rejects
-   the thinking param (unsupported on that model/API version),
-   retry the SAME model once without it instead of failing. */
-function withThinkingRetry(send){
-  return send(true).then(function(r){
-    if(isThinkingRejected(r)) return send(false);
-    return r;
+/* turns: [{role:"user"|"assistant", text|content}]. Drops empty
+   turns and merges consecutive same-role turns, so Gemini
+   contents strictly alternate starting with "user" (a shape
+   some models 400 on otherwise). */
+function normalizeTurns(turns){
+  var out = [];
+  (turns || []).forEach(function(h){
+    if(!h) return;
+    var text = String(h.text !== undefined ? h.text : (h.content || "")).trim();
+    if(!text) return;
+    var role = h.role === "assistant" || h.role === "model" ? "assistant" : "user";
+    var last = out[out.length - 1];
+    if(last && last.role === role) last.text += "\n" + text;
+    else out.push({ role:role, text:text });
   });
+  if(out.length && out[0].role === "assistant")
+    out.unshift({ role:"user", text:"(continued)" });
+  return out;
+}
+/* System + transcript as one plain text, for minimal payloads. */
+function mergedPrompt(system, turns){
+  var norm = normalizeTurns(turns);
+  var head = String(system || "").trim();
+  if(norm.length <= 1)
+    return (head ? head + "\n\n" : "") + (norm.length ? norm[0].text : "Hello");
+  var lines = norm.map(function(h){
+    return (h.role === "assistant" ? "You: " : "Them: ") + h.text;
+  });
+  return (head ? head + "\n\n" : "") + "Conversation so far:\n" +
+    lines.join("\n") + "\n\nNow reply to their last message, following the instructions above.";
+}
+function geminiPayload(candidate, system, turns, maxTokens, mode){
+  if(mode === "minimal")
+    return { contents:[{ role:"user", parts:[{ text:mergedPrompt(system, turns) }] }] };
+  return {
+    systemInstruction:{ parts:[{ text:String(system || "") }] },
+    contents:normalizeTurns(turns).map(function(h){
+      return { role:h.role === "assistant" ? "model" : "user",
+               parts:[{ text:h.text }] };
+    }),
+    generationConfig:geminiGenConfig(candidate && candidate.name, maxTokens)
+  };
+}
+function groqPayload(candidate, system, turns, opts, mode){
+  opts = opts || {};
+  if(mode === "minimal")
+    return { model:candidate.name,
+             messages:[{ role:"user", content:mergedPrompt(system, turns) }] };
+  var body = { model:candidate.name,
+    messages:[{ role:"system", content:String(system || "") }].concat(
+      normalizeTurns(turns).map(function(h){
+        return { role:h.role, content:h.text };
+      })),
+    max_tokens:Math.min(Math.max(opts.maxTokens || 600, 64), 600) };
+  if(opts.temperature !== undefined) body.temperature = opts.temperature;
+  return body;
 }
 function isTimeout(err){ return !!err && err.name === "AbortError"; }
-/* attempt(candidate) -> Promise<{ok,status,body,text}>; network
+/* attempt(candidate, mode) -> Promise<{ok,status,body,text}>,
+   mode "full"|"minimal" (see payload helpers above); network
    errors throw. Resolves that result plus {model, apiVersion,
-   tried:[names], listErrors:[...]}. Retries the next candidate
-   on model-not-found (max 6 generation tries total), on an empty
-   answer, and on a busy/overloaded model (503/500/overload-429:
-   1s then 2s backoff, max 3 busy models total, busy model put
-   on a 10-minute cooldown). Auth/quota/other errors stop
-   immediately with the provider's exact message in body.
+   payloadMode, tried:[names], triedPayloads:["name (mode)"],
+   listErrors:[...]}. Retries the next candidate on
+   model-not-found (max 6 models total), on an empty answer,
+   and on a busy/overloaded model (503/500/overload-429: 1s
+   then 2s backoff, max 3 busy models total, busy model put on
+   a 10-minute cooldown). Any non-auth HTTP 400 retries the
+   same model once with the minimal payload (unless it already
+   started minimal), then hops to the next model — max 3 models
+   in the 400 path — before giving up. Auth/quota/other errors
+   stop immediately with the provider's exact message in body.
    cached may be {name,apiVersion} or a plain name string;
-   onStale() fires when the cached model 404s or is busy so the
-   caller can erase it from storage; opts.onRetry({model,status})
-   fires before each busy-model hop so the UI can say so, and
-   opts.backoff overrides the [1000,2000] waits (tests). */
+   onStale() fires when the cached model 404s, is busy, or 400s
+   even minimal, so the caller can erase it from storage;
+   opts.onRetry({model,status,reason}) fires before each hop /
+   minimal retry (reason "busy"|"payload"|"minimal") so the UI
+   can say so, and opts.backoff overrides the [1000,2000] waits
+   (tests). */
 function run(provider, key, cached, attempt, onModel, onStale, opts){
   opts = opts || {};
   var backoffs = opts.backoff || [1000, 2000];
-  var tried = [], triedKeys = {}, timeouts = 0, busyFailures = 0;
-  function notifyRetry(candidate, r){
+  var tried = [], triedPayloads = [], triedKeys = {};
+  var timeouts = 0, busyFailures = 0, payloadFailures = 0;
+  function notifyRetry(candidate, r, reason){
     if(opts.onRetry) try{
-      opts.onRetry({ model:candidate.name, status:r ? r.status : 503 });
+      opts.onRetry({ model:candidate.name, status:r ? r.status : 503,
+                     reason:reason || "busy" });
     }catch(e){}
   }
   function backoffWait(){
@@ -5412,12 +5526,57 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
       var candidate = queue[i];
       tried.push(candidate.name);
       triedKeys[candidate.name + "@" + (candidate.apiVersion || "")] = true;
-      return attempt(candidate).then(function(r){
-        r.model = candidate.name;
-        r.apiVersion = candidate.apiVersion || "";
-        r.tried = tried.slice();
+      var startMode = prefersMinimal(provider, candidate.name) ? "minimal" : "full";
+      function doAttempt(mode, minimalAfter400){
+        triedPayloads.push(candidate.name +
+          (candidate.apiVersion ? "@" + candidate.apiVersion : "") +
+          " (" + mode + ")");
+        return attempt(candidate, mode).then(function(r){
+          r.model = candidate.name;
+          r.apiVersion = candidate.apiVersion || "";
+          r.payloadMode = mode;
+          r.tried = tried.slice();
+          r.triedPayloads = triedPayloads.slice();
+          return handle(r, mode, minimalAfter400);
+        }, function(err){
+          /* Timeout: retry ONCE with the next-fastest candidate,
+             then give up with the exact reason. Never stack
+             sequential long timeouts (6 x 45s worst case before). */
+          if(isTimeout(err)){
+            timeouts++;
+            err.tried = tried.slice();
+            err.triedPayloads = triedPayloads.slice();
+            err.model = candidate.name;
+            if(timeouts < 2 && i + 1 < queue.length) return next(i + 1);
+          }
+          throw err;
+        });
+      }
+      function handle(r, mode, minimalAfter400){
         if(r.ok && r.text){
+          /* Minimal is what this model accepts: start there
+             next time instead of re-earning the 400. */
+          if(mode === "minimal" && minimalAfter400)
+            markMinimal(provider, candidate.name);
           if(onModel) try{ onModel(candidate.name, candidate.apiVersion || ""); }catch(e){}
+          return r;
+        }
+        if(isPayloadRejected(r)){
+          /* Generic 400 (e.g. lite/latest rejecting a richer
+             payload): same model once more, minimal payload.
+             If minimal also 400s, hop to the next model — it
+             starts at its own default (full, or minimal for
+             lite/latest/remembered) and drops to minimal on
+             its own 400. Max 3 models in this path. */
+          if(mode === "full"){
+            notifyRetry(candidate, r, "minimal");
+            return doAttempt("minimal", true);
+          }
+          payloadFailures++;
+          if(payloadFailures < 3 && i + 1 < queue.length){
+            notifyRetry(candidate, r, "payload");
+            return next(i + 1);
+          }
           return r;
         }
         if(isTransient(r)){
@@ -5428,29 +5587,19 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
           busyFailures++;
           markCooldown(provider, candidate.name);
           if(busyFailures < 3 && i + 1 < queue.length){
-            notifyRetry(candidate, r);
+            notifyRetry(candidate, r, "busy");
             return backoffWait().then(function(){ return next(i + 1); });
           }
           return r;
         }
-        /* Empty answer (thinking ate the cap) or model-not-found:
-           both are fast failures, so walking to the next candidate
-           is cheap. Auth/quota/other errors stop immediately. */
+        /* Empty answer or model-not-found: both are fast
+           failures, so walking to the next candidate is cheap.
+           Auth/quota/other errors stop immediately. */
         if((isModelMissing(r) || (r.ok && !r.text)) && i + 1 < queue.length)
           return next(i + 1);
         return r;
-      }, function(err){
-        /* Timeout: retry ONCE with the next-fastest candidate,
-           then give up with the exact reason. Never stack
-           sequential long timeouts (6 x 45s worst case before). */
-        if(isTimeout(err)){
-          timeouts++;
-          err.tried = tried.slice();
-          err.model = candidate.name;
-          if(timeouts < 2 && i + 1 < queue.length) return next(i + 1);
-        }
-        throw err;
-      });
+      }
+      return doAttempt(startMode, false);
     }
     return next(0);
   }
@@ -5458,18 +5607,21 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
     return discover(provider, key).then(function(d){
       if(d.candidates.length)
         return tryList(d.candidates).then(function(r){
-          if(r && isTransient(r) && busyFailures < 3){
-            /* Every discovered model tried was busy (or cooling)
-               but the busy budget remains: one more hop onto the
-               fast default names not already tried. */
-            notifyRetry({ name:r.model }, r);
-            return backoffWait().then(function(){
-              return tryList(defaults(provider));
-            }).then(function(r2){
-              var out = r2 || r;
-              out.listErrors = d.errors;
-              return out;
-            });
+          var busyHop = r && isTransient(r) && busyFailures < 3;
+          var payloadHop = r && isPayloadRejected(r) && payloadFailures < 3;
+          if(busyHop || payloadHop){
+            /* Every discovered model tried was busy (or 400'd
+               even minimal) but that path's budget remains: one
+               more hop onto the fast default names not already
+               tried. */
+            notifyRetry({ name:r.model }, r, busyHop ? "busy" : "payload");
+            var goDefaults = function(){ return tryList(defaults(provider)); };
+            return (busyHop ? backoffWait().then(goDefaults) : goDefaults())
+              .then(function(r2){
+                var out = r2 || r;
+                out.listErrors = d.errors;
+                return out;
+              });
           }
           if(r) r.listErrors = d.errors;
           return r;
@@ -5484,6 +5636,7 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
         var first = d.errors[0];
         return { ok:false, status:first.status, body:first.body, text:"",
                  model:"", apiVersion:first.apiVersion, tried:tried.slice(),
+                 triedPayloads:triedPayloads.slice(),
                  listErrors:d.errors, listFailed:true };
       }
       return tryList(defaults(provider)).then(function(r){
@@ -5500,15 +5653,18 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
     if(isCooling(provider, cachedCandidate.name)){
       /* Saved model 503'd within the last 10 minutes: don't walk
          back into it — discover and use the next-fastest instead. */
-      notifyRetry(cachedCandidate, null);
+      notifyRetry(cachedCandidate, null, "busy");
       return discoverAndTry();
     }
-    /* Cache hit: call the saved model directly — zero list calls.
+    /* Cache hit: call the saved model directly — zero list calls
+       (lite/latest saved models start on the minimal payload).
        Discovery runs if it 404s (retired), answers empty, times
-       out, or is busy (503/500/overload-429: backoff, then hop). */
+       out, is busy (503/500/overload-429: backoff, then hop), or
+       400s even on the minimal payload (hop, max 3 models). */
     return tryList([cachedCandidate]).then(function(r){
       if(r && r.ok && r.text) return r;
-      if(r && !isModelMissing(r) && !isTransient(r) && !(r.ok && !r.text))
+      if(r && !isModelMissing(r) && !isTransient(r) &&
+         !isPayloadRejected(r) && !(r.ok && !r.text))
         return r; /* auth/quota/other: exact error, no hopping */
       if(onStale) try{ onStale(); }catch(e){}
       delete listCache[cacheId(provider, key)];
@@ -5516,9 +5672,10 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
         return discoverAndTry().then(function(r2){ return r2 || r; });
       };
       if(r && isTransient(r)){
-        notifyRetry(cachedCandidate, r);
+        notifyRetry(cachedCandidate, r, "busy");
         return backoffWait().then(hop);
       }
+      if(r && isPayloadRejected(r)) notifyRetry(cachedCandidate, r, "payload");
       return hop();
     }, function(err){
       if(isTimeout(err) && timeouts < 2) return discoverAndTry();
@@ -5529,11 +5686,14 @@ function run(provider, key, cached, attempt, onModel, onStale, opts){
 }
 return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
          providerMessage:providerMessage, providerReason:providerReason,
-         geminiGenConfig:geminiGenConfig, withThinkingRetry:withThinkingRetry,
+         geminiGenConfig:geminiGenConfig, geminiPayload:geminiPayload,
+         groqPayload:groqPayload, mergedPrompt:mergedPrompt,
          isTimeout:isTimeout, isTransient:isTransient,
+         isPayloadRejected:isPayloadRejected, prefersMinimal:prefersMinimal,
          _rankGemini:rankGemini, _rankGroq:rankGroq, _defaults:defaults,
          _geminiScore:geminiScore, _markCooldown:markCooldown,
-         _isCooling:isCooling, _clearCooldowns:clearCooldowns };
+         _isCooling:isCooling, _clearCooldowns:clearCooldowns,
+         _needsMinimal:needsMinimal, _clearMinimalFlags:clearMinimalFlags };
 })();
 /* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
@@ -6118,9 +6278,12 @@ function aiErrorText(status, provider, model, tried, r){
   var reasonNote = reason ? " (" + reason + ")" : "";
   var modelNote = model ? " (model: " + model +
     (r && r.apiVersion ? ", API " + r.apiVersion : "") + ")" : "";
-  var triedNote = (tried && tried.length &&
-                   (tried.length > 1 || status === 500 || status === 503))
-    ? " Models tried: " + tried.join(", ") + "." : "";
+  var payloads = r && r.triedPayloads && r.triedPayloads.length ? r.triedPayloads : null;
+  var triedNote = (payloads && (payloads.length > 1 || status === 400))
+    ? " Models/payloads tried: " + payloads.join(", ") + "."
+    : ((tried && tried.length &&
+        (tried.length > 1 || status === 500 || status === 503))
+       ? " Models tried: " + tried.join(", ") + "." : "");
   var listNote = (r && (r.listFailed || status === 404)) ? aiListNote(r) : "";
   if(reason === "API_KEY_INVALID" || /api key not valid/i.test(msg))
     return provider + " says this key is invalid (HTTP " + status + ")" + reasonNote + "." + exact +
@@ -6144,7 +6307,10 @@ function aiErrorText(status, provider, model, tried, r){
       " The key itself may be fine; if this keeps happening, create a fresh key in Google AI Studio and test that.";
   if(status === 400)
     return provider + " couldn't accept that request (HTTP 400)" + reasonNote + modelNote + "." + exact +
-      " Check the provider setting matches the key." + triedNote + listNote;
+      triedNote + listNote +
+      " A simpler-format retry and other models were already tried automatically, so this is" +
+      " usually not your key — test the key in Voice & AI settings, and if it keeps happening" +
+      " create a fresh key and test that.";
   return provider + " returned HTTP " + status + reasonNote + modelNote + "." + exact + triedNote + listNote;
 }
 function cachedAiModel(provider){
@@ -6186,25 +6352,19 @@ function aiGenerate(provider, key, system, turns, maxTokens, onRetry){
   /* turns: [{role:"user"|"assistant", text}] — one real generation.
      Cached working model is called directly (zero list calls);
      otherwise the fastest model this key can use is discovered
-     (Flash-Lite / instant first). Thinking off, ~600-token cap,
-     provider-default temperature: speed over depth for voice. */
-  function attempt(candidate){
+     (Flash-Lite / instant first). Payload mode comes from
+     AiModels: lite/latest Gemini models start minimal, any
+     non-auth 400 retries minimal then hops models. ~600-token
+     cap on full payloads, provider-default temperature. */
+  function attempt(candidate, mode){
     if(provider === "gemini"){
-      var contents = turns.map(function(h){
-        return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
-      });
-      return AiModels.withThinkingRetry(function(withThinking){
-        return aiFetch("https://generativelanguage.googleapis.com/" +
-            (candidate.apiVersion || "v1beta") + "/models/" +
-            encodeURIComponent(candidate.name) + ":generateContent", {
-          method:"POST",
-          headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
-          body: JSON.stringify({
-            systemInstruction:{ parts:[{ text:system }] },
-            contents:contents,
-            generationConfig:AiModels.geminiGenConfig(candidate.name, maxTokens, withThinking)
-          })
-        });
+      return aiFetch("https://generativelanguage.googleapis.com/" +
+          (candidate.apiVersion || "v1beta") + "/models/" +
+          encodeURIComponent(candidate.name) + ":generateContent", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+        body: JSON.stringify(
+          AiModels.geminiPayload(candidate, system, turns, maxTokens, mode))
       }).then(function(r){
         var cand = r.body.candidates && r.body.candidates[0];
         var parts = cand && cand.content && cand.content.parts;
@@ -6213,13 +6373,11 @@ function aiGenerate(provider, key, system, turns, maxTokens, onRetry){
         return r;
       });
     }
-    var messages = [{ role:"system", content:system }].concat(
-      turns.map(function(h){ return { role:h.role, content:h.text }; }));
     return aiFetch("https://api.groq.com/openai/v1/chat/completions", {
       method:"POST",
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
-      body: JSON.stringify({ model:candidate.name, messages:messages,
-                             max_tokens:Math.min(Math.max(maxTokens || 600, 64), 600) })
+      body: JSON.stringify(
+        AiModels.groqPayload(candidate, system, turns, { maxTokens:maxTokens }, mode))
     }).then(function(r){
       var choice = r.body.choices && r.body.choices[0];
       var text = choice && choice.message && choice.message.content;
@@ -6240,8 +6398,12 @@ function aiAsk(question){
   var slowNote = setTimeout(function(){
     setStatus("Guardian is still thinking… (" + label + " is slow right now, waiting up to 45s)");
   }, 10000);
-  return aiGenerate(provider, key, AI_SYSTEM, turns, 600, function(){
-    setStatus("Guardian is thinking… (model busy, trying another)");
+  return aiGenerate(provider, key, AI_SYSTEM, turns, 600, function(info){
+    setStatus(info && info.reason === "minimal"
+      ? "Guardian is thinking… (that model rejected the request format, retrying simpler)"
+      : info && info.reason === "payload"
+      ? "Guardian is thinking… (that model rejected the request, trying another)"
+      : "Guardian is thinking… (model busy, trying another)");
   }).then(function(r){
     clearTimeout(slowNote);
     if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried, r));
@@ -6280,8 +6442,12 @@ function aiTest(){
      sends one real generation, auto-selecting a model this key can
      use, and only then claims the key works. */
   aiGenerate(provider, key, "You are a connection test. Reply with exactly: OK",
-             [{ role:"user", text:"Reply with exactly: OK" }], 256, function(){
-               status.textContent = "That model is busy — trying another model…";
+             [{ role:"user", text:"Reply with exactly: OK" }], 256, function(info){
+               status.textContent = info && info.reason === "minimal"
+                 ? "That model rejected the request format — retrying simpler…"
+                 : info && info.reason === "payload"
+                 ? "That model rejected the request — trying another model…"
+                 : "That model is busy — trying another model…";
              })
   .then(function(r){
     if(r.ok && r.text){
@@ -7988,8 +8154,9 @@ function aiSystemPrompt(){
 }
 function aiFetchRaw(provider, key, messages){
   /* Same cached fast model as the Guardian (AiModels): cache hit
-     = zero list calls, Flash-Lite/instant first, thinking off,
-     timeout retries once on the next-fastest model. */
+     = zero list calls, Flash-Lite/instant first, lite/latest on
+     the minimal payload, any non-auth 400 retries minimal then
+     hops models, timeout retries once on the next-fastest. */
   var cached = null;
   try{
     var saved0 = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
@@ -7998,48 +8165,41 @@ function aiFetchRaw(provider, key, messages){
       cached = { name:saved0.aiModel,
                  apiVersion:saved0.aiModelApiVersion || (provider === "gemini" ? "v1beta" : "") };
   }catch(e){}
-  function attempt(candidate){
-    function send(withThinking){
-      var ctrl = ("AbortController" in window) ? new AbortController() : null;
-      var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
-      if(ctrl) opts.signal = ctrl.signal;
-      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 40000) : null;
-      var url, body;
-      if(provider === "gemini"){
-        url = "https://generativelanguage.googleapis.com/" +
-          (candidate.apiVersion || "v1beta") + "/models/" +
-          encodeURIComponent(candidate.name) + ":generateContent";
-        opts.headers["x-goog-api-key"] = key;
-        body = { systemInstruction:{ parts:[{ text:aiSystemPrompt() }] },
-          contents: messages.map(function(m){
-            return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
-          }),
-          generationConfig:AiModels.geminiGenConfig(candidate.name, 600, withThinking) };
-      } else {
-        url = "https://api.groq.com/openai/v1/chat/completions";
-        opts.headers["Authorization"] = "Bearer " + key;
-        body = { model:candidate.name, temperature:0.9, max_tokens:400,
-          messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
-      }
-      opts.body = JSON.stringify(body);
-      return fetch(url, opts).then(function(res){
-        if(timer) clearTimeout(timer);
-        return res.json().catch(function(){ return {}; }).then(function(b){
-          var text = "";
-          if(provider === "gemini"){
-            var cand = b.candidates && b.candidates[0];
-            var parts = cand && cand.content && cand.content.parts;
-            text = parts ? parts.filter(function(x){ return x && !x.thought; })
-              .map(function(x){ return x.text || ""; }).join("") : "";
-          } else {
-            var ch = b.choices && b.choices[0];
-            text = ch && ch.message ? ch.message.content : "";
-          }
-          return { ok:res.ok, status:res.status, body:b, text:text };
-        });
-      }, function(err){ if(timer) clearTimeout(timer); throw err; });
+  function attempt(candidate, mode){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
+    if(ctrl) opts.signal = ctrl.signal;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 40000) : null;
+    var url, body;
+    if(provider === "gemini"){
+      url = "https://generativelanguage.googleapis.com/" +
+        (candidate.apiVersion || "v1beta") + "/models/" +
+        encodeURIComponent(candidate.name) + ":generateContent";
+      opts.headers["x-goog-api-key"] = key;
+      body = AiModels.geminiPayload(candidate, aiSystemPrompt(), messages, 600, mode);
+    } else {
+      url = "https://api.groq.com/openai/v1/chat/completions";
+      opts.headers["Authorization"] = "Bearer " + key;
+      body = AiModels.groqPayload(candidate, aiSystemPrompt(), messages,
+                                  { maxTokens:400, temperature:0.9 }, mode);
     }
-    return provider === "gemini" ? AiModels.withThinkingRetry(send) : send(false);
+    opts.body = JSON.stringify(body);
+    return fetch(url, opts).then(function(res){
+      if(timer) clearTimeout(timer);
+      return res.json().catch(function(){ return {}; }).then(function(b){
+        var text = "";
+        if(provider === "gemini"){
+          var cand = b.candidates && b.candidates[0];
+          var parts = cand && cand.content && cand.content.parts;
+          text = parts ? parts.filter(function(x){ return x && !x.thought; })
+            .map(function(x){ return x.text || ""; }).join("") : "";
+        } else {
+          var ch = b.choices && b.choices[0];
+          text = ch && ch.message ? ch.message.content : "";
+        }
+        return { ok:res.ok, status:res.status, body:b, text:text };
+      });
+    }, function(err){ if(timer) clearTimeout(timer); throw err; });
   }
   return AiModels.run(provider, key, cached, attempt, function(model, apiVersion){
     try{
@@ -8059,7 +8219,9 @@ function aiFetchRaw(provider, key, messages){
     }catch(e){}
   }, { onRetry:function(){ setSub("typing…"); } }).then(function(r){
     if(!r.ok) throw new Error("AI request failed (" + r.status + ", model " + r.model +
-      (r.tried && r.tried.length > 1 ? ", models tried: " + r.tried.join(", ") : "") +
+      (r.triedPayloads && r.triedPayloads.length > 1
+        ? ", models/payloads tried: " + r.triedPayloads.join(", ")
+        : (r.tried && r.tried.length > 1 ? ", models tried: " + r.tried.join(", ") : "")) +
       (AiModels.providerMessage(r.body) ? ": " + AiModels.providerMessage(r.body) : "") + ")");
     return r.text;
   });
