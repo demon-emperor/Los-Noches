@@ -1,4 +1,21 @@
 <!doctype html>
+<!--
+  CyberShield — single-file build (kept single-file on purpose for free
+  GitHub Pages hosting + easy sharing; no build step). Module map:
+    CSS ............ <style> below, banner-commented by component
+    HTML shell ..... nav / footer / Guardian + Voice panels (static)
+    JS module 1 .... performance mode, SFX, profile/storage
+    JS module 2 .... content data (lessons, threats, quiz bank)
+    JS module 3 .... router + views (home, learn, threats, quiz...)
+    JS module 4 .... File & Link Scanner (local heuristics + opt-in VT)
+    JS module 5 .... safety tools / simulators
+    JS module 6 .... credits (Built With)
+    JS module 7 .... Cyber Guardian companion
+    JS module 8 .... Voice Assistant (+ optional BYOK AI)
+    JS module 9 .... Scam Attack simulator
+    JS module 10 ... hacker cursor + polish interactions
+  Search for "MODULE" banners to jump between sections.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -2322,6 +2339,33 @@ html.low-power .map-node{animation:none}
 html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .orbit-svg .orbit-dash{
   animation-play-state:paused}
 
+
+/* ============ Scanner privacy modes + key honesty + Lite perf ============ */
+.scan-privacy{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.scan-mode-card{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--panel)}
+.scan-mode-card h4{font-size:15px;margin:0 0 7px}
+.scan-mode-card p{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0}
+.scan-mode-card.local{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+.scan-mode-card.local h4{color:#6ee7b7}
+.scan-mode-card.vt{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.05)}
+.scan-mode-card.vt h4{color:#fcd34d}
+.scan-limit{border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.08);color:#ffe4e6;
+  border-radius:14px;padding:13px 16px;font-size:14px;line-height:1.55;margin:0 0 18px}
+.key-warn{border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);color:#fef3c7;
+  border-radius:12px;padding:11px 14px;font-size:12.5px;line-height:1.55;margin-top:10px}
+.scan-consent{display:flex;gap:11px;align-items:flex-start;border:1px solid rgba(251,191,36,.5);
+  background:rgba(251,191,36,.07);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:14px;line-height:1.55}
+.scan-consent input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#f59e0b;cursor:pointer}
+.scan-remove-key{border-color:rgba(251,113,133,.65)!important;color:#fda4af!important;font-weight:700}
+@media(max-width:760px){.scan-privacy{grid-template-columns:1fr}}
+/* Lite / low-power: kill heavy motion + glows, native cursor back */
+html.low-power *,html.low-power *::before,html.low-power *::after{
+  animation:none!important;transition:none!important}
+html.low-power .globe-glow,html.low-power .hero::before{opacity:.25}
+html.low-power #hackerCursor,html.low-power .hc-spark,html.low-power .hc-glyph,
+html.low-power .hc-burst-p,html.low-power .hc-burst-ring{display:none!important}
+html.low-power.hacker-cursor,html.low-power.hacker-cursor *{cursor:auto!important}
+html.low-power .reveal{opacity:1!important;transform:none!important}
 </style>
 </head>
 <body>
@@ -2716,8 +2760,13 @@ html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .or
         <h4>🤖 Use your own AI key (optional)</h4>
         <p>Without a key I answer from CyberShield's built-in knowledge and free public tools.
            If you add <b>your own</b> free key, general questions go to that provider instead.
-           Your key is stored <b>only in this browser</b> (localStorage) and sent only to the
-           provider you choose — CyberShield has no server and never sees it.
+           Your key is stored in this browser (localStorage) and sent only to the
+           provider you choose — CyberShield has no server and never sees it.</p>
+        <p class="key-warn">⚠️ <b>Honest warning:</b> localStorage is convenient, <b>not secure
+           credential storage</b>. Anyone with access to this device/browser — or a future
+           script-injection (XSS) bug — could read the key. Use only a free, limited key,
+           never a paid/production key, and tap <b>Remove key</b> on shared devices.
+           Revoke the key at the provider if you ever suspect it leaked.
            Get a free key: <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a> ·
            <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></p>
         <label class="va-label" for="vaProvider">Provider</label>
@@ -2732,7 +2781,7 @@ html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .or
         <div class="va-btnrow">
           <button type="button" class="va-btn" id="vaKeySave">Save key</button>
           <button type="button" class="va-btn" id="vaKeyTest">Test key</button>
-          <button type="button" class="va-btn danger" id="vaKeyRemove">Remove</button>
+          <button type="button" class="va-btn danger" id="vaKeyRemove">🗑 Remove key</button>
         </div>
         <div class="g-toggle"><span>AI answers<small>General questions use your key; commands &amp; safety answers stay built-in</small></span>
           <button type="button" class="g-switch" id="vaAiSwitch" role="switch" aria-checked="false" aria-label="Use my AI key for general questions"></button></div>
@@ -2766,6 +2815,14 @@ html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .or
     </div>
     <div class="g-toggle"><span>Mute popups<small>No automatic speech bubbles</small></span>
       <button type="button" class="g-switch" id="gMuteSwitch" role="switch" aria-checked="false" aria-label="Mute automatic speech bubbles"></button></div>
+    <div class="g-set-label">Performance</div>
+    <div class="g-seg" id="gPerfSeg" role="group" aria-label="Performance mode">
+      <button type="button" data-perf="auto">Auto</button>
+      <button type="button" data-perf="full">Full</button>
+      <button type="button" data-perf="lite">Lite</button>
+    </div>
+    <p class="g-sub" style="margin:6px 0 2px">Auto detects weaker devices / data-saver / reduced-motion.
+       Lite stops the globe spin, mandala, cursor trail and heavy glows.</p>
     <div class="g-toggle"><span>Calm animation<small>Less movement, no particles</small></span>
       <button type="button" class="g-switch" id="gCalmSwitch" role="switch" aria-checked="false" aria-label="Calm animation"></button></div>
     <div class="g-toggle"><span>Sound effects 🔊<small>Button clicks, success chimes, message dings</small></span>
@@ -2801,12 +2858,43 @@ html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .or
    Sections: 1) profile/storage  2) content data  3) router + views
              4) interactive tools  5) effects (particles, reveal, tilt)
    ===================================================================== */
+/* ---- MODULE 1: performance mode (Auto / Full / Lite, persisted) ----
+   Auto = reduced-motion OR data-saver OR <=4 CPU cores OR <=4 GB RAM.
+   Lite forces low-power; Full forces animations on (reduced-motion
+   media query in CSS still wins for accessibility). */
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var lowPower = reducedMotion || !!(navigator.connection && navigator.connection.saveData) ||
+var autoLowPower = reducedMotion || !!(navigator.connection && navigator.connection.saveData) ||
   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
   (navigator.deviceMemory && navigator.deviceMemory <= 4);
-if(lowPower) document.documentElement.classList.add("low-power");
-if(!reducedMotion && !lowPower) document.documentElement.classList.add("js-anim");
+var perfMode = "auto";
+try{
+  var savedPerf = localStorage.getItem("cybershield_perf_v1");
+  if(savedPerf === "full" || savedPerf === "lite" || savedPerf === "auto") perfMode = savedPerf;
+}catch(e){}
+var lowPower = false;
+function applyPerfMode(){
+  lowPower = perfMode === "lite" || (perfMode === "auto" && autoLowPower);
+  document.documentElement.classList.toggle("low-power", lowPower);
+  document.documentElement.classList.toggle("js-anim", !reducedMotion && !lowPower);
+  document.querySelectorAll("#gPerfSeg button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-perf") === perfMode);
+  });
+  try{ document.dispatchEvent(new CustomEvent("cs-perf", { detail:{ mode:perfMode, lowPower:lowPower } })); }catch(e){}
+}
+window.CyberShieldPerf = {
+  get:function(){ return perfMode; },
+  isLite:function(){ return lowPower; },
+  set:function(mode){
+    if(mode !== "auto" && mode !== "full" && mode !== "lite") return;
+    perfMode = mode;
+    try{ localStorage.setItem("cybershield_perf_v1", mode); }catch(e){}
+    applyPerfMode();
+  }
+};
+applyPerfMode();
+document.querySelectorAll("#gPerfSeg button").forEach(function(b){
+  b.addEventListener("click", function(){ window.CyberShieldPerf.set(b.getAttribute("data-perf")); });
+});
 
 /* ---------- SFX: synthesized WebAudio, no files, no autoplay ----------
    The AudioContext is created/resumed only inside a real user gesture
@@ -3742,6 +3830,7 @@ function catProgress(cat){
 }
 
 /* Threat library: [name, category, risk, description, signs(|), example, impact, prevention(|), response, lessonId] */
+/* ---- MODULE 2: content data (threats, quiz bank, lessons) ---- */
 var THREATS = [
 ["Phishing Messages","Social Engineering","critical","Fake SMS, email or chat messages impersonating banks, wallets or delivery services to steal credentials and OTPs.","Urgency and threats|Look-alike links|Requests for OTP/PIN","“Your eSewa will be blocked — verify at esewa-verify.xyz”","Account takeover and direct money theft.","Open official apps yourself|Check domains letter by letter|Never share OTP","Change passwords, enable 2FA, call bank/wallet, report to Cyber Bureau.","threats-0"],
 ["OTP Fraud Calls","Social Engineering","critical","Callers posing as bank/wallet officers talk victims into reading out one-time passwords that authorise transfers.","Caller creates panic|Asks for OTP|“Do not hang up”","“Read me the OTP to unblock your account.”","Immediate wallet/bank emptying.","No officer ever asks for OTP|Hang up, call official number","Call bank/wallet to freeze, report with caller number.","threats-6"],
@@ -4018,6 +4107,7 @@ function routeTitle(r){
             dashboard:"My Dashboard", about:"About & FAQ", credits:"Built With & Credits" }[r.view] || base) + " · " + base;
 }
 window.addEventListener("hashchange", render);
+/* ---- MODULE 3: router + views ---- */
 function render(){
   var r = parseRoute();
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
@@ -5812,9 +5902,10 @@ function scanReportHtml(rep){
           'stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c*(1-rep.score/100)) + '"/></svg>' +
         '<div class="sg-center"><b style="color:' + ringColor + '">' + rep.score + '</b><span>/ 100 risk</span></div></div>' +
         '<div class="scan-verdict ' + rep.verdict + '">' + rep.verdictLabel + '</div>' +
-        '<small>' + rep.flagged + ' of ' + rep.checks.length + ' checks flagged<br>on-device heuristic score</small></div>' +
+        '<small>' + rep.flagged + ' of ' + rep.checks.length + ' checks flagged<br>' +
+        'Mode A · on-device heuristic score<br>not antivirus — Clean ≠ guaranteed safe</small></div>' +
       '<div class="scan-meta"><span class="sm-kicker">' +
-        (rep.kind === "file" ? "File report" : "URL report") + ' · ' +
+        (rep.kind === "file" ? "File report" : "URL report") + ' · Mode A (local, nothing sent) · ' +
         esc(new Date(rep.date).toLocaleString()) + '</span>' +
         '<h3>' + esc(rep.kind === "file" ? rep.name : rep.host) + '</h3>' +
         '<p class="sm-sub">' + esc(rep.kind === "file" ? rep.typeLabel : rep.url) + '</p>' +
@@ -5823,8 +5914,8 @@ function scanReportHtml(rep){
     '<div class="scan-actions">' +
       '<button type="button" class="btn btn-ghost" id="scanCopy">📋 Copy report</button>' +
       '<button type="button" class="btn btn-ghost" id="scanDownload">⬇️ Download JSON</button>' +
-      '<button type="button" class="btn btn-ghost" id="scanVtLookup">🛡️ VirusTotal lookup (your key)</button>' +
-      '<a class="btn btn-ghost" href="' + vtLink + '" target="_blank" rel="noopener">Open on VirusTotal ↗</a>' +
+      '<button type="button" class="btn btn-ghost" id="scanVtLookup">🌐 Mode B: VirusTotal lookup (opt-in)</button>' +
+      '<button type="button" class="btn btn-ghost" id="scanVtOpen">🌐 Mode B: Open on VirusTotal ↗</button>' +
       '<button type="button" class="btn btn-primary" id="scanAgain">↻ Scan another</button>' +
     "</div>" +
     '<div id="scanVtResult"></div>' +
@@ -5851,12 +5942,45 @@ function scanReportText(rep){
 function scanVtKey(){
   try{ return localStorage.getItem(VT_KEY_STORE) || ""; }catch(e){ return ""; }
 }
-async function scanVtLookup(rep, box){
+function scanVtLookup(rep, box, openSite){
+  /* Mode B consent gate: nothing is sent until the visitor explicitly
+     ticks the box and confirms. Mode A (local) is the default. */
+  var what = openSite
+    ? (rep.kind === "file"
+        ? "open <b>virustotal.com</b> with only this file's <b>SHA-256 fingerprint</b> in the address (the file itself is <b>not</b> uploaded)"
+        : "open <b>virustotal.com</b> — this link's URL is <b>not</b> sent automatically; you would paste it there yourself, and pasting it exposes the full URL to VirusTotal")
+    : (rep.kind === "file"
+        ? "send only this file's <b>SHA-256 fingerprint</b> (the file itself is <b>not</b> uploaded)"
+        : "send this <b>URL text</b>: " + esc(rep.url));
+  box.innerHTML = '<div class="scan-consent"><input type="checkbox" id="scanVtConsent" aria-label="Consent to Mode B VirusTotal sending">' +
+    '<label for="scanVtConsent"><b>Mode B consent:</b> ' + what +
+    (openSite ? '. ' : ' to <b>virustotal.com</b> using my own VirusTotal key, to fetch real vendor verdicts. ') +
+    'I understand this leaves my device, unlike the private Mode A report above.</label></div>' +
+    '<div class="scan-actions" style="margin-top:0">' +
+    '<button type="button" class="btn btn-primary" id="scanVtConfirm" disabled>' +
+    (openSite ? "Open VirusTotal ↗" : "Send to VirusTotal") + '</button>' +
+    '<button type="button" class="btn btn-ghost" id="scanVtCancel">Cancel — stay private</button></div>';
+  var consent = document.getElementById("scanVtConsent");
+  var confirmBtn = document.getElementById("scanVtConfirm");
+  consent.addEventListener("change", function(){ confirmBtn.disabled = !consent.checked; });
+  confirmBtn.addEventListener("click", function(){
+    if(!consent.checked) return;
+    if(openSite){
+      var vtLink = rep.kind === "file" && rep.hashes.sha256
+        ? "https://www.virustotal.com/gui/file/" + rep.hashes.sha256
+        : "https://www.virustotal.com/gui/home/url";
+      window.open(vtLink, "_blank", "noopener");
+      box.innerHTML = "";
+    } else scanVtFetch(rep, box);
+  });
+  document.getElementById("scanVtCancel").addEventListener("click", function(){ box.innerHTML = ""; });
+}
+async function scanVtFetch(rep, box){
   var key = scanVtKey();
   if(!key){
     box.innerHTML = '<div class="scan-note warn"><span aria-hidden="true">🔑</span><div>' +
-      'No VirusTotal key saved yet. Add your own free key in the settings box below the scanner — ' +
-      'it stays in this browser and is sent only to virustotal.com. The on-device report above already works without it.</div></div>';
+      'No VirusTotal key saved yet. Add your own free key in the Mode B box below the scanner. ' +
+      'The private Mode A report above already works fully without it — nothing was sent.</div></div>';
     var keyInput = document.getElementById("scanVtKey");
     if(keyInput){ keyInput.scrollIntoView({ behavior:"smooth", block:"center" }); keyInput.focus(); }
     return;
@@ -5898,7 +6022,7 @@ async function scanVtLookup(rep, box){
       return (rank[a.cat] === undefined ? 4 : rank[a.cat]) - (rank[b.cat] === undefined ? 4 : rank[b.cat]);
     });
     var flaggedVendors = vendors.filter(function(v){ return v.cat === "malicious" || v.cat === "suspicious"; });
-    box.innerHTML = '<div class="scan-table" style="margin-bottom:16px"><div class="st-head">🛡️ VirusTotal — real vendor results (your key)</div>' +
+    box.innerHTML = '<div class="scan-table" style="margin-bottom:16px"><div class="st-head">🌐 Mode B — VirusTotal vendor results (sent with your consent, your key)</div>' +
       '<div class="scan-row"><div class="sr-name">Vendor summary</div><div>' +
         scanStatusHtml((stats.malicious||0) > 0 ? "malicious" : (stats.suspicious||0) > 0 ? "suspicious" : "clean") + '</div>' +
         '<div class="sr-detail"><b>' + (stats.malicious||0) + ' malicious · ' + (stats.suspicious||0) +
@@ -5927,10 +6051,20 @@ function viewScanner(){
     '<p>A VirusTotal-style report that runs <b style="color:var(--ink)">entirely on your device</b>: ' +
     'fingerprints, hidden-content checks, macro/script patterns and link tricks, explained in plain words.</p></div>' +
     '<section style="padding-top:28px"><div class="wrap"><div class="scan-shell">' +
-    '<div class="scan-note"><span aria-hidden="true">🔒</span><div><b>Private by design:</b> your file is ' +
-    '<b>never uploaded</b> — every check runs in this browser tab. This is an educational heuristic scan, ' +
-    'not a full antivirus: “Clean” means no warning signs were found, not a guarantee. ' +
-    'For real vendor verdicts, add your own free VirusTotal key below.</div></div>' +
+    '<div class="scan-privacy">' +
+      '<div class="scan-mode-card local"><h4>🔒 Mode A — Private on-device scan (default)</h4>' +
+      '<p>Your file/link <b>never leaves this device</b>. Every check runs in this browser tab. ' +
+      'Nothing is uploaded, nothing is sent anywhere. This is always the mode that runs first.</p></div>' +
+      '<div class="scan-mode-card vt"><h4>🌐 Mode B — VirusTotal lookup (opt-in, off by default)</h4>' +
+      '<p>Only if you add your own VirusTotal key <b>and</b> tick the consent box on a report: ' +
+      'for files, only the <b>SHA-256 fingerprint</b> is sent to virustotal.com (the file itself is ' +
+      '<b>never</b> uploaded by CyberShield); for links, the <b>URL text</b> is sent. ' +
+      'It never runs automatically.</p></div>' +
+    '</div>' +
+    '<p class="scan-limit">⚠️ <b>Honest limit:</b> Mode A is an educational <b>heuristic</b> scan, ' +
+    '<b>not antivirus protection</b>. A “Clean” result means no warning signs were found — it is ' +
+    '<b>not a guarantee the file/link is safe</b>. For real protection, keep a trusted antivirus on ' +
+    'and only download from sources you chose yourself.</p>' +
     '<div class="scan-modes" role="tablist" aria-label="Scanner mode">' +
       '<button type="button" class="chip' + (mode === "file" ? " on" : "") + '" data-scan-mode="file" role="tab" aria-selected="' + (mode === "file") + '">📄 Scan a file</button>' +
       '<button type="button" class="chip' + (mode === "url" ? " on" : "") + '" data-scan-mode="url" role="tab" aria-selected="' + (mode === "url") + '">🔗 Scan a link</button>' +
@@ -5965,15 +6099,19 @@ function viewScanner(){
       '</div>' +
     '</div>' +
     '<div id="scanProgress"></div><div id="scanError"></div><div id="scanResult"></div>' +
-    '<div class="scan-box scan-vt"><h4>🛡️ Optional: real VirusTotal verdicts with your own key</h4>' +
-      '<p class="small muted">CyberShield\'s checks above are its own — we never fake vendor results. ' +
-      'If you add a free VirusTotal API key, “VirusTotal lookup” on a report fetches the real 90+ vendor verdicts ' +
-      'for that fingerprint/link. Your key is stored <b>only in this browser</b> and sent <b>only to virustotal.com</b>. ' +
-      'Get one free: sign up at <a href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener">virustotal.com</a> → profile → API key.</p>' +
+    '<div class="scan-box scan-vt"><h4>🌐 Mode B — VirusTotal (optional, off by default, leaves this device)</h4>' +
+      '<p class="small muted">Mode A above never sends anything. Mode B is separate: if you add your own free ' +
+      'VirusTotal key <b>and</b> tick consent on a report, CyberShield asks virustotal.com for real vendor verdicts. ' +
+      '<b>What leaves your device:</b> for a file, only its SHA-256 fingerprint (the file itself is never uploaded ' +
+      'by CyberShield); for a link, the URL text. Your key is sent only to virustotal.com as the API credential. ' +
+      'Get a free key: sign up at <a href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener">virustotal.com</a> → profile → API key.</p>' +
+      '<p class="key-warn">⚠️ <b>Key warning:</b> the key is kept in localStorage for convenience — that is ' +
+      '<b>not secure credential storage</b>. Anyone with access to this device/browser (or an XSS bug) could read it. ' +
+      'Use only a free, limited key, tap <b>Remove key</b> on shared devices, and revoke it at VirusTotal if it may have leaked.</p>' +
       '<div class="vt-keyrow"><input type="password" id="scanVtKey" placeholder="Paste your VirusTotal API key…" ' +
         'aria-label="Your VirusTotal API key" autocomplete="off" spellcheck="false">' +
       '<button type="button" class="btn btn-ghost" id="scanVtSave">Save key</button>' +
-      '<button type="button" class="btn btn-ghost" id="scanVtRemove">Remove</button></div>' +
+      '<button type="button" class="btn btn-ghost scan-remove-key" id="scanVtRemove">🗑 Remove key</button></div>' +
       '<p class="small" id="scanVtStatus" role="status" aria-live="polite" style="margin-top:9px;color:var(--muted)"></p></div>' +
     '<div id="scanHistory">' + scanHistoryHtml() + '</div>' +
     '<div class="scan-box scan-help"><h4>🚨 If something looks suspicious — what to do</h4><ul>' +
@@ -6059,7 +6197,11 @@ function scanWireReport(){
   });
   var vtBtn = document.getElementById("scanVtLookup");
   if(vtBtn) vtBtn.addEventListener("click", function(){
-    scanVtLookup(rep, document.getElementById("scanVtResult"));
+    scanVtLookup(rep, document.getElementById("scanVtResult"), false);
+  });
+  var vtOpen = document.getElementById("scanVtOpen");
+  if(vtOpen) vtOpen.addEventListener("click", function(){
+    scanVtLookup(rep, document.getElementById("scanVtResult"), true);
   });
   var again = document.getElementById("scanAgain");
   if(again) again.addEventListener("click", function(){
@@ -6185,7 +6327,7 @@ function initScanner(){
   var keyInput = document.getElementById("scanVtKey"), status = document.getElementById("scanVtStatus");
   function refreshKeyStatus(){
     if(status) status.textContent = scanVtKey()
-      ? "✅ A VirusTotal key is saved in this browser. “VirusTotal lookup” on a report will fetch real vendor verdicts."
+      ? "✅ A VirusTotal key is saved in this browser (localStorage — not secure storage). Mode B still needs your consent tick on each report before anything is sent."
       : "No key saved — on-device checks work fully without one.";
   }
   refreshKeyStatus();
@@ -7128,6 +7270,7 @@ function credGroup(title, intro, cards){
   return '<div class="cred-group"><h2 class="reveal">'+title+'</h2><p class="reveal">'+intro+'</p>'+
     '<div class="cred-grid">'+cards.join("")+'</div></div>';
 }
+/* ---- MODULE 6: credits (Built With) ---- */
 function viewCredits(){
   var year = new Date().getFullYear();
   return '<div class="wrap page-head">'+crumb("Built With &amp; Credits")+'<span class="kicker">Built With &amp; Credits</span>'+
@@ -7154,7 +7297,7 @@ function viewCredits(){
        credCard("📁","File API","Built-in","","Lets the File &amp; Link Scanner read a file you drop in and inspect it on-device: real type, macros, hidden programs, suspicious patterns.","Your file never leaves your device. Only its fingerprint is ever looked up, and only if you ask.","","")]) +
 
     credGroup("🤖 Optional AI &amp; scanning — your own key (BYOK)",
-      "CyberShield ships with <b>no API keys of its own</b>. These extras work only if you add your own free key. Your key is stored only in this browser (localStorage), sent only to that provider, and CyberShield has no server that could ever see it. Everything else on the site works without them.",
+      "CyberShield ships with <b>no API keys of its own</b>. These extras work only if you add your own free key. Your key is stored in this browser (localStorage) and sent only to that provider — CyberShield has no server that could see it. But localStorage is <b>not secure credential storage</b>: anyone with device/browser access could read it, so use only free, limited keys and remove them on shared devices. Everything else on the site works without them.",
       [credCard("♊","Google Gemini API","Optional · Your key","byok","Optional AI brain for the Guardian voice assistant (Gemini Flash models, auto-selected for your key) when you add your own free key from Google AI Studio.","Your key stays in your browser and is sent only to Google. Questions you ask go to Google only when AI mode is on.","https://aistudio.google.com","Get a free key — aistudio.google.com"),
        credCard("⚡","Groq API","Optional · Your key","byok","Alternative optional AI brain for the Guardian (fast open chat models, auto-selected for your key) with your own free Groq key.","Your key stays in your browser and is sent only to Groq. Questions you ask go to Groq only when AI mode is on.","https://console.groq.com","Get a free key — console.groq.com"),
        credCard("🦠","VirusTotal API","Optional · Your key","byok","Optional real vendor verdicts in the File &amp; Link Scanner: with your own free VirusTotal key, a report can fetch what 90+ security vendors say about that file fingerprint or link.","Only the SHA-256 fingerprint or the link is sent to VirusTotal — never your file. Your key stays in your browser.","https://www.virustotal.com/gui/join-us","Get a free key — virustotal.com")]) +
@@ -7383,7 +7526,7 @@ function startParticles(){
   function frame(now){
     if(!document.body.contains(canvas)) return;
     var minGap = lowPower ? 66 : 0;
-    if(!globeState.paused && !document.hidden && globeVisible &&
+    if(!lowPower && !globeState.paused && !document.hidden && globeVisible &&
        !document.documentElement.classList.contains("atk-open") &&
        !document.documentElement.classList.contains("intro-open") &&
        (!minGap || now - lastGlobeFrame >= minGap)){
@@ -9325,6 +9468,7 @@ return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
    device speechSynthesis, plus Google Translate TTS (no key) as the
    realistic Nepali online voice — most devices ship no Nepali voice.
    ===================================================================== */
+/* ---- MODULE 8: Voice Assistant (+ optional BYOK AI) ---- */
 var VoiceAssistant = (function(){
 "use strict";
 var STORE = "cybershield_voice_v1";
@@ -10487,6 +10631,7 @@ return { init:init, open:open, ask:function(q){ handleQuery(q, true); },
    Safety: simulation is labelled, fake links are inert, and any
    code-like number the user types is blocked before it is shown/sent.
    ===================================================================== */
+/* ---- MODULE 9: Scam Attack simulator ---- */
 var ScamAttack = (function(){
 "use strict";
 
@@ -11192,7 +11337,7 @@ function closeOverlay(){
 }
 function phoneHead(title, sub, avatarHtml, chatMode){
   return '<div class="atk-head">' +
-    (chatMode ? '<button type="button" class="atk-back" id="atkClose" aria-label="Back">‹</button>' : '') +
+    (chatMode ? '<button type="button" class="atk-back" id="atkBack" aria-label="Back">‹</button>' : '') +
     avatarHtml +
     '<div class="atk-who"><b>' + esc(title) + '</b><span id="atkSub">' + esc(sub) + '</span></div>' +
     (chatMode ? '<span class="atk-head-icons" aria-hidden="true"><span>📹</span><span>📞</span></span>'
@@ -11201,8 +11346,10 @@ function phoneHead(title, sub, avatarHtml, chatMode){
 }
 function setSub(text){ var s = el("atkSub"); if(s) s.textContent = text; }
 function wireClose(){
-  var c = el("atkClose");
-  if(c) c.addEventListener("click", closeOverlay);
+  ["atkClose", "atkBack"].forEach(function(id){
+    var c = el(id);
+    if(c) c.addEventListener("click", closeOverlay);
+  });
 }
 
 /* ---------- setup view ---------- */
@@ -12686,7 +12833,8 @@ render();
 
   var toggle = document.getElementById("gCursorSwitch");
   function apply(){
-    active = pref && fineMQ.matches && !reducedMQ.matches;
+    active = pref && fineMQ.matches && !reducedMQ.matches &&
+      !document.documentElement.classList.contains("low-power");
     document.documentElement.classList.toggle("hacker-cursor", active);
     root.style.display = active ? "" : "none";
     if(toggle) toggle.setAttribute("aria-checked", pref ? "true" : "false");
@@ -12707,6 +12855,7 @@ render();
       apply();
     });
   }
+  document.addEventListener("cs-perf", apply);
   if(fineMQ.addEventListener) fineMQ.addEventListener("change", apply);
   if(reducedMQ.addEventListener) reducedMQ.addEventListener("change", apply);
   apply();
