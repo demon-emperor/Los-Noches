@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>CyberShield — Cybersecurity, Digital Safety &amp; Awareness</title>
-<meta name="description" content="CyberShield is a cybersecurity education platform: learn about phishing, passwords, privacy and AI scams, practise with interactive simulators, take quizzes and track your safety progress. Learn. Detect. Protect.">
-<meta property="og:title" content="CyberShield — Your Digital World. Your Responsibility.">
+<title>Cyber Sentinel — Cybersecurity, Digital Safety &amp; Awareness</title>
+<meta name="description" content="Cyber Sentinel is a cybersecurity education platform: learn about phishing, passwords, privacy and AI scams, practise with interactive simulators, take quizzes and track your safety progress. Learn. Detect. Protect.">
+<meta property="og:title" content="Cyber Sentinel — Your Digital World. Your Responsibility.">
 <meta property="og:description" content="Learn cybersecurity, detect scams, and protect your digital life with lessons, simulators, quizzes and a personal safety dashboard.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* ============ CyberShield design system ============ */
+/* ============ Cyber Sentinel design system ============ */
 :root{
   --bg:#050816; --bg2:#080d21; --deep:#03040c;
   --panel:rgba(16,24,48,.72); --panel2:rgba(22,33,64,.85);
@@ -447,7 +447,7 @@ footer{border-top:1px solid var(--line);background:rgba(3,4,12,.85);padding:48px
 
 /* ============================================================
    Clean redesign layer — one idea per section, calm blue system
-   (inspired by simple guided-lesson sites; CyberShield content)
+   (inspired by simple guided-lesson sites; Cyber Sentinel content)
    ============================================================ */
 :root{
   --bg:#020617; --bg2:#050b1a; --deep:#01040f;
@@ -1225,7 +1225,7 @@ html.low-power .card::after,html.low-power .hero h1 .grad{animation:none}
 html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:hover,
 html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
 
-/* ============ CyberShield intro (video -> words -> reveal) ============
+/* ============ Cyber Sentinel intro (video -> words -> reveal) ============
    The video fills the whole screen edge to edge (object-fit:cover),
    cropping the 16:9 frame to the viewport's aspect ratio. Nothing is
    filtered or backdrop-blurred over the video — that forced a
@@ -1318,7 +1318,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 #hackerCursor.is-visible{opacity:1}
 /* no filter/drop-shadow here: it repaints on every move. Glow is baked
    into the SVG strokes instead, so moving is pure compositing. */
-.hc-inner{position:relative;width:100%;height:100%;transform-origin:5px 3px;will-change:transform}
+.hc-inner{position:relative;width:100%;height:100%;transform-origin:5px 3px;transform:scale(.5);will-change:transform}
 .hc-eye{animation:hcEye 1.7s ease-in-out infinite}
 @keyframes hcEye{0%,100%{opacity:1}50%{opacity:.4}}
 .hc-energy{stroke-dasharray:16 120;opacity:0;transition:opacity .15s ease}
@@ -1369,12 +1369,12 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 </style>
 </head>
 <body>
-<div id="csIntro" role="dialog" aria-modal="true" aria-label="CyberShield intro">
-  <video id="csIntroVideo" playsinline muted preload="auto" poster="intro-poster.jpg" aria-label="CyberShield intro video"></video>
+<div id="csIntro" role="dialog" aria-modal="true" aria-label="Cyber Sentinel intro">
+  <video id="csIntroVideo" playsinline muted preload="auto" poster="intro-poster.jpg" aria-label="Cyber Sentinel intro video"></video>
   <div class="cs-intro-loading" aria-hidden="true"><div><div class="spin"></div><p id="csIntroLoadText">Loading intro…</p></div></div>
   <div class="cs-intro-words" id="csIntroWords" aria-hidden="true">
     <div>
-      <span class="iw iw1">CyberShield</span>
+      <span class="iw iw1">Cyber Sentinel</span>
       <span class="iw iw2">Learn. Detect. Protect.</span>
       <span class="iw iw3">Your digital world. Your shield.</span>
     </div>
@@ -1387,7 +1387,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
   <div class="cs-intro-progress" aria-hidden="true"><span id="csIntroBar"></span></div>
 </div>
 <script>
-/* CyberShield intro: once per session, never blocks deep/emergency links.
+/* Cyber Sentinel intro: once per session, never blocks deep/emergency links.
    Video lives beside the page as intro.mp4 on GitHub Pages and under
    intro.mp4 in the Muse artifact; try the asset path first, then
    the sibling file, then fall back to the words. Never traps the user.
@@ -1573,13 +1573,13 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 
 <nav aria-label="Main navigation">
   <div class="nav-in">
-    <a class="brand" href="#/home" aria-label="CyberShield home">
+    <a class="brand" href="#/home" aria-label="Cyber Sentinel home">
       <svg class="logo-shield" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
         <path d="M12 2.2 4.4 4.8v6.1c0 4.9 3.2 8.6 7.6 10.9 4.4-2.3 7.6-6 7.6-10.9V4.8L12 2.2Z" fill="rgba(34,211,238,.12)" stroke="url(#logoGrad)" stroke-width="1.7" stroke-linejoin="round"/>
         <path d="m8.7 12 2.3 2.3 4.4-4.6" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span>CyberShield<small>LEARN · DETECT · PROTECT</small></span>
+      <span>Cyber Sentinel<small>LEARN · DETECT · PROTECT</small></span>
     </a>
     <div class="nav-links" id="navLinks"></div>
     <button type="button" class="voice-nav-btn" id="voiceNavBtn" aria-haspopup="dialog" aria-label="Open voice assistant">
@@ -1598,7 +1598,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 <footer>
   <div class="wrap foot">
     <div>
-      <b>CyberShield</b>
+      <b>Cyber Sentinel</b>
       <p style="margin-top:8px;max-width:420px">A cybersecurity education and digital-safety awareness platform. Your Digital World. Your Responsibility.</p>
       <p style="margin-top:10px">Learn. Detect. Protect.</p>
     </div>
@@ -1645,18 +1645,18 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     <p class="g-sub">Your safety companion — tips, tours, answers and voice help. No account needed.</p>
     <button type="button" class="g-menu-btn" id="gMenuVoice">🎙️<span style="color:var(--ink);font-size:14px;font-weight:700">Talk to Guardian<span>Voice assistant — ask anything</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuTip">💡<span style="color:var(--ink);font-size:14px;font-weight:700">Give me a tip<span>One quick safety habit</span></span></button>
-    <button type="button" class="g-menu-btn" id="gMenuGuide">🧭<span style="color:var(--ink);font-size:14px;font-weight:700">Guide me<span>A short tour of CyberShield</span></span></button>
+    <button type="button" class="g-menu-btn" id="gMenuGuide">🧭<span style="color:var(--ink);font-size:14px;font-weight:700">Guide me<span>A short tour of Cyber Sentinel</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuAsk">💬<span style="color:var(--ink);font-size:14px;font-weight:700">Ask the Guardian<span>Phishing, passwords, scams &amp; more</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuAttack">⚔️<span style="color:var(--ink);font-size:14px;font-weight:700">Scam Attack<span>Live simulation — scam or real? You decide</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuSettings">⚙️<span style="color:var(--ink);font-size:14px;font-weight:700">Settings<span>Character, mode, quiet &amp; hide</span></span></button>
-    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the CyberShield intro again</span></span></button>
+    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the Cyber Sentinel intro again</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuMin">➖<span style="color:var(--ink);font-size:14px;font-weight:700">Minimize<span>Shrink to a small companion</span></span></button>
   </div>
 
   <div class="g-panel" id="guardianAsk" role="dialog" aria-label="Ask the Cyber Guardian">
     <button type="button" class="g-tool g-close" data-g-close aria-label="Close ask panel">✕</button>
     <h3>Ask the Guardian</h3>
-    <p class="g-sub">Pick a topic. Answers are built-in educational guidance written into CyberShield — not a live AI chat.</p>
+    <p class="g-sub">Pick a topic. Answers are built-in educational guidance written into Cyber Sentinel — not a live AI chat.</p>
     <div id="guardianTopics"></div>
   </div>
 
@@ -1735,10 +1735,10 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 
       <div class="va-ai">
         <h4>🤖 Use your own AI key (optional)</h4>
-        <p>Without a key I answer from CyberShield's built-in knowledge and free public tools.
+        <p>Without a key I answer from Cyber Sentinel's built-in knowledge and free public tools.
            If you add <b>your own</b> free key, general questions go to that provider instead.
            Your key is stored <b>only in this browser</b> (localStorage) and sent only to the
-           provider you choose — CyberShield has no server and never sees it.
+           provider you choose — Cyber Sentinel has no server and never sees it.
            Get a free key: <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a> ·
            <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></p>
         <label class="va-label" for="vaProvider">Provider</label>
@@ -1798,7 +1798,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
       <button type="button" class="g-switch" id="gCursorSwitch" role="switch" aria-checked="true" aria-label="Hacker cursor"></button></div>
     <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
-    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the CyberShield intro again</span></span></button>
+    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the Cyber Sentinel intro again</span></span></button>
     <button type="button" class="g-menu-btn" id="gResetPos">⌖<span style="color:var(--ink);font-size:14px;font-weight:700">Reset Guardian position<span>Move me back to the bottom-right corner</span></span></button>
     <div class="g-toggle"><span>Hide Guardian<small>Use the shield button to bring me back</small></span>
       <button type="button" class="g-switch" id="gHideSwitch" role="switch" aria-checked="false" aria-label="Hide Cyber Guardian"></button></div>
@@ -1818,7 +1818,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 <script>
 "use strict";
 /* =====================================================================
-   CyberShield — single-file learning platform
+   Cyber Sentinel — single-file learning platform
    Sections: 1) profile/storage  2) content data  3) router + views
              4) interactive tools  5) effects (particles, reveal, tilt)
    ===================================================================== */
@@ -2964,14 +2964,14 @@ var EMERGENCY = [
 ];
 
 var FAQS = [
-["Is CyberShield a real security company?","No. CyberShield is an educational cybersecurity awareness platform. It teaches concepts and safe habits through lessons and fictional simulations; it does not monitor your devices or accounts."],
+["Is Cyber Sentinel a real security company?","No. Cyber Sentinel is an educational cybersecurity awareness platform. It teaches concepts and safe habits through lessons and fictional simulations; it does not monitor your devices or accounts."],
 ["Are the messages and scenarios real?","No — every message, person, shop and scenario is fictional and created for training. Never enter real passwords, OTPs or banking details into any training tool, including ours."],
 ["Does the password checker send my password anywhere?","No. It runs entirely in your browser; nothing is transmitted or stored. Even so, test a pattern similar to your password rather than your exact banking password — that is a good habit on every website."],
 ["Where is my progress saved? Do I need an account?","There is no online account and no password. Your name, XP, lessons, quiz history and badges are saved only in this browser on this device (localStorage). Clearing browser data or using another device starts fresh. You can reset everything from the Dashboard."],
 ["How do I report cybercrime in Nepal?","Use the Nepal Police Cyber Bureau's official reporting page (cyberbureau.nepalpolice.gov.np/report-cyber-crime) to download the right complaint form, attach ID copy, screenshots and URLs, then submit at your nearest police office, at the Cyber Bureau in Bhotahity, Kathmandu, or by email to cyberbureau@nepalpolice.gov.np if you cannot attend. For stolen money, contact your bank/wallet first — speed matters."],
 ["What should I do first if I think I was hacked?","Change your email password from a clean device, log out all sessions, enable 2FA, then secure banking/wallets and social accounts. See the emergency guides in Digital Safety for the full sequence."],
 ["Is the safety assessment a real security audit?","No. It is an educational self-check of habits. It cannot see your devices or accounts, and its score is guidance for learning — not a guarantee of safety."],
-["Can schools or families use CyberShield?","Yes. Lessons use simple English with Nepal-relevant examples, and the simulators and quizzes work well for classroom or family practice. Progress is per-device, so each learner can use their own phone or browser profile."]
+["Can schools or families use Cyber Sentinel?","Yes. Lessons use simple English with Nepal-relevant examples, and the simulators and quizzes work well for classroom or family practice. Progress is per-device, so each learner can use their own phone or browser profile."]
 ];
 
 /* ---------- 3. Navigation + router ---------- */
@@ -3021,7 +3021,7 @@ var SIM_TAB_TITLES = { attack:"Scam Attack", phishing:"Phishing Simulator", scam
   assessment:"Safety Assessment", password:"Password Checker", daily:"Daily Challenge" };
 var lastRouteKey = "";
 function routeTitle(r){
-  var base = "CyberShield";
+  var base = "Cyber Sentinel";
   if(r.view==="home") return base + " — Cybersecurity, Digital Safety & Awareness";
   if(r.view==="lesson"){ var l = lessonById(r.param); return (l ? l.title : "Lesson not found") + " · " + base; }
   if(r.view==="learn"){ var c = r.param ? categoryById(r.param) : null;
@@ -4500,7 +4500,7 @@ function viewDashboard(){
     '<article class="card reveal"><h3>Recommended next lessons</h3>'+
       (recommended.length
         ? '<div class="grid" style="gap:10px;margin-top:14px">'+recommended.map(lessonRow).join("")+'</div>'
-        : '<p style="margin-top:10px">🎉 Every lesson completed. You are a CyberShield graduate — revisit the simulators to stay sharp.</p>')+
+        : '<p style="margin-top:10px">🎉 Every lesson completed. You are a Cyber Sentinel graduate — revisit the simulators to stay sharp.</p>')+
       '<h3 style="margin-top:24px">Daily challenge</h3><p style="margin-top:8px">'+
       (profile.lastDaily===todayKey()
         ? '✅ Completed today. Streak: 🔥 '+profile.streak+' day'+(profile.streak===1?'':'s')+'.'
@@ -4563,7 +4563,7 @@ function initDashboard(){
 
 /* ---------- ABOUT ---------- */
 function viewAbout(){
-  return '<div class="wrap page-head"><span class="kicker">About CyberShield</span>'+
+  return '<div class="wrap page-head"><span class="kicker">About Cyber Sentinel</span>'+
     '<h1>Learn. Detect. <span class="grad">Protect.</span></h1>'+
     '<p>Cybersecurity education in simple English, with Nepal-relevant examples.</p></div>'+
     '<section style="padding-top:34px"><div class="wrap">'+
@@ -4576,15 +4576,15 @@ function viewAbout(){
 
     '<div class="grid g2" style="margin-top:16px">'+
     '<article class="card reveal" style="padding:28px"><h3 style="font-size:20px">Why digital safety matters</h3>'+
-    '<p style="margin-top:10px">Banking, wallets, school, work and family life now run through phones. Criminals followed — with fake messages, cloned voices and manufactured trust. Technology alone cannot stop a convincing lie told at the right moment; an informed person can. That is the gap CyberShield fills: practical awareness, in plain language, with the exact scam patterns people in Nepal actually face.</p>'+
-    '<p style="margin-top:10px">CyberShield is an awareness platform, not a security product. It does not monitor devices, scan accounts, or replace your bank, wallet provider or the police.</p></article>'+
+    '<p style="margin-top:10px">Banking, wallets, school, work and family life now run through phones. Criminals followed — with fake messages, cloned voices and manufactured trust. Technology alone cannot stop a convincing lie told at the right moment; an informed person can. That is the gap Cyber Sentinel fills: practical awareness, in plain language, with the exact scam patterns people in Nepal actually face.</p>'+
+    '<p style="margin-top:10px">Cyber Sentinel is an awareness platform, not a security product. It does not monitor devices, scan accounts, or replace your bank, wallet provider or the police.</p></article>'+
 
     '<article class="card reveal" style="padding:28px"><h3 style="font-size:20px">Feedback</h3>'+
     '<p style="margin:10px 0 16px">This static site has no server and this form <b style="color:var(--ink)">does not send anything</b>. Draft your feedback, then copy it or open it in your own email app and choose who to send it to.</p>'+
     '<form id="feedbackForm"><label class="f-label" for="fbName">Your name (optional)</label>'+
     '<input class="text-input" id="fbName" maxlength="60" placeholder="Name">'+
     '<label class="f-label" for="fbMsg" style="margin-top:14px">Feedback or lesson request</label>'+
-    '<textarea class="text-input" id="fbMsg" maxlength="1000" placeholder="What should CyberShield teach next?" required></textarea>'+
+    '<textarea class="text-input" id="fbMsg" maxlength="1000" placeholder="What should Cyber Sentinel teach next?" required></textarea>'+
     '<div class="cta-row" style="animation:none"><button class="btn btn-primary" type="submit">Copy feedback text</button>'+
     '<button class="btn btn-ghost" type="button" id="fbMail">Open in my email app</button></div>'+
     '<p id="fbOut" class="small" style="margin-top:14px;color:var(--green)" aria-live="polite"></p>'+
@@ -4599,7 +4599,7 @@ function viewAbout(){
 
     '<div class="grid g2" style="margin-top:34px">'+
     '<article class="card reveal"><h3>Privacy policy (plain language)</h3>'+
-    '<p style="margin-top:10px">CyberShield collects nothing. There are no accounts, no analytics and no tracking cookies in this page. Your learning progress is stored only in your own browser (localStorage) and never transmitted. The password checker runs locally and stores nothing you type. External links (such as the Nepal Police Cyber Bureau) are governed by those sites\' own policies.</p></article>'+
+    '<p style="margin-top:10px">Cyber Sentinel collects nothing. There are no accounts, no analytics and no tracking cookies in this page. Your learning progress is stored only in your own browser (localStorage) and never transmitted. The password checker runs locally and stores nothing you type. External links (such as the Nepal Police Cyber Bureau) are governed by those sites\' own policies.</p></article>'+
     '<article class="card reveal"><h3>Terms of use</h3>'+
     '<p style="margin-top:10px">Content is for education only and is not legal, financial or professional security advice. All scenarios are fictional. Always verify financial or account matters through official channels, and report crimes to the Nepal Police Cyber Bureau or your nearest police office. Use the simulators only for learning — never to deceive real people.</p></article>'+
     '</div></div></section>';
@@ -4611,7 +4611,7 @@ function initFeedback(){
     var name = document.getElementById("fbName").value.trim();
     var msg = document.getElementById("fbMsg").value.trim();
     if(!msg) return "";
-    return "CyberShield feedback" + (name ? " from " + name : "") + ":\n" + msg;
+    return "Cyber Sentinel feedback" + (name ? " from " + name : "") + ":\n" + msg;
   }
   function showPrepared(text, status){
     var out = document.getElementById("fbOut");
@@ -4649,9 +4649,9 @@ function initFeedback(){
     var text = feedbackText();
     var out = document.getElementById("fbOut");
     if(!text){ out.textContent = "Write your feedback first — no email draft opened."; return; }
-    showPrepared(text, "Opening your email app with a draft. You choose the recipient and press Send there — CyberShield sends nothing.");
+    showPrepared(text, "Opening your email app with a draft. You choose the recipient and press Send there — Cyber Sentinel sends nothing.");
     var mailLink = document.createElement("a");
-    mailLink.href = "mailto:?subject=" + encodeURIComponent("CyberShield feedback") +
+    mailLink.href = "mailto:?subject=" + encodeURIComponent("Cyber Sentinel feedback") +
       "&body=" + encodeURIComponent(text);
     document.body.appendChild(mailLink);
     mailLink.click();
@@ -5375,12 +5375,12 @@ var ASK_TOPICS = [
 /* ---------- ContextAwareness: react to routes, tabs and events ---------- */
 var context = { view:"home", seenViews:{}, seenTabs:{}, lastReactLine:0, welcomed:false };
 var VIEW_LINES = {
-  home:      ["Welcome to CyberShield. I will watch over your learning — tap me any time for a tip, a tour, or answers.", "happy", "wave"],
+  home:      ["Welcome to Cyber Sentinel. I will watch over your learning — tap me any time for a tip, a tour, or answers.", "happy", "wave"],
   learn:     ["The Learn Center has 61 lessons in 8 categories. Start with phishing and passwords — they stop most real attacks.", "curious", "introduce"],
   threats:   ["This is the Threat Library. Search any threat, filter by risk, and open one to see its warning signs and prevention.", "thinking", "point"],
   safety:    ["Digital Safety is your emergency corner: a 14-item checklist, golden rules, and what to do if something goes wrong.", "neutral", "introduce"],
   quiz:      ["Quiz Center — I am your host. Ten questions, instant explanations. No pressure: wrong answers teach the most.", "excited", "wave"],
-  about:     ["This explains what CyberShield is and how your progress stays only on this device. Questions? Tap me and choose Ask.", "curious", "introduce"]
+  about:     ["This explains what Cyber Sentinel is and how your progress stays only on this device. Questions? Tap me and choose Ask.", "curious", "introduce"]
 };
 var TAB_LINES = {
   attack:   ["Scam Attack — my favourite training. An unknown attacker will chat with you and adapt to your replies. I will watch over you. Trust nothing, verify everything.", "warning", "warning"],
@@ -5698,7 +5698,7 @@ function celebrate(text){
 /* ---------- Guide Mode: structured tour ---------- */
 var guide = { active:false, step:0 };
 var GUIDE_STEPS = [
-  ["home", "Welcome to CyberShield — Learn. Detect. Protect. I am your Cyber Guardian, and this short tour shows you around."],
+  ["home", "Welcome to Cyber Sentinel — Learn. Detect. Protect. I am your Cyber Guardian, and this short tour shows you around."],
   ["learn", "First, the Learn Center: 61 lessons across threats, privacy, passwords, money safety and AI scams. Each ends with a knowledge check and earns XP."],
   ["threats", "The Threat Library is your searchable field guide. Filter by category or risk and open any threat for warning signs and prevention."],
   ["simulations", "Simulations are where you practise safely: judge phishing messages, survive scam stories, check password strength, and take the safety assessment."],
@@ -6001,12 +6001,12 @@ function welcomeFlow(){
   if(!settings.seen){
     settings.seen = true; saveSettings();
     setTimeout(function(){
-      Dialogue.say("Hey there! Welcome to CyberShield. I'm your digital guardian. I'll help you explore the world of cybersecurity. Ready to become smarter and safer online?",
+      Dialogue.say("Hey there! Welcome to Cyber Sentinel. I'm your digital guardian. I'll help you explore the world of cybersecurity. Ready to become smarter and safer online?",
         { sticky:true, expression:"excited", gesture:"wave", gestureMs:2800,
           buttons:[
             { label:"Let's Explore!", primary:true, fn:startGuide },
             { label:"Tell Me More", fn:function(){
-                Dialogue.say("CyberShield teaches you to spot phishing, build strong passwords, guard privacy and money, and understand AI scams. Learn has 61 lessons, Simulations let you practise safely, the Quiz Center tests you, and your Dashboard tracks XP and badges. Where shall we start?",
+                Dialogue.say("Cyber Sentinel teaches you to spot phishing, build strong passwords, guard privacy and money, and understand AI scams. Learn has 61 lessons, Simulations let you practise safely, the Quiz Center tests you, and your Dashboard tracks XP and badges. Where shall we start?",
                   { sticky:true, expression:"curious", gesture:"introduce",
                     buttons:[
                       { label:"Start Learning", primary:true, fn:function(){ Dialogue.hide(); go("learn"); } },
@@ -6726,7 +6726,7 @@ return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
 /* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
    Honest modes, no embedded keys anywhere:
-   a) Default: built-in CyberShield knowledge + free no-key public APIs
+   a) Default: built-in Cyber Sentinel knowledge + free no-key public APIs
       (Open-Meteo weather, JokeAPI, Advice Slip, Cat Facts, dictionary,
       Wikipedia, open.er-api currency). Results are labelled with source;
       failures are reported, never faked.
@@ -7022,7 +7022,7 @@ function unreachable(service){
            source:"Source: " + service + " (unreachable)" };
 }
 
-/* ---------- built-in knowledge (CyberShield content, spoken-friendly) ---------- */
+/* ---------- built-in knowledge (Cyber Sentinel content, spoken-friendly) ---------- */
 var KB = [
  [["phishing","phising","fake message","fake email","fake sms"],
   "Phishing is a fake message pretending to be your bank, eSewa, Khalti or a delivery company, trying to steal your password or OTP. Warning signs: urgency, threats like 'account blocked', a link to a strange domain, and any request for codes. Safest move: ignore the link, open the official app yourself, and check there. You can practise in the Phishing Simulator — just say 'open phishing simulator'."],
@@ -7062,10 +7062,10 @@ var KB = [
   "If someone is bullying, threatening or blackmailing you online: don't reply or pay, save screenshots as evidence, block and report them on the platform, and tell a trusted adult. For image-based abuse, platforms have priority removal routes. In Nepal you can also report to the Police Cyber Bureau. You deserve support — please reach out to someone you trust."],
  [["identity theft","my identity","fake account in my name","documents leaked"],
   "Identity theft is when your personal details or documents are reused to open accounts or impersonate you. Guard ID photos, keep profiles private, use unique passwords with 2FA, and watch for unknown loans or reset emails. Report fake profiles, alert your bank, and file a Cyber Bureau complaint with evidence."],
- [["what is cybershield","about cybershield","this website","this site"],
-  "CyberShield is a free cybersecurity learning site: 61 lessons, a threat library, phishing and scam simulators, quizzes, and a dashboard that tracks your XP — all saved only on your device. Say 'open learn' to start, or 'give me a tour' and I'll show you around."],
+ [["what is cyber sentinel","about cyber sentinel","what is cybershield","about cybershield","this website","this site"],
+  "Cyber Sentinel is a free cybersecurity learning site: 61 lessons, a threat library, phishing and scam simulators, quizzes, and a dashboard that tracks your XP — all saved only on your device. Say 'open learn' to start, or 'give me a tour' and I'll show you around."],
  [["who are you","your name","are you ai","are you a robot"],
-  "I'm the Cyber Guardian, CyberShield's built-in companion. By default I answer from knowledge written into this site plus free public tools like weather and jokes — no account and no API key. If you add your own AI key in my settings, general questions can go to that provider instead; I'll always label which mode answered."],
+  "I'm the Cyber Guardian, Cyber Sentinel's built-in companion. By default I answer from knowledge written into this site plus free public tools like weather and jokes — no account and no API key. If you add your own AI key in my settings, general questions can go to that provider instead; I'll always label which mode answered."],
  [["hello","hi there","hey guardian","namaste","good morning","good afternoon","good evening"],
   "Namaste! Great to see you. Ask me about phishing, passwords or scams, say 'open quiz' to test yourself, or 'weather in Kathmandu' for a quick forecast."],
  [["thank","dhanyabad","great job","well done"],
@@ -7098,7 +7098,7 @@ function kbAnswer(q){
     });
     if(score > bestScore){ bestScore = score; best = entry; }
   });
-  return best ? { text: best[1], source: "Built-in CyberShield knowledge (no key)" } : null;
+  return best ? { text: best[1], source: "Built-in Cyber Sentinel knowledge (no key)" } : null;
 }
 function lessonAnswer(q){
   if(typeof ALL_LESSONS === "undefined") return null;
@@ -7112,7 +7112,7 @@ function lessonAnswer(q){
   if(best && bestScore >= 2){
     return { text: best.what + " Key takeaway: " + best.takeaway +
              " This is from the lesson '" + best.title + "' — say 'open learn' to read it fully.",
-             source: "CyberShield lesson: " + best.title };
+             source: "Cyber Sentinel lesson: " + best.title };
   }
   return null;
 }
@@ -7221,7 +7221,7 @@ function dictionaryAnswer(word){
 function wikiAnswer(topic){
   var clean = topic.replace(/[?.!]+$/g, "").trim();
   if(!clean) return Promise.resolve({ text:"What should I look up on Wikipedia?",
-                                       source:"Built-in CyberShield knowledge (no key)" });
+                                       source:"Built-in Cyber Sentinel knowledge (no key)" });
   function summary(title){
     return fetchJson("https://en.wikipedia.org/api/rest_v1/page/summary/" +
       encodeURIComponent(title.replace(/\s+/g, "_")));
@@ -7259,7 +7259,7 @@ function currencyAnswer(amount, fromWord, toWord){
   var from = CURRENCY[fromWord], to = CURRENCY[toWord];
   if(!from || !to) return Promise.resolve({
     text:"I can convert USD, NPR, INR, EUR, GBP, JPY, AED, QAR, KRW, AUD, CAD and CNY. Try: 'convert 100 dollars to rupees'.",
-    source:"Built-in CyberShield knowledge (no key)" });
+    source:"Built-in Cyber Sentinel knowledge (no key)" });
   return fetchJson("https://open.er-api.com/v6/latest/" + from)
     .then(function(j){
       var rate = j && j.rates && j.rates[to];
@@ -7275,7 +7275,7 @@ function currencyAnswer(amount, fromWord, toWord){
 }
 
 /* ---------- optional AI with the visitor's OWN key ---------- */
-var AI_SYSTEM = "You are the Cyber Guardian, the friendly voice assistant inside CyberShield, " +
+var AI_SYSTEM = "You are the Cyber Guardian, the friendly voice assistant inside Cyber Sentinel, " +
   "a cybersecurity education website for learners in Nepal and beyond. Answer helpfully and " +
   "concisely (under 120 words, plain text, no markdown, since replies are spoken aloud). " +
   "Focus on digital safety when relevant. Never ask for or accept passwords, OTPs, PINs or " +
@@ -7541,7 +7541,7 @@ function navAnswer(q){
     return { text:"Opening About & FAQ.", source:"Site command" }; }
   if(/tour|guide me|show me around/.test(q)){
     return { text:"Here's the tour: Learn has 61 lessons, Safety Tools let you practise against phishing and scams, the Quiz Center tests you, Resources holds emergency guides, and your Dashboard tracks XP. Say 'open learn' to begin, or tap me and choose Guide me for the step-by-step tour.",
-             source:"Built-in CyberShield knowledge (no key)" };
+             source:"Built-in Cyber Sentinel knowledge (no key)" };
   }
   if(/lesson/.test(q) && typeof ALL_LESSONS !== "undefined"){
     var words = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
@@ -7593,7 +7593,7 @@ function mathAnswer(q){
 function nepaliAnswer(raw, q){
   var dev = hasDevanagari(raw);
   if(!dev && prefs.lang !== "ne-NP") return null;
-  var src = "Built-in CyberShield knowledge (no key)";
+  var src = "Built-in Cyber Sentinel knowledge (no key)";
   if((/नमस्ते|नमस्कार/.test(raw) && !/फिसिङ|फिसिंग|पासवर्ड|ठगी|क्विज|मौसम|सुझाव|OTP/i.test(raw)) ||
      (prefs.lang === "ne-NP" && /\bnamaste\b/.test(q) && !/phishing|password/.test(q)))
     return { text:"नमस्ते! म तपाईंको साइबर गार्डियन हुँ। मलाई फिसिङ, पासवर्ड वा अनलाइन ठगीबारे सोध्नुहोस्, वा “क्विज खोल्नुहोस्” भन्नुहोस्।", source:src };
@@ -7652,7 +7652,7 @@ function brain(rawQuery){
     return aiAsk(rawQuery.trim());
   if(/safety tip|security tip|give me a tip|another tip/.test(q))
     return Promise.resolve({ text:TIPS[Math.floor(Math.random() * TIPS.length)],
-                             source:"Built-in CyberShield knowledge (no key)" });
+                             source:"Built-in Cyber Sentinel knowledge (no key)" });
   if(/\bweather\b|\btemperature\b|will it rain|how hot|how cold/.test(q)){
     m = q.match(/\b(?:in|at|for)\s+([a-z][a-z\s-]*?)(?:\?|\.| today| tomorrow| now|$)/);
     var city = m ? m[1].trim().replace(/\b(today|tomorrow|now|please)\b/g, "").trim() : "";
@@ -9164,7 +9164,7 @@ function advance(counterText, wasLastBeat){
 /* ---------- optional AI attacker (user's own key) ---------- */
 function aiSystemPrompt(){
   var p = S.persona;
-  return "You are role-playing a fictional scammer in a cybersecurity TRAINING simulation for CyberShield, " +
+  return "You are role-playing a fictional scammer in a cybersecurity TRAINING simulation for Cyber Sentinel, " +
     "an education site in Nepal. Persona: " + p.role + " (" + p.name + "). Difficulty: " + S.diff + ". " +
     "Chat like a real scammer on a phone messenger: 1-3 short messages per turn, Nepal context, Rs amounts. " +
     "Escalate tactics over turns: impersonation, urgency, fear, authority, greed, secrecy, fake proof, " +
@@ -9504,7 +9504,7 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
       '<div class="atk-avatar" style="background:' + state.persona.color + '">' +
         esc(state.persona.name.charAt(0)) + '</div>') +
     '<div class="atk-scroll">' +
-    '<div class="atk-reveal">🎭 <b>That was a CyberShield training simulation — and that contact was ' +
+    '<div class="atk-reveal">🎭 <b>That was a Cyber Sentinel training simulation — and that contact was ' +
       (isReal ? "REAL (genuine)" : "a SCAM") + '.</b> ' +
       'The ' + esc(state.persona.role.toLowerCase()) + ' was fictional, any link/QR were inert, ' +
       'and nothing you typed was stored or sent anywhere. In real life there is no debrief — ' +
@@ -9989,9 +9989,10 @@ render();
     stretch += (targetStretch - stretch) * .3;
     /* tilt/stretch pivot on the tip (transform-origin 5px 3px), so the
        hotspot never moves even while the arrow leans and stretches */
+    /* base .5 = regular-cursor size; hover/down/stretch multiply on top */
     inner.style.transform = "rotate(" + tilt.toFixed(2) + "deg) scale(" +
-      (scale * (1 - stretch * .45)).toFixed(3) + "," +
-      (scale * (1 + stretch)).toFixed(3) + ")";
+      (scale * .5 * (1 - stretch * .45)).toFixed(3) + "," +
+      (scale * .5 * (1 + stretch)).toFixed(3) + ")";
     /* elementsFromPoint is the priciest call here: throttle to ~14Hz,
        the tip itself never waits on it */
     if(stateDirty && now - lastDetect >= 70){ lastDetect = now; detect(); }
