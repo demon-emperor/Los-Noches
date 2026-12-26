@@ -1,0 +1,100 @@
+/* ============================================================
+   CyberShield — Cyber Guardian companion styles
+   Speech bubble, panels, settings and the floating character.
+   Loaded after style.css, before redesign.css.
+   ============================================================ */
+/* ============ Cyber Guardian companion ============ */
+#guardianRoot{position:fixed;right:14px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:110;width:158px;pointer-events:none;--g-glow:#22d3ee;--g-glow2:#38bdf8}
+#guardianRoot.g-hidden{display:none}
+#guardianStage{position:relative;width:158px;height:188px;margin-left:auto;pointer-events:none}
+#guardianParticles{position:absolute;inset:-14px -10px;width:178px;height:216px;pointer-events:none}
+#guardianBtn{position:absolute;inset:0;background:none;border:none;padding:0;pointer-events:auto;cursor:grab;
+  -webkit-tap-highlight-color:transparent;touch-action:none;border-radius:24px}
+#guardianBtn:active{cursor:grabbing}
+#guardianBtn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#guardianSvg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 26px rgba(34,211,238,.28))}
+#guardianRoot .g-name{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;
+  font-family:"JetBrains Mono";font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--cyan);
+  background:rgba(5,10,28,.78);border:1px solid var(--line);border-radius:999px;padding:2px 10px;pointer-events:none}
+#guardianRoot.g-min #guardianStage{width:74px;height:88px}
+#guardianRoot.g-min .g-name{display:none}
+#guardianRestore{position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:110;width:52px;height:52px;border-radius:50%;border:1px solid var(--line2);display:none;place-items:center;
+  background:linear-gradient(145deg,#0d1c40,#081226);color:var(--cyan);font-size:23px;box-shadow:var(--glow)}
+#guardianRestore.show{display:grid}
+/* holographic speech bubble */
+#guardianBubble{position:absolute;right:6px;bottom:196px;width:min(320px,calc(100vw - 32px));pointer-events:auto;
+  background:linear-gradient(160deg,rgba(13,28,60,.96),rgba(7,14,34,.96));border:1px solid rgba(96,200,255,.55);
+  border-radius:18px 18px 6px 18px;padding:15px 16px 12px;box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 30px rgba(34,211,238,.14);
+  display:none;transform-origin:bottom right}
+#guardianBubble.show{display:block;animation:gPop .32s cubic-bezier(.22,1,.36,1) both}
+@keyframes gPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+#guardianBubble .g-who{font-family:"JetBrains Mono";font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--cyan);margin-bottom:6px}
+#guardianText{font-size:14.5px;line-height:1.55;color:#e6f1ff;min-height:22px}
+#guardianText .g-caret{display:inline-block;width:8px;height:15px;margin-left:2px;vertical-align:-2px;
+  background:var(--cyan);animation:pulse .7s infinite}
+#guardianActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#guardianActions:empty{display:none}
+.g-act{border:1px solid var(--line2);background:rgba(34,211,238,.13);color:var(--ink);font-weight:700;font-size:13px;
+  border-radius:999px;padding:8px 14px;min-height:38px;transition:.18s}
+.g-act:hover{background:rgba(34,211,238,.26);transform:translateY(-1px)}
+.g-act.primary{background:linear-gradient(92deg,var(--cyan),var(--blue));color:#03222e;border-color:transparent}
+#guardianBubble .g-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.g-tool{width:30px;height:30px;min-height:30px;border-radius:9px;border:1px solid transparent;background:none;
+  color:var(--faint);font-size:14px;display:grid;place-items:center;padding:0}
+.g-tool:hover{color:var(--ink);border-color:var(--line)}
+/* menu / ask / settings panels */
+.g-panel{position:absolute;right:6px;bottom:196px;width:min(300px,calc(100vw - 32px));pointer-events:auto;
+  background:linear-gradient(160deg,rgba(13,28,60,.97),rgba(7,14,34,.97));border:1px solid rgba(96,200,255,.5);
+  border-radius:18px;padding:16px;box-shadow:0 18px 48px rgba(0,0,0,.55);
+  display:none;transform-origin:bottom right}
+.g-panel.show{display:block;animation:gPop .3s cubic-bezier(.22,1,.36,1) both}
+.g-panel h3{font-size:15px;margin-bottom:4px}
+.g-panel .g-sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
+.g-menu-btn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(16,24,48,.6);
+  border:1px solid var(--line);color:var(--ink);border-radius:13px;padding:12px 14px;font-weight:700;font-size:14px;margin-top:8px;transition:.18s}
+.g-menu-btn:hover{border-color:var(--cyan);transform:translateX(3px)}
+.g-menu-btn span{color:var(--muted);font-weight:500;font-size:12.5px;display:block}
+.g-seg{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0 14px}
+.g-seg button{flex:1;border:1px solid var(--line);background:rgba(16,24,48,.6);color:var(--muted);font-weight:700;
+  font-size:12.5px;border-radius:11px;padding:9px 6px;min-height:40px;transition:.18s;white-space:nowrap}
+.g-seg button.on{border-color:var(--cyan);color:var(--ink);background:rgba(34,211,238,.16)}
+.g-set-label{font-family:"JetBrains Mono";font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase}
+.g-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.g-toggle small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.g-switch{width:50px;height:29px;min-height:29px;flex:none;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(3,6,18,.85);position:relative;padding:0;transition:.2s}
+.g-switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+  background:var(--faint);transition:.2s}
+.g-switch[aria-checked="true"]{background:rgba(34,211,238,.3)}
+.g-switch[aria-checked="true"]::after{left:24px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.g-panel .g-close{position:absolute;top:8px;right:8px}
+/* expression / gesture body motion (JS drives joints; CSS adds life) */
+@keyframes gBounce{0%,100%{transform:translateY(0)}35%{transform:translateY(-9px)}65%{transform:translateY(2px)}}
+@keyframes gCelebrate{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-3deg)}55%{transform:translateY(0) rotate(3deg)}80%{transform:translateY(-8px) rotate(-2deg)}}
+@keyframes gWarnPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(251,146,60,.35))}50%{filter:drop-shadow(0 0 22px rgba(251,113,133,.75))}}
+#guardianRoot.g-anim-bounce #guardianSvg{animation:gBounce .55s ease}
+#guardianRoot.g-anim-celebrate #guardianSvg{animation:gCelebrate .8s ease 2}
+#guardianRoot.g-expr-warning #guardianSvg{animation:gWarnPulse .8s ease-in-out 3}
+#guardianRoot.g-sleeping #guardianSvg{filter:drop-shadow(0 6px 16px rgba(56,189,248,.16)) saturate(.65)}
+#guardianZzz{position:absolute;top:2px;right:6px;font-family:"Sora";font-weight:800;color:var(--blue);
+  opacity:0;pointer-events:none;font-size:15px}
+#guardianRoot.g-sleeping #guardianZzz{opacity:1;animation:gBounce 2.4s ease-in-out infinite}
+#guardianRoot.g-flip #guardianBubble,#guardianRoot.g-flip .g-panel{right:auto;left:2px;transform-origin:bottom left}
+@media(max-width:640px){
+  #guardianRoot{width:96px;right:6px}
+  #guardianStage{width:96px;height:115px}
+  #guardianParticles{inset:-8px -8px;width:112px;height:131px}
+  #guardianRoot .g-name{left:auto;right:0;transform:none;font-size:8.5px;letter-spacing:.08em;padding:2px 7px}
+  #guardianBubble{bottom:122px;right:2px;width:min(252px,calc(100vw - 20px));padding:12px 13px 10px}
+  #guardianRoot .g-panel{bottom:122px;right:2px;width:min(276px,calc(100vw - 20px));padding:14px}
+  #guardianText{font-size:13px;line-height:1.45}
+  .g-act{font-size:12.5px;padding:7px 11px;min-height:36px}
+  #guardianActions{margin-top:9px}
+  #guardianRoot.g-min #guardianStage{width:58px;height:70px}
+}
+@media(prefers-reduced-motion:reduce){
+  #guardianRoot #guardianSvg,#guardianRoot.g-sleeping #guardianZzz{animation:none!important}
+  #guardianBubble.show,.g-panel.show{animation:none}
+}
