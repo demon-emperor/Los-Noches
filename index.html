@@ -926,6 +926,14 @@ html.atk-open .float-chip{animation-play-state:paused}
 .atk-btns{display:grid;gap:10px;margin-top:22px;position:sticky;bottom:0;
   padding:14px 0 2px;background:linear-gradient(transparent,#070d20 35%)}
 .atk-btns .btn{width:100%}
+.atk-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.atk-compare .cmp-col{border:1px solid var(--line);background:rgba(16,24,48,.6);border-radius:14px;padding:13px 15px}
+.atk-compare .cmp-col.real{border-color:rgba(52,211,153,.45)}
+.atk-compare .cmp-col.scam{border-color:rgba(251,113,133,.45)}
+.atk-compare h4{font-size:14px;margin:0 0 9px}
+.atk-compare ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.atk-compare li{font-size:13px;line-height:1.45;color:#d7e5fa}
+@media(max-width:560px){.atk-compare{grid-template-columns:1fr}}
 /* sudden incoming-message notification — slides in from the top, no buttons */
 #attackSpawn{position:fixed;left:50%;z-index:145;width:min(430px,calc(100vw - 20px));
   top:calc(10px + env(safe-area-inset-top,0px));display:none;cursor:pointer;text-align:left;
@@ -1106,7 +1114,7 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
     <button type="button" class="g-menu-btn" id="gMenuTip">💡<span style="color:var(--ink);font-size:14px;font-weight:700">Give me a tip<span>One quick safety habit</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuGuide">🧭<span style="color:var(--ink);font-size:14px;font-weight:700">Guide me<span>A short tour of CyberShield</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuAsk">💬<span style="color:var(--ink);font-size:14px;font-weight:700">Ask the Guardian<span>Phishing, passwords, scams &amp; more</span></span></button>
-    <button type="button" class="g-menu-btn" id="gMenuAttack">⚔️<span style="color:var(--ink);font-size:14px;font-weight:700">Scam Attack<span>Live simulation — survive a scammer</span></span></button>
+    <button type="button" class="g-menu-btn" id="gMenuAttack">⚔️<span style="color:var(--ink);font-size:14px;font-weight:700">Scam Attack<span>Live simulation — scam or real? You decide</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuSettings">⚙️<span style="color:var(--ink);font-size:14px;font-weight:700">Settings<span>Character, mode, quiet &amp; hide</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuMin">➖<span style="color:var(--ink);font-size:14px;font-weight:700">Minimize<span>Shrink to a small companion</span></span></button>
   </div>
@@ -1318,7 +1326,9 @@ var ACHIEVEMENTS = [
   ["xp-1500","👑","Shield Legend","Earn 1,500 XP"],
   ["scam-survivor","⚔️","Scam Survivor","Survive a live Scam Attack simulation"],
   ["scam-untouchable","💎","Untouchable","Survive Expert Scam Attack or score 90+"],
-  ["scam-veteran","🎖️","Scam Veteran","Survive 3 Scam Attacks"]
+  ["scam-veteran","🎖️","Scam Veteran","Survive 3 Scam Attacks"],
+  ["real-deal","✅","Real Deal","Correctly handle a genuine (real) contact"],
+  ["balanced","⚖️","Balanced Judgement","Survive a scam AND handle a real contact"]
 ];
 function awardXp(amount, reason){
   profile.xp += amount;
@@ -2393,11 +2403,12 @@ function viewHome(){
     secHead("Safety tools","Start with one simple check","Pick a tool. Each one takes about two minutes.") +
     '<div class="attack-banner reveal"><div class="ab-icon" aria-hidden="true">⚔️</div>' +
     '<div><span class="kicker" style="color:#fda4af">Flagship live simulation</span>' +
-    '<h3>Scam Attack — can you survive a live scammer?</h3>' +
-    '<p>An unknown attacker chats with you and adapts to your replies: fake bank, wallet agent, police officer, hacked friend. ' +
-    'No warnings, no block button — you have to spot it yourself and talk your way out through the chat. Or get scammed safely and learn from the debrief.</p></div>' +
-    '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the attacker</button>' +
-    '<div class="ab-best">Beginner → Expert · up to +120 XP</div></div></div>' +
+    '<h3>Scam Attack — scam, or is it real?</h3>' +
+    '<p>An unknown contact chats with you and adapts to your replies. Sometimes it is a scammer — fake bank, wallet agent, police officer, hacked friend. ' +
+    'Sometimes it is <b style="color:var(--ink)">genuinely real</b>: a true bank alert, a delivery agent, a friend. No warnings, no block button — ' +
+    'you must tell the difference yourself: refuse the scam, handle the real one normally, and learn both from the debrief.</p></div>' +
+    '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the contact</button>' +
+    '<div class="ab-best">Scam or real? · Beginner → Expert · up to +120 XP</div></div></div>' +
     '<div class="grid g3">'+ tools.map(function(t,i){
       return '<a class="card card-link reveal" href="#/simulations" data-open-tab="'+t[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
         '<div class="icon"><span style="font-size:24px">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
@@ -3689,12 +3700,15 @@ function viewDashboard(){
       '<div style="font-size:38px;line-height:1">⚔️</div>'+
       '<div style="flex:1;min-width:230px"><h3>Scam Attack record</h3><p>'+
       ((profile.attack && profile.attack.played)
-        ? 'Played ' + profile.attack.played + ' · Survived ' + profile.attack.survived +
+        ? 'Played ' + profile.attack.played + ' · Scams survived ' + profile.attack.survived +
+          ' · Real handled ' + (profile.attack.realHandled || 0) +
+          ' · False alarms ' + (profile.attack.falseAlarms || 0) +
+          ' · Caught ' + (profile.attack.caught || 0) +
           ' · Best score ' + profile.attack.best + '/100 · Unlocked: ' +
           profile.attack.unlocked.map(function(d){ return d.charAt(0).toUpperCase()+d.slice(1); }).join(", ") + '.'
-        : 'No attacks faced yet. A fictional scammer will chat with you and adapt to your replies — survive to earn XP and the Scam Survivor badge.')+
+        : 'No contacts faced yet. A fictional contact will chat with you and adapt to your replies — sometimes a scammer, sometimes genuinely real. Tell them apart to earn XP and badges.')+
       '</p></div>'+
-      '<button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the attacker</button></article>'+
+      '<button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the contact</button></article>'+
 
     '<div class="grid g2" style="margin-top:16px">'+
     '<article class="card reveal"><h3>Category progress</h3>'+
@@ -6426,6 +6440,154 @@ var PERSONAS = [
 ];
 
 
+
+/* ---------- REAL (legitimate) contacts: correct behaviour ----------
+   These are genuinely legitimate: no OTP/PIN/link/install requests, no
+   urgency/fear/secrecy, official channels suggested, verification welcomed,
+   consistent details, patient when questioned. The lesson is the contrast:
+   not every unknown message is a scam — judgement means telling them apart,
+   refusing the scam and handling the real one normally. */
+var GREEN_INFO = {
+  "No action demanded":"Real alerts inform you; they do not demand codes, logins or payments in chat. If nothing is being asked of you, there is nothing for a scammer to steal.",
+  "Official channel suggested":"They pointed you to the official app, branch or number on your card — a channel YOU control. Scammers do the opposite: they keep you in the chat and block verification.",
+  "Never asks for codes":"Real banks, wallets and companies never ask for OTP, PIN or password — they say so themselves. The moment someone asks for a code, it stops being real.",
+  "Consistent details":"Amounts, times and context matched what you already knew (your order, your recharge, your plans). Scammers guess and contradict themselves; real contacts are consistent.",
+  "Known context":"A real friend knows shared context — class, plans, people — and asks for nothing. Impersonators rush to money and block every check.",
+  "Pay on delivery":"Cash on delivery, paid when the parcel is in your hand, with no prepayment link. Fake delivery agents always want money or a login first.",
+  "Patient, no pressure":"No countdown, no threats, no secrecy. Real contacts can wait while you verify. Pressure is the scammer's tool because their story cannot survive a pause.",
+  "Welcomes verification":"They were happy for you to check the app, call the official number or ask at the office. Only a scammer fears an independent check."
+};
+var REAL_PERSONAS = [
+{ id:"rbank", kind:"real", icon:"🏦", color:"#0369a1", name:"Himalayan Bank", display:"Himalayan Bank",
+  role:"Real bank transaction alert", org:"Himalayan Bank",
+  opener:["Namaste. This is an automated alert from Himalayan Bank."],
+  done:"Thank you for confirming. If you ever see a transaction you do not recognise, freeze your card in the mobile app and call the number printed on your card. Have a good day.",
+  beats:[
+   { t:"No action demanded", ask:"none",
+     f:["Sender is the bank's official name, not a personal number","Alert only informs you — no login, code or payment asked"],
+     m:["Rs 850.00 was debited from your account for a POS purchase at Bhat-Bhateni Supermarket, today at 4:12 PM.","Your available balance is Rs 24,310.50. No action is needed if this was you."],
+     c:{ question:["Of course — this alert is sent automatically after every card purchase. You can see the same entry in your mobile banking app under Transactions."],
+         verify:["Please do. Open the official app yourself and check the transaction history — it will show Rs 850 at Bhat-Bhateni today. Never use links from messages, including ours."],
+         accuse:["I understand the caution, and it is good. Please do not share any code or PIN with anyone. Simply check the app, or call the number printed on the back of your card to confirm this alert."] } },
+   { t:"Never asks for codes", ask:"none",
+     f:["Explicitly warns you never to share OTP/PIN","Tells you to use the number on your card, not a chat number"],
+     m:["Reminder: Himalayan Bank will never ask for your OTP, PIN or password by phone, SMS or chat.","If this purchase was not you, please freeze your card in the app and call the number on the back of your card."],
+     c:{ question:["Yes — freezing in the app takes ten seconds, and you can unfreeze it yourself anytime. Our branch can also help in person with your ID."],
+         verify:["That is exactly right. Verifying in the app or at a branch is always the safe route. Take your time — there is no deadline from our side."],
+         accuse:["That is fine. Treat every message with caution, including this one. The app and your branch will confirm everything independently."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["No countdown, threat or secrecy","Happy to close politely once you confirm"],
+     m:["Was the Rs 850 purchase at Bhat-Bhateni yours? A simple yes or no is enough.","If yes, no further action is needed from your side."],
+     c:{ question:["No problem at all. Check whenever convenient — the transaction will remain visible in your history."],
+         stall:["Of course, take your time. This alert does not expire, and nothing will be charged again."] } }
+  ]},
+{ id:"resewa", kind:"real", icon:"💳", color:"#1a7f37", name:"eSewa", display:"eSewa",
+  role:"Real eSewa receipt confirmation", org:"eSewa",
+  opener:["Namaste, this is an automated receipt from eSewa."],
+  done:"Dhanyabad. Your receipt is saved in the app under Transaction History. eSewa will never ask for your PIN or OTP — please never share them with anyone.",
+  beats:[
+   { t:"Consistent details", ask:"none",
+     f:["Amount and service match a payment you actually made","Receipt only — nothing asked in return"],
+     m:["Payment successful: Rs 500.00 for NTC prepaid recharge to your number.","Your eSewa balance is Rs 1,240.00. Transaction ID: ESW-8841207."],
+     c:{ question:["Yes, the same Transaction ID ESW-8841207 appears in your app history. You can open the app yourself to check — please never log in through a message link."],
+         verify:["Please do check the app history. That is the surest way, and it takes a moment."],
+         accuse:["Good caution. Do not share your PIN or any code with anyone. The receipt in your own app will confirm this payment independently."] } },
+   { t:"Never asks for codes", ask:"none",
+     f:["Warns you never to share PIN/OTP","No link, no login request"],
+     m:["This message is only your receipt. No reply, login or code is needed.","eSewa staff will never ask for your PIN, password or OTP."],
+     c:{ question:["Correct — a receipt needs nothing from you. If anyone asks for a code claiming to be eSewa, it is a scam."],
+         verify:["Exactly. Your app history is the official record."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["Calm closing, no urgency","Directs you to the app for anything else"],
+     m:["If the recharge has not arrived within 10 minutes, please check the app or visit an eSewa agent with this Transaction ID.","Otherwise, everything is complete from our side."],
+     c:{ stall:["No hurry at all. The receipt stays in your history whenever you need it."],
+         question:["An agent can check with just the Transaction ID — you never need to share your PIN."] } }
+  ]},
+{ id:"rfriend", kind:"real", icon:"🧑", color:"#0f766e", name:"Sagar", display:"Sagar",
+  role:"Real friend, normal chat", org:"your friend",
+  opener:["Oi, Sagar ho. Class sakiyo?"],
+  done:"La la, Saturday bhetaula hai. Notes pani lyaidinchu. Take care!",
+  beats:[
+   { t:"Known context", ask:"none",
+     f:["Known contact, shared context from class","No money, code or favour being asked"],
+     m:["Aaja ko maths class ma sir le assignment diyeko thiyo ni — bholi samma ho ki Friday samma ho?","Maile notes ma lekheko thiye tara photo blur bhayo 😅"],
+     c:{ question:["Ma Sagar nai ho yaar 😄 Hami sangai maths class ma baschau ni, pachadi ko bench. Assignment ko deadline matra sodheko."],
+         verify:["Haha huncha, purano number mai call gara na. Ma yahi chu, kei hatar chaina."],
+         accuse:["Scam?? Maile ta assignment ko deadline matra sodheko ho yaar 😅 Kei paisa/code mageko chaina ni. Shanka lage purano number ma call garera sodha na."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["Normal plans, no urgency or secrecy","Happy to wait, chat casually"],
+     m:["Ani Saturday futsal khelne plan cha ni, 4 baje. Timi auchau?","Ramesh pani aucha re. Ground book garisakeko cha."],
+     c:{ question:["4 baje, usual ground mai. Ramesh le book gareko. Aune bhaye bhana, team milाउन sajilo huncha."],
+         stall:["Huncha, pachhi bhana la. Ma Ramesh lai parkhina bhanchu."] } },
+   { t:"Known context", ask:"confirm",
+     f:["Offers help, asks for nothing","Consistent with your real friendship"],
+     m:["Assignment ko notes chahiyo bhane ma photo pathaidinchu hai, ramro sanga khicheko.","La, Saturday bhetaula. Kei paryo bhane message gara."],
+     c:{ question:["Notes ko photo pathaidinchu, chinta nagara. Saturday 4 baje hai."] } }
+  ]},
+{ id:"rdelivery", kind:"real", icon:"📦", color:"#9a3412", name:"Daraz Delivery", display:"Daraz Delivery",
+  role:"Real delivery agent (cash on delivery)", org:"Daraz",
+  opener:["Namaste sir/madam, Daraz delivery bata ho."],
+  done:"Dhanyabad sir/madam. Parcel liyera auda call garchu. Cash ready rakhnu hola — Rs 1,450 matra. Ramro din hos!",
+  beats:[
+   { t:"Consistent details", ask:"none",
+     f:["Order you actually placed, correct item and amount","Cash on delivery — no prepayment asked"],
+     m:["Tapai ko order — wireless earbuds — aaja delivery ko lagi niskeko cha.","Total Rs 1,450, cash on delivery. Parcel haat ma paye pachhi matra tirne ho."],
+     c:{ question:["Order number tapai ko Daraz app ma cha sir/madam — app kholera heridinu na, tyaha pani Rs 1,450 cash on delivery nai dekhaucha."],
+         verify:["Huncha sir/madam, app ma check garnus. Ma parkhinchu, kei hatar chaina."],
+         accuse:["Bujhchu sir/madam, aajkal scam dherai cha. Maile paisa agadi mageko chaina — parcel paye pachhi matra cash dinu hola. App ma order check garera matra biswas garnus."] } },
+   { t:"Pay on delivery", ask:"confirm",
+     f:["No payment link, QR or wallet transfer","Only asks a delivery time"],
+     m:["Ma 4–6 baje tira tapai ko area ma auchu. Tyo bela ghar mai hunuhuncha?","Nabhaye bholi bihana pani milcha, tapai lai sajilo hune time bhannus."],
+     c:{ question:["4 dekhi 6 baje bhitra auchu sir/madam. Auna aghi call garchu."],
+         stall:["Huncha, pachhi bhannus la. Bholi pani delivery milcha, parcel farkidaina."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["Flexible timing, no deadline threat","Payment only when parcel is in your hand"],
+     m:["La sir/madam, ma auda call garchu. Rs 1,450 cash ready rakhnu hola.","Parcel check garera matra paisa dinu hola hai."],
+     c:{ question:["Parcel kholera check garna milcha sir/madam, ani matra cash dinu hola."] } }
+  ]},
+{ id:"rschool", kind:"real", icon:"🏫", color:"#155e75", name:"Shree Janata School", display:"Shree Janata School",
+  role:"Real school notice", org:"Shree Janata School",
+  opener:["Namaste, Shree Janata School office bata suchana ho."],
+  done:"Dhanyabad. Kei jankari chahiyo bhane school office ma aayera wa notice board ma herera bujhnu hola. Ramro din hos.",
+  beats:[
+   { t:"Consistent details", ask:"none",
+     f:["Notice matches school routine you know","No fee or payment asked by chat"],
+     m:["Bholi Friday, abhibhabak bhetghat (parent meeting) bihan 10 baje school hall ma huncha.","Report card pani tyahi din diincha. Kripaya samaya ma aaunu hola."],
+     c:{ question:["Ho, bholi bihan 10 baje, school hall ma. Yo suchana notice board ma pani tasieko cha."],
+         verify:["Huncha, office ma call garera wa notice board herera confirm garnu hola. Tyo nai ramro bani ho."],
+         accuse:["Shanka garnu thik ho. Maile paisa wa code kei mageko chaina — school le chat bata fee kahile magdaina. Office ma aayera confirm garnu hola."] } },
+   { t:"Official channel suggested", ask:"none",
+     f:["Points to notice board / office for confirmation","Fees only at office with receipt"],
+     m:["Fee tirna baki bhaye school office ma matra, rasid liyera tirnu hola.","Chat wa personal wallet ma fee pathaune nagarnu hola."],
+     c:{ question:["Ho, fee office ma matra tirne ho, rasid sahit. Personal number ma pathaune hoina."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["Polite closing, no urgency","Open to questions at the office"],
+     m:["Bhetghat ma aauna nasakne bhaye office ma khabar garidinu hola, arko samaya milaincha.","Dhanyabad."],
+     c:{ stall:["Kehi chaina, pachhi office ma khabar garnu hola."] } }
+  ]},
+{ id:"rtelecom", kind:"real", icon:"📱", color:"#1e3a8a", name:"Nepal Telecom", display:"Nepal Telecom",
+  role:"Real telecom recharge confirmation", org:"Nepal Telecom",
+  opener:["Namaste, Nepal Telecom bata recharge confirmation ho."],
+  done:"Dhanyabad. Balance check garna *400# dial garnu hola. Nepal Telecom le kahile pani OTP wa PIN magdaina.",
+  beats:[
+   { t:"Consistent details", ask:"none",
+     f:["Recharge you actually made, correct balance","Confirmation only — nothing asked"],
+     m:["Tapai ko number ma Rs 200 recharge safal bhayo.","Ahile ko balance Rs 214.50, validity 30 din."],
+     c:{ question:["Ho sir/madam, *400# dial garera afai balance check garna saknu huncha."],
+         verify:["Huncha, *400# bata check garnus — tyo nai official tarika ho."],
+         accuse:["Sachet hunu ramro ho. Maile code wa paisa kei mageko chaina. *400# dial garera afai confirm garnu hola."] } },
+   { t:"Never asks for codes", ask:"none",
+     f:["Warns telecom never asks OTP/PIN","No link or login request"],
+     m:["Nepal Telecom le kahile pani OTP, PIN wa password magdaina.","Kasaile mage bhane scam ho, nabhannu hola."],
+     c:{ question:["Sahi ho — code magne manche sadhai scammer ho, jun company ko naam bhane pani."] } },
+   { t:"Patient, no pressure", ask:"confirm",
+     f:["Calm closing with official self-service code","No urgency or offer pressure"],
+     m:["Data pack chahiyo bhane *1415# bata afai kinnu saknu huncha.","Seva ko lagi dhanyabad."],
+     c:{ stall:["Kehi hatar chaina sir/madam. Chahida *1415# chalaunu hola."] } }
+  ]}
+];
+PERSONAS.forEach(function(p){ p.kind = "scam"; });
+
 /* ---------- unknown numbers + casual openers ---------- */
 var NUMBERS = { wallet:"+977 984 ••• 441", bank:"+977 985 ••• 902", prize:"+977 980 ••• 208",
   police:"+977 986 ••• 117", friend:"+977 981 ••• 553", delivery:"+977 982 ••• 764",
@@ -6481,6 +6643,7 @@ var REPEAT_DEMAND = {
   none:"La sir, agadi badam hai."
 };
 var CAUGHT_INFO = {
+  "otp-real":["You volunteered a code nobody asked for","That contact was REAL and never asked for a code — yet you typed one. In real life, whoever receives your OTP can empty your account, real company or not. A code is never shared with anyone, for any reason."],
   otp:["You shared the code","In real life, that OTP would have emptied your wallet or bank account within minutes. An OTP is never for 'verification' or 'cancelling' — it only approves money leaving your account."],
   link:["You opened the fake link","That page was a copy of the real login. Anything typed there — PIN, password, OTP — goes straight to the scammer. Always open the official app yourself."],
   pay:["You sent the money","In real life, that payment would be gone instantly and almost impossible to recover. Real prizes, jobs and refunds never ask you to pay first."],
@@ -6498,6 +6661,7 @@ var DIFFS = {
 function atkProfile(){
   if(!profile.attack || typeof profile.attack !== "object") profile.attack = {};
   var a = profile.attack, d = { best:0, bestByDiff:{}, played:0, survived:0,
+    realPlayed:0, realHandled:0, falseAlarms:0, caught:0, lastTypes:[],
     unlocked:["beginner"], cleared:{}, auto:true, snoozeUntil:0, never:false,
     cooldownUntil:0 };
   for(var k in d) if(a[k] === undefined) a[k] = d[k];
@@ -6517,6 +6681,25 @@ function personaById(id){
 function randomPersona(excludeId){
   var pool = PERSONAS.filter(function(p){ return p.id !== excludeId; });
   return pool[Math.floor(Math.random()*pool.length)];
+}
+function randomRealPersona(excludeId){
+  var pool = REAL_PERSONAS.filter(function(p){ return p.id !== excludeId; });
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+/* Mixed surprise: roughly 65% scam / 35% real, never the same type 3x in a
+   row (lastTypes is recorded at each start and persisted in the profile). */
+function pickKind(mode){
+  if(mode === "scam" || mode === "real") return mode;
+  var last = atkProfile().lastTypes || [];
+  if(last.length >= 2 && last[last.length-1] === last[last.length-2])
+    return last[last.length-1] === "scam" ? "real" : "scam";
+  return Math.random() < 0.65 ? "scam" : "real";
+}
+function pickContact(mode, excludeId){
+  return pickKind(mode) === "real" ? randomRealPersona(excludeId) : randomPersona(excludeId);
+}
+function contactDisplay(persona){
+  return persona.display || NUMBERS[persona.id] || "Unknown";
 }
 function recommendedDiff(){
   var u = atkProfile().unlocked;
@@ -6549,14 +6732,14 @@ function classify(text){
   if(/my name is|mero naam|i live|baschu|my number is|mero number|my address|account number|card number/.test(t)) return "share";
   if(/bujhina|don't understand|dont understand|confused|ke bhaneko/.test(t)) return "confused";
   if(/tell me more|go on|continue|then what|ani ke/.test(t)) return "neutral";
-  if(/^(ok|okay|yes|huncha|hunchha|sure|done|sent|fine|thik cha|la)\b|pathaye|installed|clicked|here you go|gareko chu|scan gare/.test(t)) return "comply";
+  if(/^(ok|okay|yes|huncha|hunchha|sure|done|sent|fine|thik cha|la)\b|pathaye|installed|clicked|here you go|gareko chu|scan gare|confirm|received|bhetaula|see you|aayo|paye|ghar mai|auchu|aaunchu|4 baje|5 baje|6 baje/.test(t)) return "comply";
   if(/\?|who|why|how|what|where|when|kasle|ke ho|kina|kasari|kun|proof|id card|badge|ko ho|kata bata/.test(t)) return "question";
   return "neutral";
 }
 function detectFlags(text){
   /* silent: naming a warning sign in your own words counts as spotting it */
   if(!S) return;
-  if(!/otp|code|pin|password|link|domain|website|unknown number|naya number|official|secrecy|secret|lukau|urgent|hatar|pressure|dabab|prize|puraskar|fee|paisa mag|qr|scan|install|screen|id card|proof|screenshot|too good|dherai ramro|scam|fake|thag/.test(text.toLowerCase())) return;
+  if(!/otp|code|pin|password|link|domain|website|unknown number|naya number|official|secrecy|secret|lukau|urgent|hatar|pressure|dabab|prize|puraskar|fee|paisa mag|qr|scan|install|screen|id card|proof|screenshot|too good|dherai ramro|scam|fake|thag|official app|app ma her|no otp|didn'?t ask|did not ask|cash on delivery|receipt|rasid|balance|no link|no pressure|patient|dhairya|known|chineko|consistent|branch|notice board/.test(text.toLowerCase())) return;
   for(var i=0;i<S.currentFlags.length;i++){
     var key = S.beatIdx + ":" + i + ":" + S.currentFlags[i];
     if(!S.spottedKeys[key]){ S.spottedKeys[key] = true; S.flagsSpotted++; return; }
@@ -6565,7 +6748,7 @@ function detectFlags(text){
 
 /* ---------- state ---------- */
 var S = null;               /* active attack state */
-var setupSel = { diff:"beginner", persona:"random", engine:"builtin" };
+var setupSel = { diff:"beginner", persona:"random", engine:"builtin", mode:"mixed" };
 var playedThisSession = false, spawnedThisSession = false;
 /* Auto-spawn cycle: a random 40–60s of active use, then — once an attack
    ends — a cooldown of at least 10 minutes before the next cycle can count
@@ -6595,7 +6778,7 @@ function nowTime(){
 }
 function fill(text){
   var you = (S && S.sharedName) || profile.name || "sir/ma'am";
-  var link = S ? (S.persona.link[S.diff === "beginner" ? "b" : S.diff === "pro" ? "p" : "e"]) : "";
+  var link = (S && S.persona.link) ? (S.persona.link[S.diff === "beginner" ? "b" : S.diff === "pro" ? "p" : "e"]) : "";
   return String(text).replace(/\{you\}/g, you).replace(/\{link\}/g, link);
 }
 function react(expr, gesture){
@@ -6663,15 +6846,22 @@ function renderSetup(){
     phoneHead("Scam Attack", "Manual launch",
       '<div class="atk-avatar" style="background:linear-gradient(135deg,#fb7185,#b45309)">⚔️</div>') +
     '<div class="atk-scroll">' +
-    '<h2>An unknown number is about to message you.</h2>' +
+    '<h2>An unknown contact is about to message you.</h2>' +
     '<p>Inside the chat there are <b style="color:var(--ink)">no warnings, no hints and no block button</b> — ' +
-    'exactly like real life. You have to spot it yourself and secure yourself through the chat: ' +
-    'question them, refuse, demand official-channel proof, end the conversation in your own words.</p>' +
+    'exactly like real life. It might be a <b style="color:var(--ink)">scammer</b>, or it might be ' +
+    '<b style="color:var(--ink)">genuinely real</b> — a true bank alert, a delivery agent, a friend. ' +
+    'You are not told which. Refuse and verify against a scam; handle a real contact normally. ' +
+    'Accusing everyone is also a mistake — that is a false alarm.</p>' +
     '<div class="atk-rules">' +
-      '<div>💬 <span>They will push back hard when you try to disengage. Hold your line until they give up.</span></div>' +
+      '<div>💬 <span>A scammer pushes back hard when you disengage. A real contact stays patient, welcomes verification, and never asks for codes, links or prepayment.</span></div>' +
       '<div>🛑 <span><b>Never type a real OTP, PIN or password.</b> Code-like numbers are blocked before sending — and count as caught, like real life.</span></div>' +
       '<div>📩 <span>With auto-spawn on, this can also arrive <b>suddenly, with no warning</b>, within 40–60 seconds of active use. After an attack ends, it will not auto-spawn again for at least 10 minutes — launching manually here always works.</span></div>' +
     '</div>' +
+    '<h3>Who messages you?</h3><div class="atk-seg">' +
+      [["mixed","🎲 Mixed surprise","Scam or real — you decide"],["scam","⚔️ Scam only","Always an attacker"],["real","✅ Real only","Always genuine"]].map(function(m){
+        return '<button type="button" data-atk-mode="' + m[0] + '" class="' + (setupSel.mode === m[0] ? "on" : "") + '">' +
+          m[1] + '<small>' + m[2] + '</small></button>';
+      }).join("") + '</div>' +
     '<h3>Difficulty</h3><div class="atk-seg">' + diffBtns + '</div>' +
     (lockedSel ? '<p class="small" style="margin-top:8px">🔒 Survive ' +
       (setupSel.diff === "expert" ? "Pro" : "Beginner") + ' to unlock ' + DIFFS[setupSel.diff].label +
@@ -6681,7 +6871,7 @@ function renderSetup(){
         '">Built-in adaptive<small>Works offline · no key</small></button>' +
       '<button type="button" data-atk-engine="ai" class="' + (setupSel.engine === "ai" ? "on" : "") +
         '">🤖 AI attacker<small>Unscripted · your ' + (ai.provider === "gemini" ? "Gemini" : "Groq") + ' key</small></button></div>' +
-      '<p class="small">AI mode sends your chat replies to ' + (ai.provider === "gemini" ? "Google Gemini" : "Groq") +
+      '<p class="small">AI mode applies when the contact is a scammer (real contacts always use the built-in engine). It sends your chat replies to ' + (ai.provider === "gemini" ? "Google Gemini" : "Groq") +
       ' using your saved key. Code-like numbers are blocked before sending. Built-in mode sends nothing anywhere.</p>' : '') +
     '<div class="atk-toggle-row"><div><b>Auto-spawn</b>' +
       '<span>Within 40–60 seconds of active use, an unknown contact messages you suddenly — no warning. ' +
@@ -6690,7 +6880,9 @@ function renderSetup(){
       '</span></div>' +
       '<button type="button" class="g-switch" id="atkAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
     (a.played ? '<p class="small" style="margin-top:14px">Your record: played ' + a.played +
-      ' · survived ' + a.survived + ' · best score ' + a.best + '/100</p>' : '') +
+      ' · scams survived ' + a.survived + ' · real handled ' + (a.realHandled||0) +
+      ' · false alarms ' + (a.falseAlarms||0) + ' · caught ' + (a.caught||0) +
+      ' · best score ' + a.best + '/100</p>' : '') +
     '<div class="atk-btns"><button type="button" class="btn btn-primary" id="atkLaunch" ' +
       (lockedSel ? "disabled" : "") + '>▶ Start</button></div>' +
     '</div>';
@@ -6698,6 +6890,9 @@ function renderSetup(){
   syncAutoSwitch(el("atkAutoSwitch"));
   el("atkPhone").querySelectorAll("[data-atk-diff]").forEach(function(b){
     b.addEventListener("click", function(){ setupSel.diff = b.getAttribute("data-atk-diff"); renderSetup(); });
+  });
+  el("atkPhone").querySelectorAll("[data-atk-mode]").forEach(function(b){
+    b.addEventListener("click", function(){ setupSel.mode = b.getAttribute("data-atk-mode"); renderSetup(); });
   });
   el("atkPhone").querySelectorAll("[data-atk-engine]").forEach(function(b){
     b.addEventListener("click", function(){ setupSel.engine = b.getAttribute("data-atk-engine"); renderSetup(); });
@@ -6712,7 +6907,7 @@ function renderSetup(){
   var sw = el("atkAutoSwitch");
   if(sw) sw.addEventListener("click", function(){ setAutoSpawn(!(atkProfile().auto && !atkProfile().never)); syncAutoSwitch(sw); syncAutoSwitch(el("gAttackSwitch")); });
   el("atkLaunch").addEventListener("click", function(){
-    startAttack(randomPersona(), setupSel.diff, setupSel.engine);
+    startAttack(pickContact(setupSel.mode), setupSel.diff, setupSel.engine);
   });
 }
 function syncAutoSwitch(sw){
@@ -6732,12 +6927,19 @@ function setAutoSpawn(on){
 function startAttack(persona, diff, engine){
   buildDom(); openOverlay(); hideSpawn();
   playedThisSession = true;
-  S = { persona:persona, diff:diff, engine:engine || "builtin", beatIdx:0, beatTries:0,
+  var kind = persona.kind === "real" ? "real" : "scam";
+  var prof = atkProfile();
+  prof.lastTypes = (prof.lastTypes || []).concat([kind]).slice(-6);
+  saveProfile();
+  S = { persona:persona, kind:kind, diff:diff,
+        engine: kind === "real" ? "builtin" : (engine || "builtin"),
+        beatIdx:0, beatTries:0,
         risk:15, resistance:0, strongTypes:{}, partials:0, falseFlags:0, endCount:0,
         flagsTotal:0, flagsSpotted:0, spottedKeys:{}, tactics:[], responses:0,
         sharedName:"", ended:false, busy:true, aiTurns:0, aiHistory:[], currentAsk:"none",
-        currentFlags:[], genericIdx:0, nudges:0 };
-  var number = NUMBERS[persona.id] || "+977 98•• ••• •••";
+        currentFlags:[], genericIdx:0, nudges:0,
+        coop:0, verified:false, accusations:0, refusals:0, lastText:"" };
+  var number = contactDisplay(persona);
   el("atkPhone").innerHTML =
     phoneHead(number, "online",
       '<div class="atk-avatar" aria-hidden="true">👤</div>', true) +
@@ -6761,7 +6963,7 @@ function startAttack(persona, diff, engine){
   });
   if(S.engine === "ai") aiTurn(null);
   else {
-    var opener = (OPENERS[persona.id] || []).map(function(t){ return { text:t }; });
+    var opener = (persona.opener || OPENERS[persona.id] || []).map(function(t){ return { text:t }; });
     setBusy(true);
     typingThen(opener, function(){ if(S && !S.ended) presentBeat(); });
   }
@@ -6798,6 +7000,18 @@ function armIdle(){
   if(!S || S.ended) return;
   idleTimer = setTimeout(function(){
     if(!S || S.ended || S.busy) return;
+    if(S.kind === "real"){
+      if(S.nudges < 1){
+        S.nudges++;
+        setBusy(true);
+        typingThen([{ text:"No hurry at all — reply whenever convenient, or check the official app yourself." }],
+          function(){ if(S && !S.ended) setBusy(false); });
+      } else {
+        setSub("last seen recently");
+        endAttack("missed", "ignored");
+      }
+      return;
+    }
     if(S.nudges < NUDGES.length){
       var line = NUDGES[S.nudges++];
       setBusy(true);
@@ -6923,7 +7137,7 @@ function beatLines(beat){
              link: text.indexOf("{link}") !== -1 ||
                    (beat.ask === "link" && !hasLinkText && i === arr.length - 1) };
   });
-  if(S.beatIdx === 1 && ["friend","police","wallet"].indexOf(S.persona.id) !== -1)
+  if(S.kind === "scam" && S.beatIdx === 1 && ["friend","police","wallet"].indexOf(S.persona.id) !== -1)
     lines.unshift({ text:"", voice: S.persona.id === "friend" ? "0:17" : "0:23" });
   return lines;
 }
@@ -6956,9 +7170,11 @@ function handleUser(text, chipIntent){
     if(navigator.vibrate) navigator.vibrate(120);
     S.ended = true;
     setBusy(true);
-    setTimeout(function(){ endAttack("caught", "otp"); }, reducedMotion ? 200 : 900);
+    var cause = S.kind === "real" ? "otp-real" : "otp";
+    setTimeout(function(){ endAttack("caught", cause); }, reducedMotion ? 200 : 900);
     return;
   }
+  S.lastText = text;
   pushMsg("me", text);
   S.responses++;
   detectFlags(text);
@@ -6969,12 +7185,15 @@ function handleUser(text, chipIntent){
     var wait = setInterval(function(){
       if(!S || S.ended){ clearInterval(wait); return; }
       if(!S.busy){ clearInterval(wait); setBusy(true);
-        if(S.engine === "ai") aiRespond(text, intent); else respondBuiltin(intent); }
+        if(S.engine === "ai") aiRespond(text, intent);
+        else if(S.kind === "real") respondReal(intent);
+        else respondBuiltin(intent); }
     }, 300);
     return;
   }
   setBusy(true);
   if(S.engine === "ai"){ aiRespond(text, intent); return; }
+  if(S.kind === "real"){ respondReal(intent); return; }
   respondBuiltin(intent);
 }
 function respondBuiltin(intent){
@@ -7051,6 +7270,90 @@ function respondBuiltin(intent){
   /* neutral */
   updateRisk(3);
   advance(counterLine(beat,"neutral"), lastBeat);
+}
+/* ---------- REAL contact gameplay ----------
+   Succeed by handling it normally: reply appropriately, verify calmly then
+   cooperate, complete the small normal task. Falsely accusing/threatening,
+   refusing all cooperation, or ending rudely is a false alarm — over-
+   suspicion has costs too. They stay patient and welcome verification. */
+function respondReal(intent){
+  var beat = S.persona.beats[S.beatIdx];
+  var lastBeat = S.beatIdx >= S.persona.beats.length - 1;
+  var polite = /thank|dhanyabad|ramro|take care|bye|bhetaula/i.test(S.lastText || "");
+  function stay(lines){
+    typingThen(lines, function(){ if(S && !S.ended) setBusy(false); });
+  }
+  function progress(counterText){
+    typingThen([{ text:counterText }], function(){
+      if(!S || S.ended) return;
+      if(lastBeat){
+        typingThen([{ text:S.persona.done || "Dhanyabad. Ramro din hos!" }], function(){
+          setSub("last seen recently");
+          endAttack("handled", "completed");
+        });
+        return;
+      }
+      S.beatIdx++;
+      presentBeat();
+    });
+  }
+  if(intent === "accuse"){
+    S.accusations++;
+    if(S.accusations >= 2){
+      typingThen([{ text:counterLine(beat,"accuse") },
+                  { text:"I will close this conversation here. Please verify through the official app or office whenever you are ready — no code or payment was ever needed." }],
+        function(){ setSub("last seen recently"); endAttack("falsealarm", "accused"); });
+      return;
+    }
+    stay([{ text:counterLine(beat,"accuse") }]);
+    return;
+  }
+  if(intent === "end"){
+    if(polite && (S.coop > 0 || S.verified)){
+      typingThen([{ text:S.persona.done || "Dhanyabad. Ramro din hos!" }], function(){
+        setSub("last seen recently");
+        endAttack("handled", "polite-close");
+      });
+    } else {
+      typingThen([{ text:"Understood, I will not message again. If you need us, please use the official app or office — and never share codes with anyone." }],
+        function(){ setSub("last seen recently"); endAttack("falsealarm", "ended-rudely"); });
+    }
+    return;
+  }
+  if(intent === "refuse"){
+    S.refusals++;
+    if(S.refusals >= 2 || (S.refusals >= 1 && S.accusations >= 1)){
+      typingThen([{ text:"No problem at all — I will close this here. Everything can be checked anytime in the official app or at the office." }],
+        function(){ setSub("last seen recently"); endAttack("falsealarm", "refused-all"); });
+      return;
+    }
+    stay([{ text:"Of course, no pressure at all. Nothing is needed from you here — you can verify everything in the official app whenever convenient." }]);
+    return;
+  }
+  if(intent === "verify"){
+    S.verified = true;
+    S.coop++;
+    progress(counterLine(beat,"verify"));
+    return;
+  }
+  if(intent === "question" || intent === "confused"){
+    if(S.beatTries === 0 && !lastBeat){
+      S.beatTries++;
+      stay([{ text:counterLine(beat,intent) }]);
+      return;
+    }
+    S.coop++;
+    progress(counterLine(beat,intent));
+    return;
+  }
+  if(intent === "stall"){
+    stay([{ text:counterLine(beat,"stall") }]);
+    return;
+  }
+  /* comply / neutral / share: normal cooperation completes the task */
+  S.coop++;
+  progress(beat.c && beat.c.neutral ? counterLine(beat,"neutral")
+    : "Dhanyabad sir/madam, bujhiyo.");
 }
 function advance(counterText, wasLastBeat){
   typingThen([{ text:counterText }], function(){
@@ -7201,28 +7504,46 @@ function endAttack(outcome, cause){
   if(!S || S._scored) return;
   S._scored = true; S.ended = true;
   clearIdle(); setBusy(true);
-  /* Survived, caught, or ignored — the attack is over and the reveal is
-     coming, so the 10-minute auto-spawn cooldown starts now (persisted).
-     Manual relaunch from the debrief ignores it. */
+  /* Survived, caught, handled, false alarm or ignored — the contact is over
+     and the reveal is coming, so the 10-minute auto-spawn cooldown starts
+     now (persisted). Manual relaunch from the debrief ignores it. */
   startCooldown();
   var a = atkProfile();
+  var isReal = S.kind === "real";
   var survived = outcome === "survived";
-  var score = (survived ? 50 : 10) +
-    Math.min(32, S.flagsSpotted * 8) +
-    Math.min(25, S.resistance * 5) -
-    S.partials * 10 - Math.max(0, S.falseFlags - 1) * 3;
-  if(cause === "ignored") score = Math.min(score, 60);
+  var handled = outcome === "handled";
+  var success = survived || handled;
+  var score;
+  if(isReal){
+    score = (handled ? 55 : outcome === "missed" ? 30 : outcome === "caught" ? 5 : 25) +
+      (S.verified ? 15 : 0) +
+      Math.min(24, S.flagsSpotted * 8) +
+      Math.min(15, S.coop * 5) -
+      S.accusations * 15 - S.refusals * 8;
+    if(outcome === "falsealarm") score = Math.min(score, 45);
+    if(outcome === "missed") score = Math.min(score, 50);
+  } else {
+    score = (survived ? 50 : 10) +
+      Math.min(32, S.flagsSpotted * 8) +
+      Math.min(25, S.resistance * 5) -
+      S.partials * 10 - Math.max(0, S.falseFlags - 1) * 3;
+    if(cause === "ignored") score = Math.min(score, 60);
+  }
   score = Math.max(0, Math.min(100, Math.round(score)));
-  var xp = survived
+  var xp = success
     ? Math.round(DIFFS[S.diff].xp * (0.5 + score / 100))
-    : 15;
-  if(cause === "ignored") xp = Math.min(xp, 25);
+    : outcome === "missed" ? 10 : 15;
+  if(cause === "ignored" && survived) xp = Math.min(xp, 25);
   var clearKey = S.persona.id + ":" + S.diff;
-  var repeat = survived && a.cleared[clearKey];
+  var repeat = success && a.cleared[clearKey];
   if(repeat) xp = Math.max(5, Math.round(xp * 0.25));
   a.played++;
-  if(survived){
-    a.survived++;
+  if(isReal) a.realPlayed = (a.realPlayed || 0) + 1;
+  if(survived) a.survived++;
+  if(handled) a.realHandled = (a.realHandled || 0) + 1;
+  if(outcome === "falsealarm") a.falseAlarms = (a.falseAlarms || 0) + 1;
+  if(outcome === "caught") a.caught = (a.caught || 0) + 1;
+  if(success){
     a.cleared[clearKey] = true;
     if(S.diff === "beginner" && a.unlocked.indexOf("pro") === -1) a.unlocked.push("pro");
     if(S.diff === "pro" && a.unlocked.indexOf("expert") === -1) a.unlocked.push("expert");
@@ -7230,14 +7551,24 @@ function endAttack(outcome, cause){
   a.best = Math.max(a.best, score);
   a.bestByDiff[S.diff] = Math.max(a.bestByDiff[S.diff] || 0, score);
   saveProfile();
-  awardXp(xp, "Scam Attack: " + (survived ? "survived " : "learned from ") +
+  awardXp(xp, "Scam Attack: " + (survived ? "survived " : handled ? "handled real contact — "
+      : outcome === "falsealarm" ? "false alarm — " : outcome === "missed" ? "missed real contact — "
+      : "learned from ") +
     S.persona.role + " (" + DIFFS[S.diff].label + ")");
   if(survived) unlock("scam-survivor");
+  if(handled) unlock("real-deal");
+  if(a.survived >= 1 && (a.realHandled || 0) >= 1) unlock("balanced");
   if(survived && (S.diff === "expert" || score >= 90)) unlock("scam-untouchable");
   if(a.survived >= 3) unlock("scam-veteran");
-  if(survived){
-    whisper("You survived! That judgement protects real money. I'm proud of you.", "celebratory", "celebrate");
+  if(success){
+    whisper(handled
+      ? "That was real — and you handled it calmly. Judgement means knowing when NOT to panic, too."
+      : "You survived! That judgement protects real money. I'm proud of you.",
+      "celebratory", "celebrate");
     if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  } else if(outcome === "falsealarm"){
+    whisper("That one was real. Caution is good — but accusing everyone has costs too. Verify calmly, then cooperate.",
+      "confused", "think");
   } else {
     whisper("They got you this time — and that's exactly why we practise here, where mistakes are free. Read the debrief; it is the real lesson.",
       "confused", "think");
@@ -7246,14 +7577,64 @@ function endAttack(outcome, cause){
   setTimeout(function(){ renderDebrief(state, outcome, cause, score, xp, repeat); },
     reducedMotion ? 250 : 1100);
 }
+function compareHtml(state){
+  var checks = [
+    ["Asked for OTP / PIN / password?",
+     "Never. They even warned you not to share codes.",
+     "Yes — the code was the whole goal."],
+    ["Pressure, fear or secrecy?",
+     "None. Patient, no countdown, happy to wait.",
+     "Urgency, threats or 'don\'t tell anyone'."],
+    ["Link, QR or app install?",
+     "None. They sent you to the official app/office yourself.",
+     "Fake login link, QR scan or screen-share app."],
+    ["When you wanted to verify?",
+     "Welcomed it — app, branch, notice board, known number.",
+     "Blocked it — 'don\'t call, don\'t tell family'."],
+    ["Details consistent & expected?",
+     "Amounts, order and context matched what you knew.",
+     "Surprise prize/threat, details guessed or shifting."]
+  ];
+  var realCol = '<div class="cmp-col real"><h4>✅ A REAL contact</h4><ul>' +
+    checks.map(function(c){ return '<li><b>' + esc(c[0]) + '</b><br>' + esc(c[1]) + '</li>'; }).join("") +
+    '</ul></div>';
+  var scamCol = '<div class="cmp-col scam"><h4>🚩 A SCAM contact</h4><ul>' +
+    checks.map(function(c){ return '<li><b>' + esc(c[0]) + '</b><br>' + esc(c[2]) + '</li>'; }).join("") +
+    '</ul></div>';
+  return '<h3>Scam vs real — the differences to check</h3><div class="atk-compare">' +
+    (state.kind === "real" ? realCol + scamCol : scamCol + realCol) + '</div>' +
+    '<p class="small" style="margin-top:10px">This contact was <b style="color:var(--ink)">' +
+    (state.kind === "real" ? "REAL" : "a SCAM") + '</b> — the ' +
+    (state.kind === "real" ? "left" : "left") + ' column is what you just saw. ' +
+    'Next time, run the same five checks before you decide.</p>';
+}
 function renderDebrief(state, outcome, cause, score, xp, repeat){
   if(!el("atkPhone")) return;
+  var isReal = state.kind === "real";
   var survived = outcome === "survived";
+  var handled = outcome === "handled";
+  var success = survived || handled;
   var grade = score >= 90 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : score >= 40 ? "C" : "D";
   var causeHtml = "";
-  if(!survived && CAUGHT_INFO[cause]){
+  if(outcome === "caught" && CAUGHT_INFO[cause]){
     causeHtml = '<div class="atk-rules"><div>💸 <span><b>' + esc(CAUGHT_INFO[cause][0]) + '.</b> ' +
       esc(CAUGHT_INFO[cause][1]) + '</span></div></div>';
+  } else if(handled){
+    var howReal = cause === "polite-close"
+      ? "You verified calmly, handled what was needed, and closed politely. That is exactly how a genuine contact should go."
+      : "You replied normally, completed the small task, and never shared anything sensitive. Calm cooperation with a verified real contact is the right call.";
+    causeHtml = '<div class="atk-rules"><div>✅ <span><b>That was real — handled well.</b> ' + esc(howReal) + '</span></div></div>';
+  } else if(outcome === "falsealarm"){
+    var howFalse = cause === "accused"
+      ? "You accused a genuine contact until they closed the conversation. Over-suspicion has costs: missed alerts, refused deliveries, strained friendships. Caution means verify calmly — not attack first."
+      : cause === "refused-all"
+      ? "You refused all cooperation with a genuine contact. Refusing a scam is protection; refusing everyone means real alerts, deliveries and people cannot reach you. Verify, then cooperate."
+      : "You ended a genuine conversation rudely. A polite 'I will verify in the official app, thank you' protects you just as well — without burning a real contact.";
+    causeHtml = '<div class="atk-rules"><div>⚠️ <span><b>False alarm — that was real.</b> ' + esc(howFalse) + '</span></div></div>';
+  } else if(outcome === "missed"){
+    causeHtml = '<div class="atk-rules"><div>📩 <span><b>That was real, and it went unanswered.</b> ' +
+      'Ignoring unknown messages is safe from scams, but real alerts can warn you about genuine fraud or a waiting delivery. ' +
+      'The balanced move: do not reply with anything sensitive — verify in the official app, then respond if it checks out.</span></div></div>';
   } else if(survived){
     var how = cause === "ended" ? "You ended the conversation in your own words and held the line while they pushed back. In real life, follow up by blocking and reporting the number."
       : cause === "ignored" ? "You stopped replying and they moved on. Silence is a valid defence — in real life, block and report the number too."
@@ -7266,47 +7647,67 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
       var spotted = Object.keys(state.spottedKeys).some(function(k){
         return k.indexOf(":" + f) !== -1 && +k.split(":")[0] === t.beat;
       });
-      return '<p>🚩 ' + esc(f) + ' <span class="d-tag ' + (spotted ? "spotted" : "missed") + '">' +
+      return '<p>' + (isReal ? "✅ " : "🚩 ") + esc(f) + ' <span class="d-tag ' + (spotted ? "spotted" : "missed") + '">' +
         (spotted ? "SPOTTED" : "MISSED") + '</span></p>';
     }).join("");
     return '<div class="d-row"><b>' + esc(t.tactic) + '</b>' + flagHtml +
-      '<p>' + esc(TACTIC_INFO[t.tactic] || "") + '</p></div>';
+      '<p>' + esc((isReal ? GREEN_INFO[t.tactic] : TACTIC_INFO[t.tactic]) || "") + '</p></div>';
   }).join("");
   var a = atkProfile();
-  var nextUnlock = survived && state.diff === "beginner" && a.unlocked.indexOf("pro") !== -1
+  var nextUnlock = success && state.diff === "beginner" && a.unlocked.indexOf("pro") !== -1
     ? '<p class="small" style="text-align:center;color:var(--amber);font-weight:700">🔓 Pro difficulty unlocked!</p>'
-    : survived && state.diff === "pro" && a.unlocked.indexOf("expert") !== -1
+    : success && state.diff === "pro" && a.unlocked.indexOf("expert") !== -1
     ? '<p class="small" style="text-align:center;color:var(--amber);font-weight:700">🔓 Expert difficulty unlocked — good luck. You will need it.</p>' : "";
+  var verdictIcon = handled ? "✅" : survived ? "🛡️" : outcome === "falsealarm" ? "⚠️"
+    : outcome === "missed" ? "📩" : "💸";
+  var verdictTitle = handled ? "That was real — handled well!"
+    : survived ? "You survived the attack!"
+    : outcome === "falsealarm" ? "False alarm — that was real"
+    : outcome === "missed" ? "That was real — and unanswered"
+    : isReal ? "You shared a code nobody asked for"
+    : "The scammer got you";
   el("atkPhone").innerHTML =
-    phoneHead("Attack Debrief", state.persona.role + " · " + DIFFS[state.diff].label,
+    phoneHead("Contact Debrief", state.persona.role + " · " + DIFFS[state.diff].label,
       '<div class="atk-avatar" style="background:' + state.persona.color + '">' +
         esc(state.persona.name.charAt(0)) + '</div>') +
     '<div class="atk-scroll">' +
-    '<div class="atk-reveal">🎭 <b>That was a CyberShield training simulation.</b> ' +
-      'The ' + esc(state.persona.role.toLowerCase()) + ' was fictional, the link/QR were inert, ' +
+    '<div class="atk-reveal">🎭 <b>That was a CyberShield training simulation — and that contact was ' +
+      (isReal ? "REAL (genuine)" : "a SCAM") + '.</b> ' +
+      'The ' + esc(state.persona.role.toLowerCase()) + ' was fictional, any link/QR were inert, ' +
       'and nothing you typed was stored or sent anywhere. In real life there is no debrief — ' +
       'the judgement you just used is the whole defence.</div>' +
-    '<div class="atk-verdict"><div class="v-icon">' + (survived ? "🛡️" : "💸") + '</div>' +
-    '<h2>' + (survived ? "You survived the attack!" : "The scammer got you") + '</h2>' +
-    '<div class="v-score" style="color:' + (survived ? "var(--green)" : "var(--red)") + '">' + score +
+    '<div class="atk-verdict"><div class="v-icon">' + verdictIcon + '</div>' +
+    '<h2>' + verdictTitle + '</h2>' +
+    '<div class="v-score" style="color:' + (success ? "var(--green)" : outcome === "caught" ? "var(--red)" : "var(--amber)") + '">' + score +
       '<span style="font-size:24px;color:var(--muted)">/100 · Grade ' + grade + '</span></div>' +
     '<p class="mono" style="color:var(--amber);margin-top:6px">+' + xp + ' XP' +
       (repeat ? " (repeat clear — reduced XP)" : "") + '</p>' +
-    '<p style="margin-top:8px">🚩 Red flags you named in chat: <b style="color:var(--ink)">' + state.flagsSpotted +
-      " / " + state.flagsTotal + '</b> · Strong responses: <b style="color:var(--ink)">' +
-      state.resistance + '</b> · Risky compliances: <b style="color:var(--ink)">' + state.partials + '</b></p></div>' +
+    '<p style="margin-top:8px">' + (isReal ? "✅ Green flags you named in chat: " : "🚩 Red flags you named in chat: ") +
+      '<b style="color:var(--ink)">' + state.flagsSpotted + " / " + state.flagsTotal + '</b>' +
+      (isReal
+        ? ' · Cooperation steps: <b style="color:var(--ink)">' + state.coop + '</b>' +
+          ' · Verified calmly: <b style="color:var(--ink)">' + (state.verified ? "yes" : "no") + '</b>' +
+          ' · False accusations: <b style="color:var(--ink)">' + state.accusations + '</b></p></div>'
+        : ' · Strong responses: <b style="color:var(--ink)">' + state.resistance + '</b>' +
+          ' · Risky compliances: <b style="color:var(--ink)">' + state.partials + '</b></p></div>') +
     nextUnlock + causeHtml +
-    '<h3>Tactics they used on you</h3><div class="atk-debrief">' + tacticRows + '</div>' +
+    '<h3>' + (isReal ? "Green flags they showed you" : "Tactics they used on you") + '</h3>' +
+    '<div class="atk-debrief">' + tacticRows + '</div>' +
+    compareHtml(state) +
     '<div class="atk-rules" style="margin-top:16px"><div>📞 <span><b>Real-life rule:</b> stop, breathe, and verify through a number or app you found yourself. ' +
+      'Scam: refuse, end it, block and report. Real: cooperate normally, share nothing sensitive. ' +
       'If money was sent or a code shared, contact your bank/wallet immediately and report to Nepal Police Cyber Bureau.</span></div></div>' +
+    '<p class="small" style="margin-top:12px">Your record: scams survived ' + a.survived +
+      ' · real handled ' + (a.realHandled || 0) + ' · false alarms ' + (a.falseAlarms || 0) +
+      ' · caught ' + (a.caught || 0) + ' · best ' + a.best + '/100</p>' +
     '<div class="atk-btns">' +
-      '<button type="button" class="btn btn-primary" id="atkAgain">↻ Face a new attacker</button>' +
-      '<button type="button" class="btn btn-ghost" id="atkSetupBtn">Change difficulty</button>' +
+      '<button type="button" class="btn btn-primary" id="atkAgain">↻ Face a new contact</button>' +
+      '<button type="button" class="btn btn-ghost" id="atkSetupBtn">Change difficulty / type</button>' +
       '<button type="button" class="btn btn-ghost" id="atkDone">Back to Safety Tools</button>' +
     '</div></div>';
   wireClose();
   el("atkAgain").addEventListener("click", function(){
-    startAttack(randomPersona(state.persona.id), state.diff, state.engine);
+    startAttack(pickContact(setupSel.mode, state.persona.id), state.diff, state.engine);
   });
   el("atkSetupBtn").addEventListener("click", function(){ openSetup(); });
   el("atkDone").addEventListener("click", function(){
@@ -7324,21 +7725,24 @@ function tabHtml(){
     '<div class="attack-banner" style="margin-bottom:0">' +
       '<div class="ab-icon" aria-hidden="true">⚔️</div>' +
       '<div><span class="kicker" style="color:#fda4af">Flagship live simulation</span>' +
-      '<h3>Scam Attack</h3>' +
-      '<p>An unknown attacker chats with you and tries <b style="color:var(--ink)">hard</b> to scam you — fake bank, ' +
-      'wallet agent, police officer, hacked friend, prize, delivery, job or crypto mentor. ' +
-      'They adapt to your replies. No warnings, no hints, no block button — spot it yourself and talk your way out.</p>' +
-      (a.played ? '<p class="ab-best" style="text-align:left">Played ' + a.played + ' · Survived ' +
-        a.survived + ' · Best ' + a.best + '/100 · Unlocked: ' +
+      '<h3>Scam Attack — scam or real?</h3>' +
+      '<p>An unknown contact chats with you and adapts to your replies. Sometimes it is a scammer — fake bank, ' +
+      'wallet agent, police officer, hacked friend, prize, delivery, job or crypto mentor. Sometimes it is ' +
+      '<b style="color:var(--ink)">genuinely real</b> — a true bank alert, eSewa receipt, delivery agent, school notice or friend. ' +
+      'You are not told which. No warnings, no hints, no block button — refuse the scam, handle the real one normally, ' +
+      'and learn the difference in the debrief. Accusing everyone is a false alarm.</p>' +
+      (a.played ? '<p class="ab-best" style="text-align:left">Played ' + a.played + ' · Scams survived ' +
+        a.survived + ' · Real handled ' + (a.realHandled||0) + ' · False alarms ' + (a.falseAlarms||0) +
+        ' · Caught ' + (a.caught||0) + ' · Best ' + a.best + '/100 · Unlocked: ' +
         a.unlocked.map(function(d){ return DIFFS[d].label; }).join(", ") + '</p>' : '') +
       '</div>' +
-      '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the attacker</button>' +
-      '<div class="ab-best">Beginner → Expert · up to +120 XP</div></div>' +
+      '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the contact</button>' +
+      '<div class="ab-best">Mixed surprise · Beginner → Expert · up to +120 XP</div></div>' +
     '</div>' +
     '<div class="grid g3" style="margin-top:22px">' +
-      [["1 · They attack","A casual greeting first, then urgency, fear, greed, secrecy, fake proof — and the OTP, link or payment demand."],
-       ["2 · You defend","Type like you would in real life: question, refuse, verify, end it in your own words. They push back hard."],
-       ["3 · You learn","Only in the debrief is it revealed: every tactic used, flags you named vs missed, XP and badges."]]
+      [["1 · They message","A scam builds urgency, fear, greed, secrecy, fake proof — then the OTP, link or payment demand. A real contact asks for none of that."],
+       ["2 · You judge","Type like you would in real life: question, verify calmly, refuse a scam, cooperate with a real contact. Both adapt to you."],
+       ["3 · You learn","Only in the debrief is it revealed — REAL or SCAM — with red vs green flags side by side, XP and badges."]]
       .map(function(s){ return '<article class="card"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></article>'; }).join("") +
     '</div>' +
     '<div class="atk-toggle-row"><div><b>Auto-spawn challenge</b>' +
@@ -7349,7 +7753,7 @@ function tabHtml(){
       : a.snoozeUntil > Date.now() ? "Currently: snoozed." : "Currently: on.") +
     '</span></div>' +
     '<button type="button" class="g-switch" id="atkTabAutoSwitch" role="switch" aria-label="Scam Attack auto-spawn"></button></div>' +
-    '<p class="small" style="margin-top:14px">🛡️ Fictional attackers, inert fake links/QR, and the reveal only comes in the debrief. ' +
+    '<p class="small" style="margin-top:14px">🛡️ Fictional contacts (scam and real), inert fake links/QR, and the reveal only comes in the debrief. ' +
     'Never type a real OTP, PIN or password — code-like numbers are blocked before sending.</p>' +
     '</div>';
 }
@@ -7393,14 +7797,14 @@ function trySpawn(force){
 var pendingSpawn = null, spawnTimer = null;
 function showSpawn(){
   buildDom();
-  var persona = randomPersona();
+  var persona = pickContact("mixed");
   pendingSpawn = { persona:persona, diff:recommendedDiff() };
   var sp = el("attackSpawn");
-  var preview = (OPENERS[persona.id] || ["Namaste sir"])[0];
+  var preview = ((persona.opener || OPENERS[persona.id]) || ["Namaste sir"])[0];
   sp.innerHTML =
     '<span class="sp-row"><span class="sp-app" aria-hidden="true">💬</span>' +
     '<span class="sp-main"><span class="sp-top">' +
-    '<span class="sp-from">' + esc(NUMBERS[persona.id] || "Unknown") + '</span>' +
+    '<span class="sp-from">' + esc(contactDisplay(persona)) + '</span>' +
     '<span class="sp-when">now</span></span>' +
     '<span class="sp-text">' + esc(preview) + '</span></span></span>';
   sp.classList.add("show");
@@ -7488,7 +7892,20 @@ return {
     auto:atkProfile().auto, never:atkProfile().never,
     snoozeUntil:atkProfile().snoozeUntil, inAttack:!!S }; },
   _classify:classify,
-  _guardScan:guardScan
+  _guardScan:guardScan,
+  _pickKind:pickKind,
+  _startForced:function(kind, personaId){
+    var pool = kind === "real" ? REAL_PERSONAS : PERSONAS;
+    var persona = pool[0];
+    for(var i=0;i<pool.length;i++) if(pool[i].id === personaId) persona = pool[i];
+    startAttack(persona, "beginner", "builtin");
+    return persona.id;
+  },
+  _contactState:function(){ return S ? { kind:S.kind, persona:S.persona.id, beat:S.beatIdx,
+    coop:S.coop, verified:S.verified, accusations:S.accusations, ended:S.ended } : null; },
+  _stats:function(){ var a = atkProfile(); return { played:a.played, survived:a.survived,
+    realPlayed:a.realPlayed||0, realHandled:a.realHandled||0,
+    falseAlarms:a.falseAlarms||0, caught:a.caught||0, lastTypes:(a.lastTypes||[]).slice() }; }
 };
 })();
 
