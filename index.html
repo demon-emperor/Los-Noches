@@ -755,6 +755,9 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
 .va-btn.danger{border-color:rgba(251,113,133,.5);background:rgba(225,29,72,.12);color:#fecdd3}
 #vaAiStatus{font-size:12.5px;margin-top:10px;min-height:18px;color:var(--muted)}
 #vaAiStatus.ok{color:#6ee7b7}#vaAiStatus.err{color:#fda4af}
+.va-tts-note{font-size:12px;line-height:1.5;color:#7dd3fc;margin-top:9px}
+.va-tts-note:empty{display:none}
+.va-voice-note{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:8px}
 .va-privacy{font-size:12px;color:var(--faint);line-height:1.55;margin-top:14px;
   border-top:1px solid var(--line);padding-top:11px}
 #vaReplyBox{max-height:216px;overflow-y:auto;scrollbar-width:thin}
@@ -901,6 +904,7 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
       <p class="va-source" id="vaSource"></p>
     </div>
 
+    <p class="va-tts-note" id="vaTtsNote" role="status" aria-live="polite"></p>
     <div class="va-chips" id="vaChips" aria-label="Try asking">
       <button type="button" class="va-chip">What is phishing?</button>
       <button type="button" class="va-chip">Open quiz</button>
@@ -908,6 +912,7 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
       <button type="button" class="va-chip">Weather in Kathmandu</button>
       <button type="button" class="va-chip">Tell me a joke</button>
       <button type="button" class="va-chip">How much XP do I have?</button>
+      <button type="button" class="va-chip">नमस्ते, फिसिङ के हो?</button>
     </div>
 
     <form class="va-form" id="vaForm">
@@ -929,7 +934,20 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
         <option value="ne-NP">नेपाली — Nepali</option>
         <option value="hi-IN">हिन्दी — Hindi</option>
       </select>
-      <label class="va-label" for="vaVoice">Guardian voice</label>
+      <label class="va-label" for="vaEngine">Guardian voice engine</label>
+      <select class="va-select" id="vaEngine">
+        <option value="auto">Auto — Nepali online voice, device voice for English (recommended)</option>
+        <option value="online">Online voice — realistic Nepali / Hindi / English (Google)</option>
+        <option value="device">Device voice only — offline, uses voices installed on this device</option>
+      </select>
+      <p class="va-voice-note">🇳🇵 Most devices have no Nepali voice installed, so Auto uses Google's online
+         Nepali voice for Nepali replies — much more natural. No API key needed.
+         The online voice sends the reply text to Google to generate speech; device voice stays offline.
+         If the online voice can't load, I fall back to the device voice and tell you.</p>
+      <div class="va-btnrow">
+        <button type="button" class="va-btn" id="vaTestNepali">▶ Test Nepali voice — नेपाली आवाज जाँच्नुहोस्</button>
+      </div>
+      <label class="va-label" for="vaVoice">Device voice (fallback)</label>
       <select class="va-select" id="vaVoice"><option value="">Auto (device default)</option></select>
       <label class="va-label" for="vaRate">Speaking speed · <span id="vaRateVal">1.0×</span></label>
       <input type="range" class="va-range" id="vaRate" min="0.7" max="1.4" step="0.1" value="1">
@@ -963,8 +981,10 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
     </div>
 
     <p class="va-privacy">🔒 The mic starts only when you tap it, and the listening rings show while it's on.
-       In Chrome, speech may be sent to Google to transcribe. Typed questions stay on this device,
-       except weather/joke/etc. lookups and — only if you turn it on — questions sent to your AI provider.
+       In Chrome, speech may be sent to Google to transcribe. The Nepali online voice sends my reply
+       text to Google to generate speech (choose “Device voice only” above to stay offline).
+       Typed questions stay on this device, except weather/joke/etc. lookups and — only if you
+       turn it on — questions sent to your AI provider.
        Never say your password, OTP or PIN out loud, to me or anyone.</p>
   </div>
 
@@ -4253,12 +4273,14 @@ return {
    b) Optional: the visitor's OWN Groq/Gemini key, entered in settings,
       stored only in this browser's localStorage, sent only to that
       provider. (The public-apis repo is a list of APIs — it has no keys.)
-   Speech: Web Speech API (recognition + synthesis), mic only on tap.
+   Speech: Web Speech API recognition (mic only on tap). Spoken replies:
+   device speechSynthesis, plus Google Translate TTS (no key) as the
+   realistic Nepali online voice — most devices ship no Nepali voice.
    ===================================================================== */
 var VoiceAssistant = (function(){
 "use strict";
 var STORE = "cybershield_voice_v1";
-var prefs = { lang:"en-US", voiceURI:"", rate:1, sound:true,
+var prefs = { lang:"en-US", voiceURI:"", rate:1, sound:true, voiceEngine:"auto",
               aiProvider:"groq", aiKey:"", aiOn:false };
 try{
   var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
@@ -4321,16 +4343,65 @@ function setSpeaking(on){
   waveOn(on || listening);
   react(on ? "speaking" : "idle");
 }
+/* ---------- online voice (Google Translate TTS, no API key) ----------
+   Most phones/PCs have NO Nepali device voice, so Nepali replies were
+   read robotically by an English voice. Google's endpoint returns a
+   natural Nepali MP3; it accepts ~200 chars per request, so long
+   replies are split into <=180-char chunks played back-to-back.
+   Reply text is sent to Google for this — labelled in settings and
+   the privacy note; "Device voice only" keeps everything offline. */
+var DEVANAGARI = /[\u0900-\u097F]/;
+var onlineAudio = null, onlineSeq = 0;
+function hasDevanagari(text){ return DEVANAGARI.test(text || ""); }
+function isNepaliReply(text){ return hasDevanagari(text) || prefs.lang === "ne-NP"; }
+function onlineLangFor(text){
+  if(isNepaliReply(text)) return "ne";
+  if(prefs.lang === "hi-IN") return "hi";
+  return "en";
+}
+function useOnlineFor(text){
+  if(prefs.voiceEngine === "online") return true;
+  if(prefs.voiceEngine === "device") return false;
+  return isNepaliReply(text); /* auto: online Nepali, device otherwise */
+}
+function chunkText(text, max){
+  max = max || 180;
+  var words = String(text).replace(/\s+/g, " ").trim().split(" ");
+  var chunks = [], cur = "";
+  words.forEach(function(word){
+    while(word.length > max){ /* single over-long token: hard-split */
+      if(cur){ chunks.push(cur); cur = ""; }
+      chunks.push(word.slice(0, max));
+      word = word.slice(max);
+    }
+    if(!word) return;
+    if(cur && cur.length + 1 + word.length > max){ chunks.push(cur); cur = word; }
+    else cur = cur ? cur + " " + word : word;
+    /* Prefer ending a chunk at a sentence boundary once it's long. */
+    if(cur.length >= 120 && /[।.!?…]$/.test(cur)){ chunks.push(cur); cur = ""; }
+  });
+  if(cur) chunks.push(cur);
+  return chunks.length ? chunks : [String(text)];
+}
+function setTtsNote(t){ var n = el("vaTtsNote"); if(n) n.textContent = t || ""; }
 function stopSpeaking(){
+  onlineSeq++; /* invalidate any queued online chunks */
+  if(onlineAudio){
+    try{ onlineAudio.pause(); onlineAudio.removeAttribute("src"); onlineAudio.load(); }catch(e){}
+    onlineAudio = null;
+  }
   if(ttsOk) try{ window.speechSynthesis.cancel(); }catch(e){}
   if(speaking) setSpeaking(false);
 }
-function speak(text){
-  if(!ttsOk || !prefs.sound || !text) return;
-  stopSpeaking();
+function speakDevice(text){
+  if(!ttsOk){
+    setTtsNote("No device voice is available in this browser, and the online voice couldn't load — please read the reply on screen.");
+    setSpeaking(false);
+    return;
+  }
   var spoken = text.length > 900 ? text.slice(0, 900) + "… The full answer is on screen." : text;
   /* Chunk by sentence: Chrome cuts off very long single utterances. */
-  var chunks = spoken.match(/[^.!?…]+[.!?…]*/g) || [spoken];
+  var chunks = spoken.match(/[^।.!?…]+[।.!?…]*/g) || [spoken];
   var voice = pickVoice(), pending = chunks.length;
   chunks.forEach(function(chunk){
     var u = new SpeechSynthesisUtterance(chunk.trim());
@@ -4342,6 +4413,46 @@ function speak(text){
   });
   /* Some browsers never fire onstart when no voice is installed. */
   setTimeout(function(){ if(speaking && !window.speechSynthesis.speaking) setSpeaking(false); }, 1200);
+}
+function speakOnline(text, tl){
+  var chunks = chunkText(text, 180);
+  var seq = ++onlineSeq, idx = 0, failed = false;
+  setSpeaking(true);
+  setTtsNote(tl === "ne"
+    ? "🇳🇵 Nepali online voice (Google) — reply text is sent to Google to make speech."
+    : "Online voice (Google) — reply text is sent to Google to make speech.");
+  function fallback(){
+    if(failed || seq !== onlineSeq) return;
+    failed = true;
+    onlineAudio = null;
+    setTtsNote("Online voice couldn't load (offline or blocked) — using your device voice instead. The full reply is on screen.");
+    speakDevice(text);
+  }
+  function playNext(){
+    if(seq !== onlineSeq || failed) return; /* stopped / superseded */
+    if(idx >= chunks.length){ onlineAudio = null; setSpeaking(false); return; }
+    var url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=" + tl +
+              "&client=tw-ob&q=" + encodeURIComponent(chunks[idx]);
+    var audio;
+    try{ audio = new Audio(url); }catch(e){ fallback(); return; }
+    onlineAudio = audio;
+    audio.playbackRate = Math.min(1.25, Math.max(0.75, prefs.rate || 1));
+    audio.onplay = function(){ if(seq === onlineSeq) setSpeaking(true); };
+    audio.onended = function(){ idx++; playNext(); };
+    audio.onerror = fallback;
+    var p = audio.play();
+    if(p && p.catch) p.catch(fallback);
+  }
+  playNext();
+}
+function speak(text, opts){
+  if(!prefs.sound || !text) return;
+  stopSpeaking();
+  opts = opts || {};
+  if(opts.forceOnline || useOnlineFor(text))
+    speakOnline(text, opts.tl || onlineLangFor(text));
+  else
+    speakDevice(text);
 }
 
 /* ---------- speech-to-text ---------- */
@@ -4894,9 +5005,42 @@ function mathAnswer(q){
   var opWord = { "+":"plus", "-":"minus", "*":"times", "/":"divided by", "%":"mod" }[op];
   return { text:a + " " + opWord + " " + b + " equals " + shown + ".", source:"Built-in calculator" };
 }
+/* Core answers in Nepali, so the online Nepali voice has real Nepali
+   to speak. Triggered by Devanagari input, or Nepali keywords when
+   Nepali listening is selected — English flow is untouched. */
+function nepaliAnswer(raw, q){
+  var dev = hasDevanagari(raw);
+  if(!dev && prefs.lang !== "ne-NP") return null;
+  var src = "Built-in CyberShield knowledge (no key)";
+  if((/नमस्ते|नमस्कार/.test(raw) && !/फिसिङ|फिसिंग|पासवर्ड|ठगी|क्विज|मौसम|सुझाव|OTP/i.test(raw)) ||
+     (prefs.lang === "ne-NP" && /\bnamaste\b/.test(q) && !/phishing|password/.test(q)))
+    return { text:"नमस्ते! म तपाईंको साइबर गार्डियन हुँ। मलाई फिसिङ, पासवर्ड वा अनलाइन ठगीबारे सोध्नुहोस्, वा “क्विज खोल्नुहोस्” भन्नुहोस्।", source:src };
+  if(/धन्यवाद/.test(raw))
+    return { text:"तपाईंलाई स्वागत छ। सुरक्षित रहनुहोस्, र आज सिकेको कुरा एक जनालाई सिकाउनुहोस्।", source:src };
+  if(/फिसिङ|फिसिंग/.test(raw) || (prefs.lang === "ne-NP" && /phishing/.test(q)))
+    return { text:"फिसिङ भनेको बैंक, eSewa वा Khalti को नाममा आउने नक्कली सन्देश हो, जसले तपाईंको पासवर्ड वा OTP चोर्न खोज्छ। हतार गराउने, खाता बन्द हुने धम्की दिने र अनौठो लिङ्क पठाउने सन्देशदेखि सावधान रहनुहोस्। लिङ्क नथिच्नुहोस्; आफैं आधिकारिक एप खोलेर जाँच्नुहोस्।", source:src };
+  if(/पासवर्ड/.test(raw) || (prefs.lang === "ne-NP" && /password/.test(q)))
+    return { text:"लामो पासवर्ड प्रयोग गर्नुहोस् — तीन वा चारवटा अनियमित शब्दहरू मिलाएर बनाउनुहोस्। इमेल र बैंकिङको पासवर्ड फरक राख्नुहोस्, र दुई-चरण प्रमाणीकरण (2FA) खोल्नुहोस्। आफ्नो असली पासवर्ड कसैलाई नभन्नुहोस्।", source:src };
+  if(/ओटिपी|OTP/i.test(raw))
+    return { text:"OTP तपाईंको खाताको साँचो हो। कुनै पनि बैंक वा wallet ले फोन वा सन्देशबाट OTP माग्दैन। OTP माग्ने मान्छे नै ठग हो। फोन काट्नुहोस् र आफैं आधिकारिक नम्बरमा फोन गर्नुहोस्।", source:src };
+  if(/ठगी|स्क्याम|रिपोर्ट|उजुरी/.test(raw))
+    return { text:"ठगी भयो भने छिटो गर्नुहोस्: पहिले बैंक वा wallet लाई फोन गरेर खाता रोक्नुहोस्, पासवर्ड फेर्नुहोस्, प्रमाणका लागि स्क्रिनसट राख्नुहोस्, र नेपाल प्रहरीको साइबर ब्युरोमा उजुरी दिनुहोस्। लाज मान्नु पर्दैन — यो सावधान मान्छेलाई पनि हुन्छ।", source:src };
+  if(/सुझाव|टिप/.test(raw))
+    return { text:"आजको सुरक्षा सुझाव: हतार गराउने सन्देश नै ठगीको सबैभन्दा ठूलो संकेत हो। “एक घण्टामा खाता बन्द हुन्छ” भन्ने सन्देश आयो भने झन् बिस्तारै सोच्नुहोस्, लिङ्क नथिच्नुहोस्।", source:src };
+  if(/क्विज/.test(raw)){ go("quiz");
+    return { text:"क्विज सेन्टर खोल्दै छु। दशवटा प्रश्न छन्, हरेकको व्याख्या पनि आउँछ। शुभकामना!", source:"Site command" }; }
+  if(/पाठ|सिक/.test(raw) && /खोल|जान|हेर/.test(raw)){ go("learn");
+    return { text:"सिकाइ केन्द्र खोल्दै छु — आठ विषयमा ६१ वटा पाठ छन्। फिसिङ र पासवर्डबाट सुरु गर्नु राम्रो हुन्छ।", source:"Site command" }; }
+  if(/मौसम/.test(raw)) return weatherAnswer("Kathmandu");
+  if(dev)
+    return { text:"माफ गर्नुहोस्, यसको जवाफ मसँग नेपालीमा छैन। फिसिङ, पासवर्ड, OTP वा ठगीबारे सोध्नुहोस् — वा अङ्ग्रेजीमा सोध्नुभयो भने म धेरै कुराको जवाफ दिन सक्छु।", source:"Built-in mode — no match" };
+  return null;
+}
 function brain(rawQuery){
   var q = " " + rawQuery.toLowerCase().trim().replace(/\s+/g, " ") + " ";
   var m;
+  var nep = nepaliAnswer(rawQuery, q);
+  if(nep) return Promise.resolve(nep);
   if(/^\s*(stop|be quiet|shut up|silence|pause)\s*[.!]?\s*$/.test(q))
     return Promise.resolve({ text:"Okay, stopping.", source:"Site command", silent:true });
   if(/\b(xp|experience points|my level|my progress|how many lessons|lessons (have i|did i)|my streak|my score)\b/.test(q))
@@ -4980,6 +5124,7 @@ function stopAll(){
 }
 function syncSettingsUi(){
   el("vaLang").value = prefs.lang;
+  el("vaEngine").value = prefs.voiceEngine || "auto";
   el("vaRate").value = prefs.rate;
   el("vaRateVal").textContent = Number(prefs.rate).toFixed(1) + "×";
   el("vaProvider").value = prefs.aiProvider;
@@ -5034,15 +5179,44 @@ function init(){
   el("vaLang").addEventListener("change", function(){
     prefs.lang = this.value; savePrefs(); populateVoices();
     setStatus("Listening language set to " + this.options[this.selectedIndex].text +
-              ". Note: spoken replies use a matching device voice if one is installed.");
+      (prefs.lang === "ne-NP"
+        ? ". Nepali replies use the realistic online Nepali voice (Auto), and core answers reply in Nepali."
+        : ". Spoken replies follow your voice-engine setting below."));
+    if(prefs.lang === "ne-NP" && prefs.sound)
+      speak("नमस्ते! अब म नेपालीमा बोल्छु। मलाई फिसिङ वा पासवर्डबारे सोध्नुहोस्।");
+  });
+  el("vaEngine").addEventListener("change", function(){
+    prefs.voiceEngine = this.value; savePrefs();
+    setStatus(prefs.voiceEngine === "device"
+      ? "Device voice only — spoken replies stay offline."
+      : prefs.voiceEngine === "online"
+        ? "Online voice on — realistic Google voice; reply text is sent to Google to make speech."
+        : "Auto voice — Nepali replies use the online Nepali voice, English uses your device voice.");
+    if(prefs.sound)
+      speak(isNepaliReply("") || prefs.voiceEngine !== "device" && prefs.lang === "ne-NP"
+        ? "नमस्ते! यो मेरो नयाँ नेपाली आवाज हो।"
+        : "Hello! This is my new voice.");
+  });
+  el("vaTestNepali").addEventListener("click", function(){
+    if(!prefs.sound){ prefs.sound = true; savePrefs(); syncSettingsUi(); }
+    setStatus("Playing the Nepali online voice…");
+    speak("नमस्ते! म तपाईंको साइबर गार्डियन हुँ। म तपाईंलाई अनलाइन सुरक्षित रहन मद्दत गर्छु।",
+          { forceOnline:true, tl:"ne" });
   });
   el("vaVoice").addEventListener("change", function(){
     prefs.voiceURI = this.value; savePrefs();
-    if(prefs.sound) speak("Hello! This is my new voice.");
+    if(prefs.sound){
+      stopSpeaking();
+      speakDevice(prefs.lang === "ne-NP"
+        ? "नमस्ते! यो तपाईंको डिभाइसको आवाज हो।"
+        : "Hello! This is my new device voice.");
+    }
   });
   el("vaRate").addEventListener("input", function(){
     prefs.rate = parseFloat(this.value);
     el("vaRateVal").textContent = prefs.rate.toFixed(1) + "×";
+    if(onlineAudio)
+      try{ onlineAudio.playbackRate = Math.min(1.25, Math.max(0.75, prefs.rate)); }catch(e){}
     savePrefs();
   });
   el("vaProvider").addEventListener("change", function(){
@@ -5108,7 +5282,9 @@ function init(){
     if(e.key === "Escape") stopAll();
   });
 }
-return { init:init, open:open, ask:function(q){ handleQuery(q, true); } };
+return { init:init, open:open, ask:function(q){ handleQuery(q, true); },
+         _chunkText:chunkText, _useOnlineFor:useOnlineFor,
+         _onlineLangFor:onlineLangFor, _stopSpeaking:stopSpeaking };
 })();
 
 /* ---------- boot ---------- */
