@@ -1552,6 +1552,36 @@ input[type=range]{cursor:pointer}
 html.low-power .hero-stats,html.low-power .hero-trust{animation:none}
 html.low-power #backTop{transition:none}
 
+
+/* ============ Built With / Credits ============ */
+.cred-group{margin-top:38px}
+.cred-group>h2{font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cred-group>p{color:var(--muted);margin-top:6px;max-width:760px}
+.cred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:18px}
+@media(max-width:640px){.cred-grid{grid-template-columns:1fr}}
+.cred-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:8px}
+.cred-top{display:flex;align-items:center;gap:12px}
+.cred-ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;font-size:21px;border-radius:12px;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.28)}
+.cred-card h3{font-size:16.5px;line-height:1.3}
+.cred-card p{color:var(--muted);font-size:14px}
+.cred-card .cred-priv{color:var(--faint);font-size:12.5px}
+.cred-badge{margin-left:auto;flex:0 0 auto;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--cyan);white-space:nowrap}
+.cred-badge.byok{color:var(--amber);border-color:rgba(251,191,36,.45)}
+.cred-badge.free{color:var(--green);border-color:rgba(52,211,153,.45)}
+.cred-link{margin-top:auto;font-weight:700;font-size:13.5px;text-decoration:none}
+.cred-link:hover{text-decoration:underline}
+.cred-note{margin-top:38px;background:linear-gradient(160deg,rgba(13,32,68,.65),rgba(7,19,38,.65));border:1px solid var(--line2);border-radius:var(--radius);padding:24px}
+.cred-note h2{font-size:20px}
+.cred-note p{color:var(--muted);margin-top:8px}
+.created-by{margin-top:42px;text-align:center;padding:34px 20px;border:1px solid var(--line2);border-radius:22px;background:radial-gradient(600px 220px at 50% 0%,rgba(56,189,248,.16),transparent 70%),var(--panel)}
+.created-by .cb-small{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan)}
+.created-by .cb-name{font-family:"Sora",system-ui,sans-serif;font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.15;margin-top:6px}
+.created-by p{color:var(--muted);margin-top:8px}
+.foot-created{grid-column:1/-1;text-align:center;border-top:1px solid var(--line);padding-top:26px;margin-top:6px}
+.foot-created .fc-small{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--cyan)}
+.foot-created .fc-name{display:block;font-family:"Sora",system-ui,sans-serif;font-size:clamp(26px,5vw,38px);font-weight:800;line-height:1.2;margin:4px 0 6px}
+.foot-created .fc-copy{display:block;color:var(--faint);font-size:13px}
+
 /* ============ File & Link Scanner (VirusTotal-style, on-device) ============ */
 .scan-shell{max-width:1020px;margin:0 auto}
 .scan-modes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
@@ -1890,7 +1920,8 @@ html.low-power #backTop{transition:none}
       <span class="foot-h">Explore</span>
       <a href="#/learn">Learn Center</a><a href="#/threats">Threat Library</a>
       <a href="#/simulations">Simulations</a><a href="#/scanner">File &amp; Link Scanner</a><a href="#/quiz">Quiz Center</a>
-      <a href="#/dashboard">My Dashboard</a>
+      <a href="#/dashboard">My Dashboard</a><a href="#/credits">Built With &amp; Credits</a>
+      <a href="https://github.com/demon-emperor/Los-Noches" target="_blank" rel="noopener">GitHub — demon-emperor/Los-Noches ↗</a>
     </div>
     <div>
       <span class="foot-h">Practice</span>
@@ -1909,7 +1940,11 @@ html.low-power #backTop{transition:none}
     </div>
     <div class="foot-bottom">
       <span>Educational content only — not legal or financial advice. All messages, people and scenarios are fictional teaching examples. Never enter a real password, OTP or banking detail into any training tool. Progress is saved only in this browser on this device.</span>
-      <span class="credit">© <span id="footYear">2026</span> <b>CyberShield</b> · By Las Noches</span>
+    </div>
+    <div class="foot-created">
+      <span class="fc-small">Created by</span>
+      <span class="fc-name grad">Los Noches</span>
+      <span class="fc-copy">© <span id="footYear">2026</span> CyberShield · Learn. Detect. Protect.</span>
     </div>
   </div>
 </footer>
@@ -3274,7 +3309,7 @@ var NAV = [["home","Overview"],["learn","Learn"],["simulations","Safety Tools"],
            ["scanner","Scanner"],["safety","Resources"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
            ["simulations","Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
-           ["dashboard","Dashboard"],["about","About & FAQ"]];
+           ["dashboard","Dashboard"],["about","About & FAQ"],["credits","Built With & Credits"]];
 document.getElementById("navLinks").innerHTML = NAV.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 document.getElementById("mobileMenu").innerHTML = NAV_MOBILE.map(function(n){
@@ -3323,14 +3358,14 @@ function routeTitle(r){
   if(r.view==="simulations") return "Safety Tools — " + (SIM_TAB_TITLES[r.param] || "Phishing Simulator") + " · " + base;
   return ({ threats:"Threat Library", safety:"Digital Safety & Emergency Help", quiz:"Quiz Center",
             scanner:"File & Link Scanner",
-            dashboard:"My Dashboard", about:"About & FAQ" }[r.view] || base) + " · " + base;
+            dashboard:"My Dashboard", about:"About & FAQ", credits:"Built With & Credits" }[r.view] || base) + " · " + base;
 }
 window.addEventListener("hashchange", render);
 function render(){
   var r = parseRoute();
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
                 safety:viewSafety, simulations:viewSimulations, quiz:viewQuiz, scanner:viewScanner,
-                dashboard:viewDashboard, about:viewAbout };
+                dashboard:viewDashboard, about:viewAbout, credits:viewCredits };
   if(!views[r.view]){
     history.replaceState(null, "", "#/home");
     r = { view:"home", param:"" };
@@ -3349,7 +3384,7 @@ function render(){
   var app = document.getElementById("app");
   /* Direction-aware slide: forward through the nav order slides in
      from the right, going back from the left, same view fades up. */
-  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:3, safety:4, dashboard:5, about:6 };
+  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:3, safety:4, dashboard:5, about:6, credits:7 };
   var prevIdx = ORDER[lastRouteKey.split("/")[0]], nextIdx = ORDER[r.view];
   var slideCls = (!lastRouteKey || prevIdx === undefined || prevIdx === nextIdx) ? "slide-fade"
     : (nextIdx > prevIdx ? "slide-from-right" : "slide-from-left");
@@ -3359,7 +3394,7 @@ function render(){
     shimmer.classList.remove("go"); void shimmer.offsetWidth; shimmer.classList.add("go");
   }
   document.title = routeTitle(r);
-  var navKey = {lesson:"learn", threats:"learn", quiz:"simulations", about:"safety"}[r.view] || r.view;
+  var navKey = {lesson:"learn", threats:"learn", quiz:"simulations", about:"safety", credits:"safety"}[r.view] || r.view;
   document.querySelectorAll("[data-route]").forEach(function(a){
     var active = a.getAttribute("data-route")===navKey;
     a.classList.toggle("active", active);
@@ -6186,13 +6221,87 @@ function viewAbout(){
              '<div class="faq-body">'+esc(f[1])+'</div></div>';
     }).join("") +'</div>'+
 
-    '<div class="grid g2" style="margin-top:34px">'+
+    '<article class="card reveal" style="margin-top:34px;padding:28px"><h3 style="font-size:20px">Built with &amp; credits</h3>'+
+    '<p style="margin:10px 0 16px">CyberShield runs on GitHub Pages with plain HTML, CSS and JavaScript — plus optional Gemini, Groq and VirusTotal keys you bring yourself, and free public APIs that need no key at all. See everything that powers this site, and what each part does with your data.</p>'+
+    '<div class="cta-row" style="animation:none"><a class="btn btn-primary" href="#/credits">See Built With &amp; Credits</a></div>'+
+    '<p style="margin-top:16px;color:var(--muted)">Created by <b style="color:var(--ink)">Los Noches</b></p></article>'+
+    '<div class="grid g2" style="margin-top:16px">'+
     '<article class="card reveal"><h3>Privacy policy (plain language)</h3>'+
     '<p style="margin-top:10px">CyberShield collects nothing. There are no accounts, no analytics and no tracking cookies in this page. Your learning progress is stored only in your own browser (localStorage) and never transmitted. The password checker runs locally and stores nothing you type. External links (such as the Nepal Police Cyber Bureau) are governed by those sites\' own policies.</p></article>'+
     '<article class="card reveal"><h3>Terms of use</h3>'+
     '<p style="margin-top:10px">Content is for education only and is not legal, financial or professional security advice. All scenarios are fictional. Always verify financial or account matters through official channels, and report crimes to the Nepal Police Cyber Bureau or your nearest police office. Use the simulators only for learning — never to deceive real people.</p></article>'+
     '</div></div></section>';
 }
+
+/* ---------- BUILT WITH / CREDITS ---------- */
+function credCard(icon, name, badge, badgeCls, what, priv, link, linkText){
+  return '<article class="cred-card reveal"><div class="cred-top"><span class="cred-ico" aria-hidden="true">'+icon+'</span>'+
+    '<h3>'+name+'</h3><span class="cred-badge '+badgeCls+'">'+badge+'</span></div>'+
+    '<p>'+what+'</p>'+(priv ? '<p class="cred-priv">🔒 '+priv+'</p>' : '')+
+    (link ? '<a class="cred-link" href="'+link+'" target="_blank" rel="noopener">'+linkText+' ↗</a>' : '')+'</article>';
+}
+function credGroup(title, intro, cards){
+  return '<div class="cred-group"><h2 class="reveal">'+title+'</h2><p class="reveal">'+intro+'</p>'+
+    '<div class="cred-grid">'+cards.join("")+'</div></div>';
+}
+function viewCredits(){
+  var year = new Date().getFullYear();
+  return '<div class="wrap page-head"><span class="kicker">Built With &amp; Credits</span>'+
+    '<h1>Everything that <span class="grad">powers CyberShield</span></h1>'+
+    '<p>No hidden trackers and no secret server. Here is every platform, API and browser technology this site uses — what it does, whether it needs a key, and what happens to your data.</p></div>'+
+    '<section style="padding-top:30px"><div class="wrap">'+
+
+    credGroup("🏠 Hosting &amp; code",
+      "CyberShield is one self-contained page — no framework, no build step, no backend database.",
+      [credCard("🐙","GitHub Pages","Hosting","","Hosts the live public website for free, straight from the GitHub repository.","Static hosting only — GitHub serves the page; it never sees your progress, keys or scans.","https://github.com/demon-emperor/Los-Noches","github.com/demon-emperor/Los-Noches"),
+       credCard("📦","GitHub repository","Open code","","The full source code lives in the public repo <b>demon-emperor/Los-Noches</b> — anyone can read exactly how the site works.","Nothing is hidden: every API call below is visible in the code.","https://github.com/demon-emperor/Los-Noches","View the source code"),
+       credCard("🧱","HTML · CSS · JavaScript","Core","","Vanilla (plain) HTML, CSS and JavaScript in a single file — lessons, simulators, quiz, scanner, Guardian and voice assistant included.","Runs entirely in your browser; there is no CyberShield server to send data to.","",""),
+       credCard("🔤","Google Fonts","Free · No key","free","The Sora, Public Sans and JetBrains Mono typefaces used across the site.","Only font files are loaded from Google; no account or key needed.","https://fonts.googleapis.com","fonts.googleapis.com"),
+       credCard("🎬","Intro video &amp; poster","Built-in","","The short CyberShield intro (intro.mp4) and its poster image, bundled with the site and shown once per session.","Plays from the site itself — no video platform, no tracking.","","")]) +
+
+    credGroup("🧩 Browser technology (built into your device)",
+      "These are standard web platform features — nothing to install, and your data stays on your device.",
+      [credCard("💾","localStorage","Built-in","","Saves your name, XP, lessons, quiz history, badges, settings and scan history — only in this browser on this device.","Never transmitted. Clearing browser data resets it.","",""),
+       credCard("🗂️","sessionStorage","Built-in","","Remembers for this tab session only that you already saw the intro, so it does not replay on every page.","Forgotten when the tab closes.","",""),
+       credCard("✨","Canvas","Built-in","","Draws the animated particle backgrounds, Guardian effects and celebration bursts.","Pure decoration, drawn locally.","",""),
+       credCard("🔊","Web Audio API","Built-in","","Generates every sound effect — clicks, success chimes, alerts — live in code. No audio files are downloaded.","Sound is created on your device and can be muted in settings.","",""),
+       credCard("🎙️","Web Speech API","Built-in","","Powers the Guardian voice assistant: speech recognition (microphone) and your device's own text-to-speech voices.","Microphone is used only when you tap to talk; recognition is handled by your browser.","",""),
+       credCard("🔐","Web Crypto API","Built-in","","Computes SHA-256 and SHA-1 fingerprints of files in the Scanner, right on your device.","Hashes are calculated locally — the file itself is never uploaded.","",""),
+       credCard("📁","File API","Built-in","","Lets the File &amp; Link Scanner read a file you drop in and inspect it on-device: real type, macros, hidden programs, suspicious patterns.","Your file never leaves your device. Only its fingerprint is ever looked up, and only if you ask.","","")]) +
+
+    credGroup("🤖 Optional AI &amp; scanning — your own key (BYOK)",
+      "CyberShield ships with <b>no API keys of its own</b>. These extras work only if you add your own free key. Your key is stored only in this browser (localStorage), sent only to that provider, and CyberShield has no server that could ever see it. Everything else on the site works without them.",
+      [credCard("♊","Google Gemini API","Optional · Your key","byok","Optional AI brain for the Guardian voice assistant (Gemini Flash models, auto-selected for your key) when you add your own free key from Google AI Studio.","Your key stays in your browser and is sent only to Google. Questions you ask go to Google only when AI mode is on.","https://aistudio.google.com","Get a free key — aistudio.google.com"),
+       credCard("⚡","Groq API","Optional · Your key","byok","Alternative optional AI brain for the Guardian (fast open chat models, auto-selected for your key) with your own free Groq key.","Your key stays in your browser and is sent only to Groq. Questions you ask go to Groq only when AI mode is on.","https://console.groq.com","Get a free key — console.groq.com"),
+       credCard("🦠","VirusTotal API","Optional · Your key","byok","Optional real vendor verdicts in the File &amp; Link Scanner: with your own free VirusTotal key, a report can fetch what 90+ security vendors say about that file fingerprint or link.","Only the SHA-256 fingerprint or the link is sent to VirusTotal — never your file. Your key stays in your browser.","https://www.virustotal.com/gui/join-us","Get a free key — virustotal.com")]) +
+
+    credGroup("🌐 Free public APIs (no key needed)",
+      "The Guardian answers everyday questions using free public APIs of the kind catalogued in the <b>public-apis</b> GitHub repo — no key, no account, and answers are labelled with their source. Only your question (for example a city or a word) is sent to that service.",
+      [credCard("🌦️","Open-Meteo","Free · No key","free","Weather forecasts and place lookup (geocoding) — “weather in Kathmandu”.","","https://api.open-meteo.com","api.open-meteo.com"),
+       credCard("📚","Wikipedia","Free · No key","free","Short article summaries — “who is…”, “what is…”, “look up…”.","","https://en.wikipedia.org","en.wikipedia.org"),
+       credCard("💱","ExchangeRate-API (open.er-api)","Free · No key","free","Currency conversion rates — dollars, rupees, euros and more.","","https://open.er-api.com","open.er-api.com"),
+       credCard("📖","Free Dictionary API","Free · No key","free","English word meanings and examples — “meaning of phishing”.","","https://api.dictionaryapi.dev","api.dictionaryapi.dev"),
+       credCard("😂","JokeAPI + Official Joke API","Free · No key","free","Safe-mode jokes for the Guardian, with the Official Joke API as backup.","","https://v2.jokeapi.dev","v2.jokeapi.dev"),
+       credCard("💡","Advice Slip API","Free · No key","free","A short piece of advice when you ask the Guardian for one.","","https://api.adviceslip.com","api.adviceslip.com"),
+       credCard("🐱","Cat Facts (catfact.ninja)","Free · No key","free","Random cat facts.","","https://catfact.ninja","catfact.ninja"),
+       credCard("🐶","Dog API (dogapi.dog)","Free · No key","free","Random dog facts.","","https://dogapi.dog","dogapi.dog"),
+       credCard("🗣️","Google Translate TTS","Free · No key","free","Online text-to-speech voice, used especially so the Guardian can speak Nepali clearly when your device has no Nepali voice.","Only the sentence being spoken is sent to Google to generate the voice.","",""),
+       credCard("🧭","public-apis GitHub repo","Discovery","","The famous community catalogue of free public APIs — the kind of no-key services listed above. CyberShield calls the APIs directly; the repo itself is not contacted by the site.","","https://github.com/public-apis/public-apis","github.com/public-apis/public-apis")]) +
+
+    credGroup("🆘 Official help (information only)",
+      "Not an integration — just a link to the real authorities when you need them.",
+      [credCard("👮","Nepal Police Cyber Bureau","Info link","","Official cyber-crime reporting page for Nepal, linked from the footer, emergency guides and scanner.","CyberShield sends nothing there; you choose what to submit on their site.","https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/","cyberbureau.nepalpolice.gov.np")]) +
+
+    '<div class="cred-note reveal"><h2>🔒 The privacy promise, in one place</h2>'+
+    '<p>No accounts, no analytics, no tracking cookies and no CyberShield server. Progress and settings live in your browser. Scanned files never leave your device. API keys are always <b>yours</b>, stored only in your browser and sent only to the provider you chose. The only things that ever leave your device are the questions you ask free public APIs, the sentences spoken by the online voice, and — only if you turn them on — your AI questions and VirusTotal fingerprint lookups.</p></div>'+
+
+    '<div class="created-by reveal"><span class="cb-small">Created by</span>'+
+    '<div class="cb-name grad">Los Noches</div>'+
+    '<p>© '+year+' CyberShield · Learn. Detect. Protect.</p></div>'+
+
+    '</div></section>';
+}
+
 function initFeedback(){
   var form = document.getElementById("feedbackForm");
   if(!form) return;
