@@ -667,6 +667,122 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
 }
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 
+
+/* ============ Voice Assistant ============ */
+.guardian-strip .strip-btns{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.guardian-strip .strip-btns .btn{margin-left:0}
+@media(max-width:720px){.guardian-strip .strip-btns{margin-left:0}}
+.voice-nav-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);
+  background:linear-gradient(92deg,rgba(37,99,235,.35),rgba(56,189,248,.22));color:#e0f2fe;
+  font-weight:700;font-size:14px;border-radius:999px;padding:9px 16px;min-height:42px;white-space:nowrap;transition:.18s}
+.voice-nav-btn:hover{background:linear-gradient(92deg,rgba(37,99,235,.55),rgba(56,189,248,.35));color:#fff}
+.voice-nav-btn svg{width:17px;height:17px;flex:none}
+@media(max-width:560px){.voice-nav-label{display:none}.voice-nav-btn{padding:9px 12px}}
+#guardianVoice{width:min(372px,calc(100vw - 24px));max-height:min(680px,calc(100svh - 218px));
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#guardianVoice h3{font-size:17px}
+.va-mode{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;
+  letter-spacing:.1em;color:#7dd3fc;border:1px solid rgba(56,189,248,.4);background:rgba(37,99,235,.16);
+  border-radius:999px;padding:3px 10px;margin-bottom:12px;text-transform:uppercase}
+.va-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 2px}
+.va-mic{position:relative;width:82px;height:82px;border-radius:50%;border:2px solid rgba(125,211,252,.65);
+  background:radial-gradient(circle at 35% 30%,#38bdf8,#2563eb 68%,#1d4ed8);color:#fff;
+  display:grid;place-items:center;box-shadow:0 12px 34px rgba(37,99,235,.45),0 0 0 6px rgba(56,189,248,.10);
+  transition:transform .18s,box-shadow .18s;-webkit-tap-highlight-color:transparent}
+.va-mic svg{width:34px;height:34px}
+.va-mic:hover{transform:translateY(-2px)}
+.va-mic:active{transform:scale(.96)}
+.va-mic .va-ring{position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(56,189,248,.7);
+  opacity:0;pointer-events:none}
+.va-mic.listening{background:radial-gradient(circle at 35% 30%,#fb7185,#e11d48 70%,#be123c);
+  border-color:rgba(254,205,211,.8);box-shadow:0 12px 34px rgba(225,29,72,.45)}
+.va-mic.listening .va-ring{animation:vaRing 1.5s ease-out infinite}
+.va-mic.listening .va-ring.r2{animation-delay:.5s}
+.va-mic.listening .va-ring.r3{animation-delay:1s}
+@keyframes vaRing{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.65);opacity:0}}
+.va-mic.unsupported{filter:grayscale(.7);opacity:.65}
+.va-wave{display:flex;align-items:center;gap:4px;height:22px;margin-top:12px}
+.va-wave span{width:4px;height:6px;border-radius:3px;background:var(--cyan);opacity:.35}
+.va-wave.on span{opacity:1;animation:vaWave .9s ease-in-out infinite}
+.va-wave.on span:nth-child(2){animation-delay:.12s}.va-wave.on span:nth-child(3){animation-delay:.24s}
+.va-wave.on span:nth-child(4){animation-delay:.36s}.va-wave.on span:nth-child(5){animation-delay:.48s}
+@keyframes vaWave{0%,100%{height:6px}50%{height:20px}}
+#vaStatus{color:var(--muted);font-size:13.5px;min-height:21px;margin-top:4px}
+.va-box{background:rgba(2,8,24,.72);border:1px solid var(--line);border-radius:14px;
+  padding:11px 14px;margin-top:11px}
+.va-box .va-who{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;
+  letter-spacing:.16em;color:var(--cyan);display:block;margin-bottom:4px}
+.va-box p{font-size:14.5px;line-height:1.55;color:#e6f1ff;overflow-wrap:anywhere}
+.va-box.va-user{border-color:rgba(52,211,153,.35)}
+.va-box.va-user .va-who{color:#6ee7b7}
+.va-source{font-size:11.5px;color:var(--faint);margin-top:7px}
+.va-source:empty{display:none}
+#vaSpeaking{color:#6ee7b7;letter-spacing:.05em}
+.va-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.va-chip{border:1px solid var(--line2);background:rgba(37,99,235,.14);color:#dbeafe;font-weight:600;
+  font-size:12.5px;border-radius:999px;padding:7px 12px;min-height:36px;transition:.16s}
+.va-chip:hover{background:rgba(37,99,235,.32);color:#fff}
+.va-form{display:flex;gap:8px;margin-top:13px}
+.va-form input{flex:1;min-width:0;background:rgba(2,8,24,.85);border:1px solid var(--line);
+  border-radius:12px;padding:11px 14px;font-size:14.5px;color:var(--ink);min-height:46px}
+.va-form input::placeholder{color:var(--faint)}
+.va-send{flex:none;border:none;border-radius:12px;background:#2563eb;color:#fff;font-weight:700;
+  padding:0 18px;min-height:46px;transition:.16s}
+.va-send:hover{background:#1d4ed8}
+.va-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.va-ctl{flex:1;border:1px solid var(--line);background:rgba(10,24,48,.65);color:var(--muted);
+  font-weight:700;font-size:12.5px;border-radius:11px;padding:9px 8px;min-height:42px;transition:.16s;white-space:nowrap}
+.va-ctl:hover{border-color:var(--cyan);color:var(--ink)}
+.va-ctl[aria-pressed="true"]{border-color:var(--cyan);color:var(--ink);background:rgba(56,189,248,.16)}
+#vaSettings{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#vaSettings label.va-label{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;
+  font-weight:700;letter-spacing:.14em;color:var(--cyan);text-transform:uppercase;margin:13px 0 6px}
+#vaSettings label.va-label:first-child{margin-top:0}
+.va-select,.va-key{width:100%;background:rgba(2,8,24,.85);border:1px solid var(--line);color:var(--ink);
+  border-radius:11px;padding:10px 12px;font-size:14px;min-height:44px}
+.va-range{width:100%;accent-color:var(--cyan);min-height:32px}
+.va-ai{margin-top:18px;border:1px solid rgba(56,189,248,.32);background:rgba(37,99,235,.08);
+  border-radius:14px;padding:14px}
+.va-ai h4{font-size:14.5px;margin-bottom:6px}
+.va-ai p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.va-ai a{color:#7dd3fc;font-weight:600}
+.va-keyrow{display:flex;gap:8px;margin-top:6px}
+.va-keyrow .va-key{flex:1;min-width:0}
+.va-btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.va-btn{flex:1;border:1px solid var(--line2);background:rgba(37,99,235,.18);color:#e0f2fe;
+  font-weight:700;font-size:12.5px;border-radius:11px;padding:9px 8px;min-height:42px;transition:.16s;white-space:nowrap}
+.va-btn:hover{background:rgba(37,99,235,.36);color:#fff}
+.va-btn.danger{border-color:rgba(251,113,133,.5);background:rgba(225,29,72,.12);color:#fecdd3}
+#vaAiStatus{font-size:12.5px;margin-top:10px;min-height:18px;color:var(--muted)}
+#vaAiStatus.ok{color:#6ee7b7}#vaAiStatus.err{color:#fda4af}
+.va-privacy{font-size:12px;color:var(--faint);line-height:1.55;margin-top:14px;
+  border-top:1px solid var(--line);padding-top:11px}
+#vaReplyBox{max-height:216px;overflow-y:auto;scrollbar-width:thin}
+@media(max-width:640px){
+  #guardianRoot #guardianVoice{width:min(340px,calc(100vw - 16px));max-height:calc(100svh - 124px);bottom:112px;padding:14px}
+  #guardianVoice h3{font-size:16px}
+  #guardianVoice .g-sub{margin-bottom:8px;font-size:12px}
+  .va-mode{margin-bottom:8px}
+  .va-mic{width:62px;height:62px}
+  .va-mic svg{width:27px;height:27px}
+  .va-wave{margin-top:7px;height:16px}
+  #vaStatus{font-size:12.5px;min-height:18px}
+  .va-box{padding:9px 12px;margin-top:8px}
+  .va-box p{font-size:13.5px}
+  #vaReplyBox{max-height:158px}
+  .va-chips{margin-top:10px;gap:6px}
+  .va-chip{padding:6px 10px;font-size:12px;min-height:33px}
+  .va-form{margin-top:10px}
+  .va-form input{min-height:42px;padding:9px 12px}
+  .va-send{min-height:42px}
+  .va-controls{margin-top:9px}
+  .va-ctl{min-height:39px}
+}
+@media(prefers-reduced-motion:reduce){
+  .va-mic.listening .va-ring,.va-wave.on span{animation:none!important}
+  .va-wave.on span{height:14px}
+}
+
 </style>
 </head>
 <body>
@@ -684,6 +800,10 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
       <span>CyberShield<small>LEARN · DETECT · PROTECT</small></span>
     </a>
     <div class="nav-links" id="navLinks"></div>
+    <button type="button" class="voice-nav-btn" id="voiceNavBtn" aria-haspopup="dialog" aria-label="Open voice assistant">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      <span class="voice-nav-label">Voice</span>
+    </button>
     <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your XP — open dashboard">⚡ 0 XP</a>
     <a class="help-cta" href="#/safety">Get Help</a>
     <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -740,7 +860,8 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
   <div class="g-panel" id="guardianMenu" role="dialog" aria-label="Cyber Guardian menu">
     <button type="button" class="g-tool g-close" data-g-close aria-label="Close menu">✕</button>
     <h3>Hey, I'm your Cyber Guardian</h3>
-    <p class="g-sub">Built-in guidance companion — no account, no tracking, works offline in this page.</p>
+    <p class="g-sub">Your safety companion — tips, tours, answers and voice help. No account needed.</p>
+    <button type="button" class="g-menu-btn" id="gMenuVoice">🎙️<span style="color:var(--ink);font-size:14px;font-weight:700">Talk to Guardian<span>Voice assistant — ask anything</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuTip">💡<span style="color:var(--ink);font-size:14px;font-weight:700">Give me a tip<span>One quick safety habit</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuGuide">🧭<span style="color:var(--ink);font-size:14px;font-weight:700">Guide me<span>A short tour of CyberShield</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuAsk">💬<span style="color:var(--ink);font-size:14px;font-weight:700">Ask the Guardian<span>Phishing, passwords, scams &amp; more</span></span></button>
@@ -753,6 +874,98 @@ footer{background:rgba(1,4,15,.9);padding:56px 0 calc(40px + max(env(safe-area-i
     <h3>Ask the Guardian</h3>
     <p class="g-sub">Pick a topic. Answers are built-in educational guidance written into CyberShield — not a live AI chat.</p>
     <div id="guardianTopics"></div>
+  </div>
+
+  <div class="g-panel" id="guardianVoice" role="dialog" aria-label="Voice assistant">
+    <button type="button" class="g-tool g-close" data-g-close aria-label="Close voice assistant">✕</button>
+    <h3>🎙️ Voice Assistant</h3>
+    <p class="g-sub">Talk or type — safety answers, site commands and free public tools.</p>
+    <span class="va-mode" id="vaModeLabel">Built-in + free tools · no key needed</span>
+
+    <div class="va-stage">
+      <button type="button" class="va-mic" id="vaMic" aria-label="Start listening" aria-pressed="false">
+        <span class="va-ring" aria-hidden="true"></span><span class="va-ring r2" aria-hidden="true"></span><span class="va-ring r3" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+      <div class="va-wave" id="vaWave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p id="vaStatus" role="status" aria-live="polite">Tap the mic and ask me something.</p>
+    </div>
+
+    <div class="va-box va-user" id="vaUserBox" hidden>
+      <span class="va-who" id="vaUserWho">YOU SAID</span>
+      <p id="vaTranscript"></p>
+    </div>
+    <div class="va-box" id="vaReplyBox">
+      <span class="va-who">⬢ GUARDIAN <span id="vaSpeaking" hidden>· speaking…</span></span>
+      <p id="vaReply">Hi! Ask me “What is phishing?”, say “open quiz”, or try “weather in Kathmandu”.</p>
+      <p class="va-source" id="vaSource"></p>
+    </div>
+
+    <div class="va-chips" id="vaChips" aria-label="Try asking">
+      <button type="button" class="va-chip">What is phishing?</button>
+      <button type="button" class="va-chip">Open quiz</button>
+      <button type="button" class="va-chip">Give me a safety tip</button>
+      <button type="button" class="va-chip">Weather in Kathmandu</button>
+      <button type="button" class="va-chip">Tell me a joke</button>
+      <button type="button" class="va-chip">How much XP do I have?</button>
+    </div>
+
+    <form class="va-form" id="vaForm">
+      <input type="text" id="vaInput" placeholder="Or type your question…" autocomplete="off"
+             aria-label="Type your question" maxlength="300">
+      <button type="submit" class="va-send">Ask</button>
+    </form>
+
+    <div class="va-controls">
+      <button type="button" class="va-ctl" id="vaStop">⏹ Stop</button>
+      <button type="button" class="va-ctl" id="vaSound" aria-pressed="true">🔊 Sound on</button>
+      <button type="button" class="va-ctl" id="vaSettingsBtn" aria-expanded="false" aria-controls="vaSettings">⚙️ Voice &amp; AI</button>
+    </div>
+
+    <div id="vaSettings" hidden>
+      <label class="va-label" for="vaLang">Listening language</label>
+      <select class="va-select" id="vaLang">
+        <option value="en-US">English (US)</option>
+        <option value="ne-NP">नेपाली — Nepali</option>
+        <option value="hi-IN">हिन्दी — Hindi</option>
+      </select>
+      <label class="va-label" for="vaVoice">Guardian voice</label>
+      <select class="va-select" id="vaVoice"><option value="">Auto (device default)</option></select>
+      <label class="va-label" for="vaRate">Speaking speed · <span id="vaRateVal">1.0×</span></label>
+      <input type="range" class="va-range" id="vaRate" min="0.7" max="1.4" step="0.1" value="1">
+
+      <div class="va-ai">
+        <h4>🤖 Use your own AI key (optional)</h4>
+        <p>Without a key I answer from CyberShield's built-in knowledge and free public tools.
+           If you add <b>your own</b> free key, general questions go to that provider instead.
+           Your key is stored <b>only in this browser</b> (localStorage) and sent only to the
+           provider you choose — CyberShield has no server and never sees it.
+           Get a free key: <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a> ·
+           <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></p>
+        <label class="va-label" for="vaProvider">Provider</label>
+        <select class="va-select" id="vaProvider">
+          <option value="groq">Groq — Llama 3.3 70B (free tier)</option>
+          <option value="gemini">Google Gemini — 2.0 Flash (free tier)</option>
+        </select>
+        <label class="va-label" for="vaKey">Your API key</label>
+        <div class="va-keyrow">
+          <input type="password" class="va-key" id="vaKey" placeholder="Paste your key…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="va-btnrow">
+          <button type="button" class="va-btn" id="vaKeySave">Save key</button>
+          <button type="button" class="va-btn" id="vaKeyTest">Test key</button>
+          <button type="button" class="va-btn danger" id="vaKeyRemove">Remove</button>
+        </div>
+        <div class="g-toggle"><span>AI answers<small>General questions use your key; commands &amp; safety answers stay built-in</small></span>
+          <button type="button" class="g-switch" id="vaAiSwitch" role="switch" aria-checked="false" aria-label="Use my AI key for general questions"></button></div>
+        <p id="vaAiStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <p class="va-privacy">🔒 The mic starts only when you tap it, and the listening rings show while it's on.
+       In Chrome, speech may be sent to Google to transcribe. Typed questions stay on this device,
+       except weather/joke/etc. lookups and — only if you turn it on — questions sent to your AI provider.
+       Never say your password, OTP or PIN out loud, to me or anyone.</p>
   </div>
 
   <div class="g-panel" id="guardianSettings" role="dialog" aria-label="Cyber Guardian settings">
@@ -1897,8 +2110,10 @@ function viewHome(){
     '<div class="g-face" aria-hidden="true">👻</div>'+
     '<div><span class="kicker">Meet your guide</span>'+
     '<h2>The Cyber Guardian watches with you</h2>'+
-    '<p>He follows your cursor, explains each section, reacts to your quiz answers and celebrates your progress. Tap him any time for a tip or a tour.</p></div>'+
-    '<button type="button" class="btn btn-primary" id="guardianHello">Say hello</button>'+
+    '<p>He follows your cursor, explains each section, reacts to your quiz answers and celebrates your progress. Tap him any time for a tip or a tour — or talk to him with the voice assistant.</p></div>'+
+    '<div class="strip-btns">' +
+    '<button type="button" class="btn btn-primary" id="guardianTalk">🎙️ Talk to Guardian</button>' +
+    '<button type="button" class="btn btn-ghost" id="guardianHello">Say hello</button></div>'+
   '</div></div></section>'+
 
   '<section class="alt"><div class="wrap">'+
@@ -1918,6 +2133,10 @@ function viewHome(){
   '</div></div></section>';
 }
 function initHomeGuardian(){
+  var talk = document.getElementById("guardianTalk");
+  if(talk) talk.addEventListener("click", function(){
+    if(typeof VoiceAssistant !== "undefined") VoiceAssistant.open();
+  });
   var btn = document.getElementById("guardianHello");
   if(!btn) return;
   btn.addEventListener("click", function(){
@@ -3515,6 +3734,9 @@ var Dialogue = (function(){
   function say(text, opts){
     opts = opts || {};
     if(settings.hidden) return false;
+    /* Never let a speech bubble (welcome, route tips…) close the voice panel. */
+    var voicePanel = document.getElementById("guardianVoice");
+    if(voicePanel && voicePanel.classList.contains("show")) return false;
     if(opts.auto && !canInterrupt()) return false;
     if(opts.auto && userBusy) return false;
     if(!opts.keepPanels) closePanels();
@@ -4004,14 +4226,896 @@ return {
   onAchievement:function(name){
     celebrate("Achievement unlocked: " + name + "! Your consistency is exactly how real digital safety is built.");
   },
+  openVoicePanel:function(){
+    wake();
+    if(settings.hidden) setHidden(false);
+    if(settings.minimized) setMinimized(false);
+    openPanel("guardianVoice");
+  },
+  voiceReact:function(state){
+    wake();
+    if(state === "listening"){ setExpression("curious", 9000); playGesture("think", 2400); }
+    else if(state === "thinking"){ setExpression("thinking", 6000); playGesture("think", 2000); }
+    else if(state === "speaking"){ anim.talking = true; setExpression("happy", 9000); playGesture("introduce", 2200); }
+    else { anim.talking = false; if(expression.name !== "neutral") setExpression("neutral", 600); }
+  },
   say:function(text){ Dialogue.say(text, { expression:"curious", gesture:"introduce" }); }
 };
+})();
+
+/* =====================================================================
+   7. Voice Assistant — talk to the Cyber Guardian
+   Honest modes, no embedded keys anywhere:
+   a) Default: built-in CyberShield knowledge + free no-key public APIs
+      (Open-Meteo weather, JokeAPI, Advice Slip, Cat Facts, dictionary,
+      Wikipedia, open.er-api currency). Results are labelled with source;
+      failures are reported, never faked.
+   b) Optional: the visitor's OWN Groq/Gemini key, entered in settings,
+      stored only in this browser's localStorage, sent only to that
+      provider. (The public-apis repo is a list of APIs — it has no keys.)
+   Speech: Web Speech API (recognition + synthesis), mic only on tap.
+   ===================================================================== */
+var VoiceAssistant = (function(){
+"use strict";
+var STORE = "cybershield_voice_v1";
+var prefs = { lang:"en-US", voiceURI:"", rate:1, sound:true,
+              aiProvider:"groq", aiKey:"", aiOn:false };
+try{
+  var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+  for(var pk in prefs) if(saved[pk] !== undefined) prefs[pk] = saved[pk];
+}catch(e){}
+function savePrefs(){ try{ localStorage.setItem(STORE, JSON.stringify(prefs)); }catch(e){} }
+
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var ttsOk = "speechSynthesis" in window;
+var recognition = null, listening = false, speaking = false;
+var requestSeq = 0, history = []; /* in-memory only, never persisted */
+
+function el(id){ return document.getElementById(id); }
+function setStatus(t){ var s = el("vaStatus"); if(s) s.textContent = t; }
+function react(state){ if(typeof Guardian !== "undefined" && Guardian.voiceReact) Guardian.voiceReact(state); }
+function waveOn(on){ var w = el("vaWave"); if(w) w.classList.toggle("on", !!on); }
+
+function showUser(text, typed){
+  el("vaUserWho").textContent = typed ? "YOU TYPED" : "YOU SAID";
+  el("vaTranscript").textContent = text;
+  el("vaUserBox").hidden = false;
+}
+function showReply(text, source){
+  el("vaReply").textContent = text;
+  el("vaSource").textContent = source || "";
+  var panel = el("guardianVoice");
+  if(panel) panel.scrollTop = 0;
+}
+
+/* ---------- text-to-speech ---------- */
+function pickVoice(){
+  if(!ttsOk) return null;
+  var voices = window.speechSynthesis.getVoices() || [];
+  if(prefs.voiceURI){
+    for(var i=0;i<voices.length;i++) if(voices[i].voiceURI === prefs.voiceURI) return voices[i];
+  }
+  var langPrefix = prefs.lang.slice(0,2);
+  for(var j=0;j<voices.length;j++)
+    if(voices[j].lang && voices[j].lang.toLowerCase().indexOf(langPrefix) === 0) return voices[j];
+  return null;
+}
+function populateVoices(){
+  if(!ttsOk) return;
+  var sel = el("vaVoice"); if(!sel) return;
+  var voices = window.speechSynthesis.getVoices() || [];
+  var langPrefix = prefs.lang.slice(0,2);
+  var sorted = voices.slice().sort(function(a,b){
+    var am = a.lang && a.lang.toLowerCase().indexOf(langPrefix) === 0 ? 0 : 1;
+    var bm = b.lang && b.lang.toLowerCase().indexOf(langPrefix) === 0 ? 0 : 1;
+    return am - bm || a.name.localeCompare(b.name);
+  });
+  sel.innerHTML = '<option value="">Auto (device default)</option>' + sorted.map(function(v){
+    return '<option value="' + esc(v.voiceURI) + '">' + esc(v.name) + ' (' + esc(v.lang) + ')</option>';
+  }).join("");
+  sel.value = prefs.voiceURI || "";
+}
+function setSpeaking(on){
+  speaking = on;
+  el("vaSpeaking").hidden = !on;
+  waveOn(on || listening);
+  react(on ? "speaking" : "idle");
+}
+function stopSpeaking(){
+  if(ttsOk) try{ window.speechSynthesis.cancel(); }catch(e){}
+  if(speaking) setSpeaking(false);
+}
+function speak(text){
+  if(!ttsOk || !prefs.sound || !text) return;
+  stopSpeaking();
+  var spoken = text.length > 900 ? text.slice(0, 900) + "… The full answer is on screen." : text;
+  /* Chunk by sentence: Chrome cuts off very long single utterances. */
+  var chunks = spoken.match(/[^.!?…]+[.!?…]*/g) || [spoken];
+  var voice = pickVoice(), pending = chunks.length;
+  chunks.forEach(function(chunk){
+    var u = new SpeechSynthesisUtterance(chunk.trim());
+    u.lang = prefs.lang; u.rate = prefs.rate; u.pitch = 1.05;
+    if(voice) u.voice = voice;
+    u.onstart = function(){ setSpeaking(true); };
+    u.onend = u.onerror = function(){ if(--pending <= 0) setSpeaking(false); };
+    window.speechSynthesis.speak(u);
+  });
+  /* Some browsers never fire onstart when no voice is installed. */
+  setTimeout(function(){ if(speaking && !window.speechSynthesis.speaking) setSpeaking(false); }, 1200);
+}
+
+/* ---------- speech-to-text ---------- */
+function setListening(on){
+  listening = on;
+  var mic = el("vaMic");
+  mic.classList.toggle("listening", on);
+  mic.setAttribute("aria-pressed", on ? "true" : "false");
+  mic.setAttribute("aria-label", on ? "Stop listening" : "Start listening");
+  waveOn(on || speaking);
+  react(on ? "listening" : "idle");
+}
+function stopListening(){
+  if(recognition){ try{ recognition.stop(); }catch(e){} }
+  if(listening) setListening(false);
+}
+function startListening(){
+  if(!SR){
+    setStatus("Voice input isn't supported in this browser (Firefox doesn't offer it). Type your question below — everything else still works.");
+    el("vaInput").focus();
+    return;
+  }
+  stopSpeaking();
+  var rec;
+  try{ rec = new SR(); }catch(e){
+    setStatus("I couldn't start the microphone. Type your question below instead.");
+    return;
+  }
+  recognition = rec;
+  rec.lang = prefs.lang;
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  var finalText = "";
+  rec.onstart = function(){ setListening(true); setStatus("Listening… speak now. Tap the mic again to stop."); };
+  rec.onresult = function(ev){
+    var interim = "";
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      var r = ev.results[i];
+      if(r.isFinal) finalText += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    var shown = (finalText + interim).trim();
+    if(shown) showUser(shown, false);
+  };
+  rec.onerror = function(ev){
+    var err = ev && ev.error;
+    if(err === "not-allowed" || err === "service-not-allowed"){
+      setStatus("Microphone permission was blocked. Allow mic access for this site in your browser's address-bar / site settings, then tap the mic again. Typing works meanwhile.");
+    } else if(err === "no-speech"){
+      setStatus("I didn't hear anything. Tap the mic and try again, a little closer.");
+    } else if(err === "audio-capture"){
+      setStatus("No microphone was found on this device. Type your question below.");
+    } else if(err === "network"){
+      setStatus("The speech service couldn't be reached (Chrome transcribes online). Check your connection, or type instead.");
+    } else if(err !== "aborted"){
+      setStatus("Listening hit a snag (" + (err || "unknown") + "). Try again, or type your question.");
+    }
+  };
+  rec.onend = function(){
+    setListening(false);
+    recognition = null;
+    var q = finalText.trim();
+    if(q){ handleQuery(q, false); }
+    else if(el("vaStatus").textContent.indexOf("Listening") === 0)
+      setStatus("Tap the mic and ask me something.");
+  };
+  try{ rec.start(); }catch(e){
+    setListening(false);
+    setStatus("I couldn't start the microphone. Type your question below instead.");
+  }
+}
+
+/* ---------- fetch helper: timeout + honest failure ---------- */
+function fetchJson(url, opts, timeoutMs){
+  opts = opts || {};
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(ctrl) opts.signal = ctrl.signal;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs || 8000) : null;
+  return fetch(url, opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function unreachable(service){
+  return { text:"I couldn't reach " + service + " just now — you may be offline, or the service is busy. Nothing is faked here; try again in a moment.",
+           source:"Source: " + service + " (unreachable)" };
+}
+
+/* ---------- built-in knowledge (CyberShield content, spoken-friendly) ---------- */
+var KB = [
+ [["phishing","phising","fake message","fake email","fake sms"],
+  "Phishing is a fake message pretending to be your bank, eSewa, Khalti or a delivery company, trying to steal your password or OTP. Warning signs: urgency, threats like 'account blocked', a link to a strange domain, and any request for codes. Safest move: ignore the link, open the official app yourself, and check there. You can practise in the Phishing Simulator — just say 'open phishing simulator'."],
+ [["otp","one time password","verification code","pin code"],
+  "An OTP is a one-time password that approves logins and payments — whoever has it, has your account. No bank, wallet or company officer will ever ask for it, by call, chat or form. Anyone asking is the scammer, however official they sound. Hang up, and call the official number yourself if you're worried."],
+ [["password","passphrase","strong password"],
+  "Use a long passphrase of three or four random words you can picture — length beats complexity. Make email and banking unique, store the rest in a password manager, and turn on two-factor authentication. Never tell me or any tool your real password; the Password Checker here runs only in your browser — say 'open password checker' to try it."],
+ [["2fa","two factor","two-factor","authenticator","mfa"],
+  "Two-factor authentication adds a second lock: even with your password, an attacker still needs your phone. Turn it on first for email, because email resets everything else, then banking, wallets and social accounts. Prefer an authenticator app over SMS where possible, and keep recovery codes somewhere safe offline."],
+ [["esewa","khalti","wallet","ime pay","fonepay"],
+  "Wallet scams usually arrive as calls or messages saying your eSewa or Khalti account will be blocked, or that you've won a prize. Real wallet companies never ask for your PIN or OTP, and receiving money never needs a scan or a code. Always check inside the official app yourself, and call the wallet's official number if money is at risk."],
+ [["qr","scan to receive","refund scam"],
+  "Scanning a QR code and entering your PIN SENDS money from you — it never receives a refund or prize. If someone says 'scan this to receive Rs 5,000', that's the scam. Before confirming any payment, read the receiver's name and amount on your own screen."],
+ [["deepfake","voice clone","cloned voice","ai scam","fake video","voice impersonation"],
+  "AI can clone a voice from a few seconds of audio, so a panicked 'it's me, send money, don't tell anyone' call may be fake even if it sounds exactly like family. Defence: agree on a secret family code word, hang up, and call back on the number you already know. A familiar voice is no longer proof."],
+ [["malware","virus","hacked app","apk","cracked app"],
+  "Malware usually arrives through fake downloads, cracked apps, chat-sent APK files and too-good offers. Protect yourself with updates, official app stores only, and backups. If a device acts strangely, disconnect from Wi-Fi, run a trusted antivirus scan, and change important passwords from a clean device."],
+ [["ransomware","files encrypted","files locked"],
+  "Ransomware encrypts your files and demands payment for the key. Don't pay — it funds criminals and often doesn't restore anything. Disconnect the device, restore from a separate backup if you have one, and report it. Regular backups turn ransomware from a disaster into an inconvenience."],
+ [["privacy","digital footprint","location tracking","app permission","permissions"],
+  "Your digital footprint is everything you post and share, plus location and app permissions. Review privacy settings, limit who sees posts, turn off location for apps that don't need it, and remember permissions must match the job — a torch app does not need your contacts or microphone."],
+ [["wifi","wi-fi","public network","cafe internet"],
+  "Public Wi-Fi at cafés and airports can be watched or faked. Avoid banking and wallet logins there; use your mobile data instead. At home, use a strong router password and WPA2 or WPA3 encryption, and change the router's default admin password."],
+ [["report","cyber bureau","nepal police","complaint","got scammed","i was scammed","money stolen","account hacked","hacked"],
+  "Act fast, and don't be ashamed — it happens to careful people. One: call your bank or wallet and freeze what you can. Two: change passwords from a clean device and enable 2FA. Three: save screenshots, numbers and transaction IDs as evidence. Four: report to the Nepal Police Cyber Bureau at cyberbureau.nepalpolice.gov.np. Say 'open resources' for the full emergency guides."],
+ [["social media","facebook","instagram","tiktok","stranger online","fake profile"],
+  "Keep profiles private, accept only people you know, and be suspicious of copycat profiles asking friends for money — verify through a known number. Never share school, home, travel plans or ID documents publicly, and report impersonation profiles to the platform."],
+ [["robux","free game","free diamonds","game currency","pubg","free fire"],
+  "Free Robux, diamonds or game currency generators are scams — they steal accounts or install malware. Game companies never give currency through random websites asking for your password. Only buy through the official game, and turn on 2FA for your gaming account."],
+ [["backup","back up","lost photos"],
+  "Follow the 3-2-1 idea in simple form: keep copies of important photos and documents in two places, one of them separate from your phone — cloud storage or a drive at home. Backups are your best defence against ransomware, loss and broken devices."],
+ [["update","software update","patch"],
+  "Turn on automatic updates for your phone, apps and browser. Most malware walks through doors that a free update already locked, so delaying updates leaves known holes open for attackers."],
+ [["online shopping","fake shop","prepayment","daraz","buy online"],
+  "Before paying an online shop, search its name plus the word 'scam' and check reviews outside its own page. Impossible prices plus prepayment-only is a classic fake-shop recipe. For new sellers, prefer cash on delivery, and never trust a payment screenshot — verify money inside your own app."],
+ [["cyberbullying","bullying","harassment","blackmail","threatening me"],
+  "If someone is bullying, threatening or blackmailing you online: don't reply or pay, save screenshots as evidence, block and report them on the platform, and tell a trusted adult. For image-based abuse, platforms have priority removal routes. In Nepal you can also report to the Police Cyber Bureau. You deserve support — please reach out to someone you trust."],
+ [["identity theft","my identity","fake account in my name","documents leaked"],
+  "Identity theft is when your personal details or documents are reused to open accounts or impersonate you. Guard ID photos, keep profiles private, use unique passwords with 2FA, and watch for unknown loans or reset emails. Report fake profiles, alert your bank, and file a Cyber Bureau complaint with evidence."],
+ [["what is cybershield","about cybershield","this website","this site"],
+  "CyberShield is a free cybersecurity learning site: 61 lessons, a threat library, phishing and scam simulators, quizzes, and a dashboard that tracks your XP — all saved only on your device. Say 'open learn' to start, or 'give me a tour' and I'll show you around."],
+ [["who are you","your name","are you ai","are you a robot"],
+  "I'm the Cyber Guardian, CyberShield's built-in companion. By default I answer from knowledge written into this site plus free public tools like weather and jokes — no account and no API key. If you add your own AI key in my settings, general questions can go to that provider instead; I'll always label which mode answered."],
+ [["hello","hi there","hey guardian","namaste","good morning","good afternoon","good evening"],
+  "Namaste! Great to see you. Ask me about phishing, passwords or scams, say 'open quiz' to test yourself, or 'weather in Kathmandu' for a quick forecast."],
+ [["thank","dhanyabad","great job","well done"],
+  "Any time. Stay curious, stay shielded — and teach one person today what you learned. That's how the shield grows."],
+ [["bye","goodbye","see you"],
+  "Goodbye for now. Keep your passwords long, your OTP secret, and your instincts sharp. I'll be here when you return."],
+ [["help","what can you do","commands","options","menu"],
+  "Here's what I can do. Safety answers: 'What is phishing?', 'How do I report a scam in Nepal?' Site commands: 'open learn', 'open quiz', 'open password checker', 'start daily challenge', 'how much XP do I have?' Free tools: 'weather in Pokhara', 'tell me a joke', 'define encryption', 'convert 100 dollars to rupees', 'who is Ada Lovelace?' I can also do simple maths and tell the time."]
+];
+var TIPS = [
+ "Never share an OTP, PIN or password — no bank or wallet will ever ask. Anyone who does is the scammer.",
+ "Urgency is the scammer's favourite tool. 'Account closes in one hour' means slow down, not hurry up.",
+ "Check the real domain before tapping a link. 'esewa-verify.xyz' is not eSewa.",
+ "Use a different password for email and banking. If one site leaks, attackers try that password everywhere else first.",
+ "Scanning a QR code sends money from you. Receiving a refund never needs a scan or PIN.",
+ "Turn on automatic updates — most malware uses holes that a free update already locked.",
+ "Agree on a family code word. A cloned voice can sound exactly like someone you love.",
+ "Back up photos and documents somewhere separate. Backups defeat ransomware.",
+ "A torch app doesn't need your contacts or microphone. Permissions must match the job.",
+ "If a prize needs a fee to claim it, it isn't a prize.",
+ "Before paying an online shop, search its name plus the word 'scam'.",
+ "Lock your phone with a PIN or fingerprint and turn on Find My Device."
+];
+function kbAnswer(q){
+  var best = null, bestScore = 0;
+  KB.forEach(function(entry){
+    var score = 0;
+    entry[0].forEach(function(k){
+      if(q.indexOf(k) !== -1) score += k.length;
+    });
+    if(score > bestScore){ bestScore = score; best = entry; }
+  });
+  return best ? { text: best[1], source: "Built-in CyberShield knowledge (no key)" } : null;
+}
+function lessonAnswer(q){
+  if(typeof ALL_LESSONS === "undefined") return null;
+  var words = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(function(w){ return w.length > 3; });
+  var best = null, bestScore = 0;
+  ALL_LESSONS.forEach(function(l){
+    var title = l.title.toLowerCase(), score = 0;
+    words.forEach(function(w){ if(title.indexOf(w) !== -1) score += 2; });
+    if(score > bestScore){ bestScore = score; best = l; }
+  });
+  if(best && bestScore >= 2){
+    return { text: best.what + " Key takeaway: " + best.takeaway +
+             " This is from the lesson '" + best.title + "' — say 'open learn' to read it fully.",
+             source: "CyberShield lesson: " + best.title };
+  }
+  return null;
+}
+
+/* ---------- free no-key public APIs ---------- */
+var WEATHER_CODES = {0:"clear sky",1:"mostly clear",2:"partly cloudy",3:"overcast",
+  45:"foggy",48:"foggy",51:"light drizzle",53:"drizzle",55:"heavy drizzle",
+  61:"light rain",63:"rain",65:"heavy rain",66:"freezing rain",67:"freezing rain",
+  71:"light snow",73:"snow",75:"heavy snow",77:"snow grains",80:"light showers",
+  81:"showers",82:"violent showers",85:"snow showers",86:"snow showers",
+  95:"a thunderstorm",96:"a thunderstorm with hail",99:"a thunderstorm with hail"};
+function weatherAnswer(city){
+  var name = city || "Kathmandu";
+  return fetchJson("https://geocoding-api.open-meteo.com/v1/search?name=" +
+      encodeURIComponent(name) + "&count=1&language=en&format=json")
+    .then(function(geo){
+      if(!geo.results || !geo.results.length)
+        return { text:"I couldn't find a place called '" + name + "'. Try a city name like Kathmandu, Pokhara or Biratnagar.",
+                 source:"Source: Open-Meteo geocoding (free, no key)" };
+      var place = geo.results[0];
+      var url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.latitude +
+        "&longitude=" + place.longitude +
+        "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m" +
+        "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+        "&timezone=auto&forecast_days=1";
+      return fetchJson(url).then(function(f){
+        var c = f.current || {}, d = f.daily || {};
+        var cond = WEATHER_CODES[c.weather_code] || "changeable conditions";
+        var text = "In " + place.name + (place.country ? ", " + place.country : "") +
+          " it's " + Math.round(c.temperature_2m) + "°C with " + cond +
+          ", humidity " + Math.round(c.relative_humidity_2m) + "% and wind " +
+          Math.round(c.wind_speed_10m) + " km/h.";
+        if(d.temperature_2m_max && d.temperature_2m_max.length){
+          text += " Today: high " + Math.round(d.temperature_2m_max[0]) + "°C, low " +
+            Math.round(d.temperature_2m_min[0]) + "°C";
+          if(d.precipitation_probability_max && d.precipitation_probability_max[0] != null)
+            text += ", rain chance " + d.precipitation_probability_max[0] + "%";
+          text += ".";
+        }
+        return { text:text, source:"Source: Open-Meteo weather (free, no key)" };
+      });
+    })
+    .catch(function(){ return unreachable("the Open-Meteo weather service"); });
+}
+function jokeAnswer(){
+  return fetchJson("https://v2.jokeapi.dev/joke/Any?safe-mode")
+    .then(function(j){
+      if(j.error) throw new Error("jokeapi error");
+      var text = j.type === "twopart" ? (j.setup + " … " + j.delivery) : j.joke;
+      if(!text) throw new Error("empty joke");
+      return { text:text, source:"Source: JokeAPI, safe mode (free, no key)" };
+    })
+    .catch(function(){
+      return fetchJson("https://official-joke-api.appspot.com/random_joke")
+        .then(function(j){
+          return { text:j.setup + " … " + j.punchline,
+                   source:"Source: Official Joke API (free, no key)" };
+        })
+        .catch(function(){ return unreachable("the joke services"); });
+    });
+}
+function adviceAnswer(){
+  return fetchJson("https://api.adviceslip.com/advice?t=" + Date.now())
+    .then(function(j){
+      if(!j.slip || !j.slip.advice) throw new Error("empty advice");
+      return { text:j.slip.advice, source:"Source: Advice Slip (free, no key)" };
+    })
+    .catch(function(){ return unreachable("the Advice Slip service"); });
+}
+function catFactAnswer(){
+  return fetchJson("https://catfact.ninja/fact")
+    .then(function(j){
+      if(!j.fact) throw new Error("empty fact");
+      return { text:j.fact, source:"Source: Cat Facts (free, no key)" };
+    })
+    .catch(function(){ return unreachable("the Cat Facts service"); });
+}
+function dogFactAnswer(){
+  return fetchJson("https://dogapi.dog/api/v2/facts?limit=1")
+    .then(function(j){
+      var body = j.data && j.data[0] && j.data[0].attributes && j.data[0].attributes.body;
+      if(!body) throw new Error("empty fact");
+      return { text:body, source:"Source: Dog API (free, no key)" };
+    })
+    .catch(function(){ return unreachable("the Dog API service"); });
+}
+function dictionaryAnswer(word){
+  return fetchJson("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word))
+    .then(function(j){
+      var entry = j && j[0];
+      var meaning = entry && entry.meanings && entry.meanings[0];
+      var def = meaning && meaning.definitions && meaning.definitions[0];
+      if(!def) throw new Error("no definition");
+      var text = "'" + word + "'" + (meaning.partOfSpeech ? " (" + meaning.partOfSpeech + ")" : "") +
+        " means: " + def.definition;
+      if(def.example) text += " Example: " + def.example;
+      return { text:text, source:"Source: Free Dictionary API (free, no key)" };
+    })
+    .catch(function(err){
+      if(err && /HTTP 404/.test(err.message))
+        return { text:"I couldn't find '" + word + "' in the dictionary. Check the spelling, or ask me to search Wikipedia instead.",
+                 source:"Source: Free Dictionary API (free, no key)" };
+      return unreachable("the dictionary service");
+    });
+}
+function wikiAnswer(topic){
+  var clean = topic.replace(/[?.!]+$/g, "").trim();
+  if(!clean) return Promise.resolve({ text:"What should I look up on Wikipedia?",
+                                       source:"Built-in CyberShield knowledge (no key)" });
+  function summary(title){
+    return fetchJson("https://en.wikipedia.org/api/rest_v1/page/summary/" +
+      encodeURIComponent(title.replace(/\s+/g, "_")));
+  }
+  return summary(clean)
+    .catch(function(){
+      return fetchJson("https://en.wikipedia.org/w/api.php?action=opensearch&search=" +
+          encodeURIComponent(clean) + "&limit=1&namespace=0&format=json&origin=*")
+        .then(function(j){
+          var title = j && j[1] && j[1][0];
+          if(!title) throw new Error("no wiki result");
+          return summary(title);
+        });
+    })
+    .then(function(j){
+      if(!j.extract) throw new Error("empty extract");
+      var text = j.extract;
+      if(text.length > 720){
+        var cut = text.slice(0, 720);
+        var lastDot = cut.lastIndexOf(". ");
+        text = (lastDot > 200 ? cut.slice(0, lastDot + 1) : cut) + " (Shortened — full article on Wikipedia.)";
+      }
+      return { text:text, source:"Source: Wikipedia — " + (j.title || clean) + " (free, no key)" };
+    })
+    .catch(function(){
+      return { text:"I couldn't find a Wikipedia summary for '" + clean + "' — it may be offline, or the topic needs different words. Try 'who is' plus a person's name, or ask me a safety question.",
+               source:"Source: Wikipedia (unreachable or no match)" };
+    });
+}
+var CURRENCY = { dollar:"USD", dollars:"USD", usd:"USD", rupee:"NPR", rupees:"NPR", npr:"NPR",
+  inr:"INR", euro:"EUR", euros:"EUR", eur:"EUR", pound:"GBP", pounds:"GBP", gbp:"GBP",
+  yen:"JPY", jpy:"JPY", dirham:"AED", dirhams:"AED", aed:"AED", riyal:"QAR", qar:"QAR",
+  won:"KRW", krw:"KRW", aud:"AUD", cad:"CAD", yuan:"CNY", cny:"CNY" };
+function currencyAnswer(amount, fromWord, toWord){
+  var from = CURRENCY[fromWord], to = CURRENCY[toWord];
+  if(!from || !to) return Promise.resolve({
+    text:"I can convert USD, NPR, INR, EUR, GBP, JPY, AED, QAR, KRW, AUD, CAD and CNY. Try: 'convert 100 dollars to rupees'.",
+    source:"Built-in CyberShield knowledge (no key)" });
+  return fetchJson("https://open.er-api.com/v6/latest/" + from)
+    .then(function(j){
+      var rate = j && j.rates && j.rates[to];
+      if(!rate) throw new Error("no rate");
+      var converted = amount * rate;
+      var shown = converted >= 100 ? Math.round(converted).toLocaleString("en-US")
+                                   : converted.toFixed(2);
+      return { text: amount.toLocaleString("en-US") + " " + from + " is about " + shown + " " + to +
+               " (1 " + from + " = " + rate + " " + to + "). Rates change daily — check your bank or wallet before a real exchange.",
+               source:"Source: open.er-api.com exchange rates (free, no key)" };
+    })
+    .catch(function(){ return unreachable("the exchange-rate service"); });
+}
+
+/* ---------- optional AI with the visitor's OWN key ---------- */
+var AI_SYSTEM = "You are the Cyber Guardian, the friendly voice assistant inside CyberShield, " +
+  "a cybersecurity education website for learners in Nepal and beyond. Answer helpfully and " +
+  "concisely (under 120 words, plain text, no markdown, since replies are spoken aloud). " +
+  "Focus on digital safety when relevant. Never ask for or accept passwords, OTPs, PINs or " +
+  "banking details; if the user shares any, tell them to change it immediately. For emergencies " +
+  "or money loss, advise contacting their bank/wallet and the Nepal Police Cyber Bureau. " +
+  "If you don't know something, say so plainly.";
+function aiErrorText(status, provider){
+  if(status === 401 || status === 403)
+    return provider + " rejected the key (HTTP " + status + "). Check the key is correct and active, then test again.";
+  if(status === 429)
+    return provider + " says the free rate limit is reached (HTTP 429). Wait a bit and try again.";
+  if(status === 400)
+    return provider + " couldn't accept that request (HTTP 400). The key may be for a different provider — check the provider setting.";
+  return provider + " returned HTTP " + status + ".";
+}
+function aiFetch(url, opts){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  if(ctrl) opts.signal = ctrl.signal;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  return fetch(url, opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.json().catch(function(){ return {}; }).then(function(body){
+      return { ok:res.ok, status:res.status, body:body };
+    });
+  }, function(err){
+    if(timer) clearTimeout(timer);
+    throw err;
+  });
+}
+function aiAsk(question){
+  var provider = prefs.aiProvider, key = prefs.aiKey;
+  var label = provider === "gemini" ? "Google Gemini" : "Groq";
+  var req;
+  if(provider === "gemini"){
+    var contents = history.map(function(h){
+      return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
+    });
+    contents.push({ role:"user", parts:[{ text:question }] });
+    req = aiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+      body: JSON.stringify({
+        system_instruction:{ parts:[{ text:AI_SYSTEM }] },
+        contents:contents,
+        generationConfig:{ maxOutputTokens:500, temperature:0.6 }
+      })
+    }).then(function(r){
+      if(!r.ok) throw new Error(aiErrorText(r.status, label));
+      var cand = r.body.candidates && r.body.candidates[0];
+      var parts = cand && cand.content && cand.content.parts;
+      var text = parts ? parts.map(function(p){ return p.text || ""; }).join("").trim() : "";
+      if(!text) throw new Error(label + " returned an empty answer.");
+      return text;
+    });
+  } else {
+    var messages = [{ role:"system", content:AI_SYSTEM }].concat(
+      history.map(function(h){ return { role:h.role, content:h.text }; }),
+      [{ role:"user", content:question }]);
+    req = aiFetch("https://api.groq.com/openai/v1/chat/completions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
+      body: JSON.stringify({ model:"llama-3.3-70b-versatile", messages:messages,
+                             temperature:0.6, max_tokens:500 })
+    }).then(function(r){
+      if(!r.ok) throw new Error(aiErrorText(r.status, label));
+      var choice = r.body.choices && r.body.choices[0];
+      var text = choice && choice.message && choice.message.content;
+      if(!text) throw new Error(label + " returned an empty answer.");
+      return text.trim();
+    });
+  }
+  return req.then(function(text){
+    history.push({ role:"user", text:question }, { role:"assistant", text:text });
+    if(history.length > 8) history = history.slice(-8);
+    return { text:text, source:"Answered by " + label + " using your own key" };
+  }).catch(function(err){
+    var why = err && err.name === "AbortError"
+      ? label + " took too long to answer."
+      : (err && err.message ? err.message
+         : "Couldn't reach " + label + " (network or browser blocked the request).");
+    return { text: why + " Falling back to built-in mode — ask me a safety question, or check your key in Voice & AI settings.",
+             source:"AI mode error — built-in fallback", aiFailed:true };
+  });
+}
+function aiTest(){
+  var provider = prefs.aiProvider;
+  var key = el("vaKey").value.trim() || prefs.aiKey;
+  var label = provider === "gemini" ? "Google Gemini" : "Groq";
+  var status = el("vaAiStatus");
+  if(!key){
+    status.className = "err";
+    status.textContent = "Paste a key first, then test it.";
+    return;
+  }
+  status.className = "";
+  status.textContent = "Testing your " + label + " key…";
+  var req = provider === "gemini"
+    ? aiFetch("https://generativelanguage.googleapis.com/v1beta/models",
+        { headers:{ "x-goog-api-key":key } })
+    : aiFetch("https://api.groq.com/openai/v1/models",
+        { headers:{ "Authorization":"Bearer " + key } });
+  req.then(function(r){
+    if(r.ok){
+      status.className = "ok";
+      status.textContent = "✓ Key works — " + label + " accepted it. Save it and turn on AI answers when you're ready.";
+    } else {
+      status.className = "err";
+      status.textContent = "✕ " + aiErrorText(r.status, label);
+    }
+  }).catch(function(){
+    status.className = "err";
+    status.textContent = "✕ Couldn't reach " + label + " to test the key (offline, or the browser blocked it). The key may still be fine — try again when connected.";
+  });
+}
+function updateModeLabel(){
+  var label = el("vaModeLabel");
+  if(prefs.aiOn && prefs.aiKey)
+    label.textContent = "AI on · " + (prefs.aiProvider === "gemini" ? "Gemini" : "Groq") + " (your key) + built-in";
+  else if(prefs.aiKey)
+    label.textContent = "Built-in + free tools · AI key saved, off";
+  else
+    label.textContent = "Built-in + free tools · no key needed";
+}
+
+/* ---------- commands + brain router ---------- */
+function openSimTab(tab, spokenName){
+  simState.tab = tab;
+  if(parseRoute().view === "simulations"){
+    document.querySelectorAll("[data-tab]").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-tab") === tab);
+    });
+    renderSimPanel();
+  } else {
+    go("simulations");
+  }
+  return { text:"Opening the " + spokenName + ".", source:"Site command" };
+}
+function navAnswer(q){
+  var wantsNav = /\b(open|go to|goto|show|start|take me|launch|play|try|visit)\b/.test(q) || q.split(/\s+/).length <= 3;
+  if(!wantsNav) return null;
+  if(/password (checker|check|strength|tool)/.test(q)) return openSimTab("password", "Password Checker — it runs only in your browser, and never type a real password you use elsewhere");
+  if(/phishing (simulator|simulation|game|practice)/.test(q)) return openSimTab("phishing", "Phishing Simulator — judge each message: safe or scam?");
+  if(/scam (simulator|simulation|story|stories|game)/.test(q)) return openSimTab("scam", "Scam Simulator — choose what you would really do");
+  if(/assessment|safety score|self check/.test(q)) return openSimTab("assessment", "Safety Assessment — fourteen honest questions about your habits");
+  if(/daily/.test(q)) return openSimTab("daily", "Daily Challenge — one question a day keeps your instincts sharp");
+  if(/simulat|safety tools|tools/.test(q)){ go("simulations");
+    return { text:"Opening Safety Tools — phishing and scam simulators, password checker, assessment and the daily challenge.", source:"Site command" }; }
+  if(/quiz/.test(q)){ go("quiz");
+    return { text:"Opening the Quiz Center. Ten questions, instant explanations. Good luck!", source:"Site command" }; }
+  if(/threat/.test(q)){ go("threats");
+    return { text:"Opening the Threat Library — search any threat and see its warning signs.", source:"Site command" }; }
+  if(/dashboard|my progress page|badges/.test(q)){ go("dashboard");
+    return { text:"Opening your Dashboard — XP, level, badges and streak, saved only on this device.", source:"Site command" }; }
+  if(/resources|safety page|emergency|checklist|golden rules/.test(q)){ go("safety");
+    return { text:"Opening Resources & Help — checklist, golden rules and emergency guides, including reporting cybercrime in Nepal.", source:"Site command" }; }
+  if(/about|faq/.test(q)){ go("about");
+    return { text:"Opening About & FAQ.", source:"Site command" }; }
+  if(/tour|guide me|show me around/.test(q)){
+    return { text:"Here's the tour: Learn has 61 lessons, Safety Tools let you practise against phishing and scams, the Quiz Center tests you, Resources holds emergency guides, and your Dashboard tracks XP. Say 'open learn' to begin, or tap me and choose Guide me for the step-by-step tour.",
+             source:"Built-in CyberShield knowledge (no key)" };
+  }
+  if(/lesson/.test(q) && typeof ALL_LESSONS !== "undefined"){
+    var words = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/)
+      .filter(function(w){ return w.length > 3 && ["open","lesson","lessons","show","start","take"].indexOf(w) === -1; });
+    var best = null, bestScore = 0;
+    ALL_LESSONS.forEach(function(l){
+      var score = 0, title = l.title.toLowerCase();
+      words.forEach(function(w){ if(title.indexOf(w) !== -1) score++; });
+      if(score > bestScore){ bestScore = score; best = l; }
+    });
+    if(best){ go("lesson/" + best.id);
+      return { text:"Opening the lesson '" + best.title + "'.", source:"Site command" }; }
+  }
+  if(/\blearn\b|lessons|courses|study/.test(q)){ go("learn");
+    return { text:"Opening the Learn Center — 61 lessons in 8 topics. Phishing and passwords are a great start.", source:"Site command" }; }
+  if(/\bhome\b|overview|main page|start page/.test(q)){ go("home");
+    return { text:"Going to the Overview page.", source:"Site command" }; }
+  return null;
+}
+function xpAnswer(){
+  var done = profile.completed.length, total = ALL_LESSONS.length;
+  var next = ALL_LESSONS.filter(function(l){ return profile.completed.indexOf(l.id) === -1; })[0];
+  var text = "You have " + profile.xp + " XP, which is Level " + levelOf(profile.xp) +
+    ", with " + done + " of " + total + " lessons complete";
+  if(profile.streak) text += " and a " + profile.streak + "-day streak";
+  text += ".";
+  if(next) text += " Next up, I recommend: " + next.title + ".";
+  else text += " Every lesson complete — Shield Legend status!";
+  return { text:text, source:"Your progress on this device" };
+}
+function mathAnswer(q){
+  var expr = q.replace(/what is|calculate|how much is|equals|\?/g, " ")
+    .replace(/\bplus\b/g, "+").replace(/\bminus\b/g, "-")
+    .replace(/\b(times|multiplied by)\b/g, "*").replace(/\b(divided by|over)\b/g, "/")
+    .replace(/(\d)\s*x\s*(\d)/g, "$1*$2").trim();
+  var m = expr.match(/^(-?[\d.]+)\s*([+\-*/%])\s*(-?[\d.]+)$/);
+  if(!m) return null;
+  var a = parseFloat(m[1]), b = parseFloat(m[3]), op = m[2], r;
+  if((op === "/" || op === "%") && b === 0)
+    return { text:"Dividing by zero is undefined — even for a Guardian.", source:"Built-in calculator" };
+  r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? a / b : a % b;
+  var shown = Math.round(r * 10000) / 10000;
+  var opWord = { "+":"plus", "-":"minus", "*":"times", "/":"divided by", "%":"mod" }[op];
+  return { text:a + " " + opWord + " " + b + " equals " + shown + ".", source:"Built-in calculator" };
+}
+function brain(rawQuery){
+  var q = " " + rawQuery.toLowerCase().trim().replace(/\s+/g, " ") + " ";
+  var m;
+  if(/^\s*(stop|be quiet|shut up|silence|pause)\s*[.!]?\s*$/.test(q))
+    return Promise.resolve({ text:"Okay, stopping.", source:"Site command", silent:true });
+  if(/\b(xp|experience points|my level|my progress|how many lessons|lessons (have i|did i)|my streak|my score)\b/.test(q))
+    return Promise.resolve(xpAnswer());
+  if(/\b(what time|current time|time is it|what('s| is) the date|today's date|what day is)\b/.test(q)){
+    var now = new Date();
+    return Promise.resolve({
+      text:"It's " + now.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) +
+           " on " + now.toLocaleDateString([], { weekday:"long", year:"numeric", month:"long", day:"numeric" }) + ".",
+      source:"Your device clock" });
+  }
+  var nav = navAnswer(q.trim());
+  if(nav) return Promise.resolve(nav);
+  if(/safety tip|security tip|give me a tip|another tip/.test(q))
+    return Promise.resolve({ text:TIPS[Math.floor(Math.random() * TIPS.length)],
+                             source:"Built-in CyberShield knowledge (no key)" });
+  if(/\bweather\b|\btemperature\b|will it rain|how hot|how cold/.test(q)){
+    m = q.match(/\b(?:in|at|for)\s+([a-z][a-z\s-]*?)(?:\?|\.| today| tomorrow| now|$)/);
+    var city = m ? m[1].trim().replace(/\b(today|tomorrow|now|please)\b/g, "").trim() : "";
+    return weatherAnswer(city || "Kathmandu");
+  }
+  if(/\bjoke\b|make me laugh|funny/.test(q)) return jokeAnswer();
+  if(/cat fact|about cats/.test(q)) return catFactAnswer();
+  if(/dog fact|about dogs/.test(q)) return dogFactAnswer();
+  if(/\badvice\b|motivat|inspire me|quote/.test(q)) return adviceAnswer();
+  m = q.match(/(?:define|meaning of|what does)\s+([a-z][a-z-]*)/);
+  if(m) return dictionaryAnswer(m[1]);
+  m = q.match(/([\d][\d,.]*)\s*(dollars?|rupees?|euros?|pounds?|yen|dirhams?|usd|npr|inr|eur|gbp|jpy|aed|qar|krw|aud|cad|cny|won|yuan|riyal)\s+(?:to|in|into)\s+(dollars?|rupees?|euros?|pounds?|yen|dirhams?|usd|npr|inr|eur|gbp|jpy|aed|qar|krw|aud|cad|cny|won|yuan|riyal)/);
+  if(m) return currencyAnswer(parseFloat(m[1].replace(/,/g, "")), m[2], m[3]);
+  var math = mathAnswer(q.trim());
+  if(math) return Promise.resolve(math);
+  var kb = kbAnswer(q);
+  if(kb) return Promise.resolve(kb);
+  var lesson = lessonAnswer(q);
+  if(lesson) return Promise.resolve(lesson);
+  if(prefs.aiOn && prefs.aiKey) return aiAsk(rawQuery.trim());
+  m = q.match(/(?:who is|who was|what is|what was|tell me about|wikipedia|search for|look up)\s+(.+)/);
+  if(m) return wikiAnswer(m[1]);
+  return Promise.resolve({
+    text:"I don't have a built-in answer for that yet. Try a safety question like 'What is phishing?', a command like 'open quiz', or a free tool like 'weather in Pokhara', 'define encryption' or 'who is Ada Lovelace?'." +
+         (prefs.aiKey ? "" : " For general AI answers, you can add your own free Groq or Gemini key in Voice & AI settings."),
+    source:"Built-in mode — no match" });
+}
+function handleQuery(raw, typed){
+  var query = (raw || "").trim();
+  if(!query) return;
+  showUser(query, typed);
+  var seq = ++requestSeq;
+  setStatus("Thinking…");
+  react("thinking");
+  brain(query).then(function(answer){
+    if(seq !== requestSeq) return; /* a newer question took over */
+    showReply(answer.text, answer.source);
+    setStatus(SR ? "Tap the mic to ask another, or type below."
+                 : "Type another question below.");
+    react("idle");
+    if(!answer.silent) speak(answer.text);
+  }).catch(function(){
+    if(seq !== requestSeq) return;
+    showReply("Something went wrong while answering. Please try again — typing works even if voice doesn't.",
+              "Built-in mode");
+    setStatus("Tap the mic and ask me something.");
+    react("idle");
+  });
+}
+
+/* ---------- panel open/close + settings wiring ---------- */
+function open(){
+  if(typeof Guardian !== "undefined" && Guardian.openVoicePanel) Guardian.openVoicePanel();
+  else el("guardianVoice").classList.add("show");
+  updateModeLabel();
+  if(!SR)
+    setStatus("Voice input isn't supported in this browser (Firefox doesn't offer it) — but typing, spoken replies and every tool below still work.");
+  react("listening");
+  setTimeout(function(){ if(!listening && !speaking) react("idle"); }, 1600);
+}
+function stopAll(){
+  stopListening();
+  stopSpeaking();
+  waveOn(false);
+}
+function syncSettingsUi(){
+  el("vaLang").value = prefs.lang;
+  el("vaRate").value = prefs.rate;
+  el("vaRateVal").textContent = Number(prefs.rate).toFixed(1) + "×";
+  el("vaProvider").value = prefs.aiProvider;
+  el("vaKey").value = prefs.aiKey || "";
+  el("vaAiSwitch").setAttribute("aria-checked", prefs.aiOn ? "true" : "false");
+  var sound = el("vaSound");
+  sound.setAttribute("aria-pressed", prefs.sound ? "true" : "false");
+  sound.textContent = prefs.sound ? "🔊 Sound on" : "🔇 Sound off";
+  if(!SR) el("vaMic").classList.add("unsupported");
+  updateModeLabel();
+}
+function init(){
+  var panel = el("guardianVoice");
+  if(!panel) return;
+  syncSettingsUi();
+  populateVoices();
+  if(ttsOk && window.speechSynthesis.onvoiceschanged !== undefined)
+    window.speechSynthesis.onvoiceschanged = populateVoices;
+
+  el("vaMic").addEventListener("click", function(){
+    if(listening){ stopListening(); setStatus("Stopped listening. Tap the mic to try again."); }
+    else startListening();
+  });
+  el("vaStop").addEventListener("click", function(){
+    stopAll();
+    setStatus("Stopped. Tap the mic when you're ready.");
+  });
+  el("vaSound").addEventListener("click", function(){
+    prefs.sound = !prefs.sound;
+    savePrefs(); syncSettingsUi();
+    if(!prefs.sound) stopSpeaking();
+    else speak("Sound on. I'll read my replies aloud.");
+  });
+  el("vaSettingsBtn").addEventListener("click", function(){
+    var box = el("vaSettings");
+    box.hidden = !box.hidden;
+    this.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  });
+  el("vaForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = el("vaInput");
+    var q = input.value.trim();
+    if(!q) return;
+    input.value = "";
+    stopListening();
+    handleQuery(q, true);
+  });
+  el("vaChips").addEventListener("click", function(ev){
+    var chip = ev.target.closest ? ev.target.closest(".va-chip") : null;
+    if(chip) handleQuery(chip.textContent.trim(), true);
+  });
+  el("vaLang").addEventListener("change", function(){
+    prefs.lang = this.value; savePrefs(); populateVoices();
+    setStatus("Listening language set to " + this.options[this.selectedIndex].text +
+              ". Note: spoken replies use a matching device voice if one is installed.");
+  });
+  el("vaVoice").addEventListener("change", function(){
+    prefs.voiceURI = this.value; savePrefs();
+    if(prefs.sound) speak("Hello! This is my new voice.");
+  });
+  el("vaRate").addEventListener("input", function(){
+    prefs.rate = parseFloat(this.value);
+    el("vaRateVal").textContent = prefs.rate.toFixed(1) + "×";
+    savePrefs();
+  });
+  el("vaProvider").addEventListener("change", function(){
+    prefs.aiProvider = this.value; savePrefs(); updateModeLabel();
+    el("vaAiStatus").className = "";
+    el("vaAiStatus").textContent = "Provider set to " +
+      (prefs.aiProvider === "gemini" ? "Google Gemini" : "Groq") +
+      ". Paste that provider's key, test it, then save.";
+  });
+  el("vaKeySave").addEventListener("click", function(){
+    var key = el("vaKey").value.trim();
+    var status = el("vaAiStatus");
+    if(!key){
+      status.className = "err";
+      status.textContent = "Paste your key first — there's nothing to save yet.";
+      return;
+    }
+    prefs.aiKey = key;
+    savePrefs(); updateModeLabel();
+    status.className = "ok";
+    status.textContent = "✓ Key saved in this browser only. Turn on 'AI answers' below to use it, or Test key to verify it.";
+  });
+  el("vaKeyRemove").addEventListener("click", function(){
+    prefs.aiKey = ""; prefs.aiOn = false;
+    el("vaKey").value = "";
+    history = [];
+    savePrefs(); syncSettingsUi();
+    var status = el("vaAiStatus");
+    status.className = "ok";
+    status.textContent = "✓ Key removed from this browser. I'm back to built-in + free tools mode.";
+  });
+  el("vaKeyTest").addEventListener("click", aiTest);
+  el("vaAiSwitch").addEventListener("click", function(){
+    var status = el("vaAiStatus");
+    if(!prefs.aiOn && !prefs.aiKey){
+      status.className = "err";
+      status.textContent = "Save your own free key first — AI answers need one. Built-in mode keeps working without it.";
+      return;
+    }
+    prefs.aiOn = !prefs.aiOn;
+    savePrefs(); syncSettingsUi();
+    status.className = "ok";
+    status.textContent = prefs.aiOn
+      ? "✓ AI answers on. General questions now go to " +
+        (prefs.aiProvider === "gemini" ? "Google Gemini" : "Groq") +
+        " with your key; safety answers and commands stay built-in."
+      : "AI answers off. Built-in + free tools mode.";
+  });
+
+  var navBtn = el("voiceNavBtn");
+  if(navBtn) navBtn.addEventListener("click", open);
+  var menuBtn = el("gMenuVoice");
+  if(menuBtn) menuBtn.addEventListener("click", open);
+
+  /* Closing the panel (✕, Escape, Guardian menu…) always stops mic + voice. */
+  panel.querySelector("[data-g-close]").addEventListener("click", stopAll);
+  if("MutationObserver" in window){
+    new MutationObserver(function(){
+      if(!panel.classList.contains("show")) stopAll();
+    }).observe(panel, { attributes:true, attributeFilter:["class"] });
+  }
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") stopAll();
+  });
+}
+return { init:init, open:open, ask:function(q){ handleQuery(q, true); } };
 })();
 
 /* ---------- boot ---------- */
 saveProfile();
 checkAchievements();
 Guardian.init();
+try{ VoiceAssistant.init(); }catch(e){ if(window.console) console.warn("Voice assistant unavailable:", e); }
 render();
 </script>
 </body>
