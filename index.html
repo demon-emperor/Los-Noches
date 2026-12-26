@@ -1916,6 +1916,412 @@ html.low-power .hero::before,html.low-power .globe-stage::before,html.low-power 
 html.low-power footer::after{animation:none}
 html.intro-open .hero::before,html.intro-open footer::after{animation-play-state:paused}
 
+/* ============================================================
+   NEON GUARDIAN — reference-inspired CyberShield identity
+   Deep navy, electric blue / violet / cyan, glass + glow.
+   Neo-Himalayan prayer flags, mandala and ridge stay as
+   subtle secondary accents. Transform/opacity motion only.
+   ============================================================ */
+:root{
+  --bg:#030816; --bg2:#06102a; --deep:#01040f;
+  --panel:rgba(8,18,44,.78); --panel2:rgba(11,25,58,.88);
+  --line:rgba(96,165,250,.24); --line2:rgba(34,211,238,.52);
+  --ink:#f4f8ff; --muted:#b9c9e8; --faint:#93a9cf;
+  --cyan:#22d3ee; --blue:#3b82f6; --violet:#8b5cf6;
+  --neon-grad:linear-gradient(92deg,#c084fc 0%,#818cf8 38%,#38bdf8 72%,#22d3ee 100%);
+  --panel-grad:linear-gradient(160deg,rgba(13,29,68,.88),rgba(4,11,30,.94));
+  --glow:0 18px 44px rgba(0,0,0,.42),0 0 0 1px rgba(56,189,248,.10),0 0 30px rgba(59,130,246,.10);
+}
+body{background:
+  radial-gradient(980px 560px at 88% -8%,rgba(59,130,246,.20),transparent 62%),
+  radial-gradient(820px 520px at -12% 30%,rgba(139,92,246,.16),transparent 62%),
+  radial-gradient(760px 520px at 55% 112%,rgba(34,211,238,.10),transparent 62%),var(--bg)}
+.wrap{max-width:1240px}
+.grad{background:var(--neon-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bg-wash{background:
+  radial-gradient(980px 560px at 88% -8%,rgba(59,130,246,.22),transparent 62%),
+  radial-gradient(820px 520px at -12% 30%,rgba(139,92,246,.17),transparent 62%),
+  radial-gradient(760px 520px at 55% 112%,rgba(34,211,238,.10),transparent 62%),var(--bg)}
+.bg-grid{opacity:.24;background-image:
+  linear-gradient(rgba(56,189,248,.055) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(56,189,248,.055) 1px,transparent 1px),
+  radial-gradient(rgba(34,211,238,.16) 1px,transparent 1.4px);
+  background-size:46px 46px,46px 46px,92px 92px}
+::selection{background:#22d3ee;color:#020617}
+:focus-visible{outline:2px solid #67e8f9;outline-offset:3px;box-shadow:0 0 0 5px rgba(139,92,246,.22)}
+
+/* ---- glass pill navigation ---- */
+nav{position:sticky;top:0;z-index:90;background:transparent;border-bottom:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;padding:12px 18px 0}
+nav::after{left:50%;right:auto;bottom:-3px;width:min(1080px,calc(100% - 110px));height:3px;
+  transform:translateX(-50%);border-radius:999px;opacity:.5;box-shadow:0 0 14px rgba(34,211,238,.35)}
+.nav-in{max-width:1240px;padding:8px 10px 8px 18px;gap:14px;border:1px solid rgba(56,189,248,.30);
+  border-radius:999px;background:linear-gradient(92deg,rgba(9,17,42,.90),rgba(4,10,30,.84) 55%,rgba(17,12,48,.88));
+  box-shadow:0 18px 48px rgba(0,0,0,.46),0 0 30px rgba(59,130,246,.16),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+nav.scrolled .nav-in{padding-top:7px;padding-bottom:7px}
+.brand{gap:12px;font-size:20px}
+.brand-name{color:#fff;letter-spacing:-.02em}
+.brand-name em{font-style:normal;background:linear-gradient(92deg,#a78bfa,#38bdf8 65%,#22d3ee);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{color:#7dd3fc;font-size:8.5px;letter-spacing:.24em}
+.logo-shield{filter:drop-shadow(0 0 10px rgba(139,92,246,.65)) drop-shadow(0 0 16px rgba(34,211,238,.35))}
+.nav-links{gap:3px}
+.nav-links a{border:1px solid transparent;border-radius:999px;padding:10px 15px;color:#c3d2ef;font-weight:600}
+.nav-links a::after{display:none}
+.nav-links a:hover{color:#fff;background:rgba(59,130,246,.13);border-color:rgba(56,189,248,.22)}
+.nav-links a.active{color:#fff;background:linear-gradient(92deg,rgba(139,92,246,.34),rgba(14,165,233,.24));
+  border-color:rgba(103,232,249,.58);box-shadow:0 0 18px rgba(56,189,248,.24),inset 0 1px 0 rgba(255,255,255,.14)}
+.voice-nav-btn{border-color:rgba(56,189,248,.42);background:rgba(8,25,58,.72);color:#e0f2fe;min-height:44px}
+.voice-nav-btn:hover{background:linear-gradient(92deg,rgba(124,58,237,.42),rgba(14,165,233,.34));color:#fff}
+.xp-chip{min-height:44px;border-color:rgba(240,180,41,.42);color:#fcd34d;
+  background:linear-gradient(160deg,rgba(240,180,41,.14),rgba(11,25,58,.88))}
+.help-cta{min-height:44px;padding:10px 20px;border:1px solid rgba(103,232,249,.55)!important;
+  background:linear-gradient(92deg,#c084fc,#818cf8 48%,#22d3ee)!important;color:#020617!important;
+  font-weight:800;box-shadow:0 0 22px rgba(139,92,246,.34),inset 0 1px 0 rgba(255,255,255,.28)}
+.help-cta:hover{filter:brightness(1.1)}
+.burger{border-radius:999px;background:rgba(8,25,58,.82);border-color:rgba(56,189,248,.38)}
+.mobile-menu{max-width:1240px;margin:9px auto 0;border:1px solid rgba(56,189,248,.28);border-radius:24px;
+  background:linear-gradient(165deg,rgba(9,20,50,.98),rgba(3,8,24,.98));
+  box-shadow:0 22px 52px rgba(0,0,0,.5),0 0 28px rgba(59,130,246,.16)}
+.mobile-menu a{border:1px solid transparent;border-radius:14px;min-height:48px;display:flex;align-items:center}
+.mobile-menu a.active{color:#fff;background:linear-gradient(92deg,rgba(139,92,246,.30),rgba(14,165,233,.22));
+  border-color:rgba(103,232,249,.42)}
+@media(max-width:1120px){.voice-nav-label{display:none}.nav-links a{padding:10px 11px}}
+@media(max-width:1060px){.help-cta{display:inline-flex}}
+@media(max-width:760px){.help-cta{display:none}}
+@media(max-width:560px){.xp-chip{display:none}.brand small{display:block}}
+
+/* ---- buttons, chips, headings ---- */
+.btn{min-height:52px;padding:14px 27px;border-radius:999px;font-weight:800;letter-spacing:.005em}
+.btn-primary{background:linear-gradient(92deg,#c084fc,#818cf8 38%,#38bdf8 74%,#22d3ee);color:#020617;
+  border:1px solid rgba(255,255,255,.34);
+  box-shadow:0 12px 34px rgba(99,102,241,.38),0 0 26px rgba(34,211,238,.20),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-primary:hover{background:linear-gradient(92deg,#d8b4fe,#93c5fd 42%,#67e8f9);color:#020617;
+  box-shadow:0 16px 42px rgba(99,102,241,.46),0 0 34px rgba(34,211,238,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-ghost{background:rgba(4,12,32,.62);border:1px solid rgba(56,189,248,.52);color:#f0f9ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 18px rgba(14,165,233,.10)}
+.btn-ghost:hover{border-color:#67e8f9;background:rgba(14,50,96,.58);color:#fff}
+.btn-violet{background:linear-gradient(92deg,#7c3aed,#2563eb);color:#fff;border:1px solid rgba(167,139,250,.55)}
+.chip{background:rgba(7,18,44,.74);border-color:rgba(96,165,250,.30);color:#c3d2ef;min-height:44px}
+.chip:hover{color:#fff;border-color:rgba(103,232,249,.58)}
+.chip.on{background:linear-gradient(92deg,#7c3aed,#0284c7);color:#fff;border-color:#67e8f9;
+  box-shadow:0 8px 24px rgba(99,102,241,.34)}
+.pill{border-color:rgba(52,211,153,.42);background:rgba(4,32,30,.58);color:#bbf7d0}
+.sec-head h2,.page-head h1{font-style:italic;font-weight:800;letter-spacing:-.025em;color:#fff;
+  text-shadow:0 0 30px rgba(59,130,246,.18)}
+.sec-head .kicker{color:#7dd3fc}
+.sec-head .kicker::before{color:#020617;background:linear-gradient(135deg,#c084fc,#22d3ee);
+  box-shadow:0 0 18px rgba(56,189,248,.32)}
+.sec-head .kicker::after{background:linear-gradient(90deg,#8b5cf6,#22d3ee,transparent);opacity:.75}
+.page-head .kicker{color:#7dd3fc}
+.page-head::after{background:linear-gradient(90deg,#8b5cf6,#38bdf8,#22d3ee);box-shadow:0 0 18px rgba(56,189,248,.42)}
+section.alt{background:
+  radial-gradient(rgba(56,189,248,.065) 1.1px,transparent 1.3px) 0 0/28px 28px,
+  linear-gradient(180deg,rgba(8,18,46,.62),rgba(3,8,22,.18));
+  border-top:1px solid rgba(96,165,250,.16);border-bottom:1px solid rgba(96,165,250,.16)}
+
+/* ---- hero ---- */
+.hero{min-height:0;padding:30px 0 124px;overflow:hidden;
+  background:
+    radial-gradient(760px 500px at 78% 34%,rgba(37,99,235,.30),transparent 64%),
+    radial-gradient(620px 420px at 12% 18%,rgba(124,58,237,.20),transparent 64%),
+    linear-gradient(180deg,rgba(3,8,22,.08),rgba(3,8,22,.72) 88%)}
+.hero::before{top:-280px;right:-330px;width:660px;height:660px;opacity:.14}
+.hero::after{height:92px;opacity:.72}
+.hero-grid{grid-template-columns:minmax(0,1.02fr) minmax(460px,.98fr);gap:30px;
+  padding-top:10px;padding-bottom:22px;align-items:center}
+.hero-copy{position:relative;z-index:3}
+.hero-status{font-family:"Public Sans",system-ui,sans-serif;font-size:13.5px;font-weight:700;
+  letter-spacing:.02em;text-transform:none;padding:9px 15px;min-height:38px}
+.hero-status .dot{background:#22c55e;box-shadow:0 0 12px #22c55e}
+.dev-accent{color:rgba(240,180,41,.86);font-size:15px;margin-left:13px;text-shadow:0 0 16px rgba(240,180,41,.28)}
+.hero h1{font-size:clamp(50px,5.7vw,78px);line-height:.98;font-style:italic;font-weight:800;
+  letter-spacing:-.038em;margin:24px 0 20px;color:#fff;text-shadow:0 8px 38px rgba(37,99,235,.28)}
+.hero h1 .line{display:block}
+.hero h1 .hero-grad{background:linear-gradient(92deg,#c084fc 0%,#818cf8 36%,#38bdf8 70%,#22d3ee 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(99,102,241,.28))}
+.hero .sub{font-size:18.5px;line-height:1.62;color:#c7d7f5;max-width:570px}
+.hero .sub strong{color:#67e8f9;font-weight:800}
+.hero .cta-row{gap:14px;margin-top:30px}
+.hero .cta-row .btn{min-height:56px;padding:15px 29px;font-size:16px}
+.hero-stats{margin-top:32px;max-width:620px;border:1px solid rgba(56,189,248,.26);border-radius:18px;
+  background:linear-gradient(160deg,rgba(9,22,54,.72),rgba(3,10,28,.76));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 38px rgba(0,0,0,.30);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hstat{padding:15px 17px}
+.hstat+.hstat{border-left:1px solid rgba(96,165,250,.18)}
+.hstat b{font-size:28px}
+.hstat:nth-child(1) b{color:#7dd3fc}.hstat:nth-child(2) b{color:#c4b5fd}
+.hstat:nth-child(3) b{color:#67e8f9}.hstat:nth-child(4) b{color:#6ee7b7}
+.hstat>span{color:#a9bce0}
+.hero-trust{color:#9fb4d8}
+.hero-trust .tick{color:#34d399}
+.hero-visual{position:relative;z-index:2;min-height:515px;isolation:isolate}
+.hero-visual .globe-stage{position:absolute;left:-4%;top:2%;width:75%;max-width:455px;aspect-ratio:1;margin:0;z-index:1}
+.globe-glow{inset:5%;background:radial-gradient(circle,rgba(37,99,235,.46),rgba(124,58,237,.20) 52%,transparent 72%);
+  filter:blur(5px)}
+.globe-stage::before{opacity:.42}
+.globe-stage::after{border-color:rgba(56,189,248,.24);border-top-color:#67e8f9;border-right-color:rgba(167,139,250,.62)}
+.guardian-svg{position:absolute;right:-2%;bottom:1%;width:72%;max-width:420px;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 26px 46px rgba(37,99,235,.34)) drop-shadow(0 0 24px rgba(124,58,237,.22));
+  animation:guardianFloat 7s ease-in-out infinite}
+@keyframes guardianFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.shield-emblem{position:absolute;left:35%;bottom:7%;width:34%;max-width:205px;z-index:4;pointer-events:none;
+  filter:drop-shadow(0 0 24px rgba(34,211,238,.55)) drop-shadow(0 18px 34px rgba(37,99,235,.42));
+  animation:shieldPulse 4.8s ease-in-out infinite}
+@keyframes shieldPulse{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}
+.orbit-svg{position:absolute;left:17%;bottom:0;width:70%;z-index:2;pointer-events:none;opacity:.92}
+.orbit-svg .orbit-dash{animation:orbitDash 18s linear infinite}
+@keyframes orbitDash{to{stroke-dashoffset:-180}}
+.hero-panel{position:absolute;top:0;right:0;width:222px;z-index:5;padding:14px 15px 12px;
+  background:linear-gradient(160deg,rgba(11,27,64,.82),rgba(3,9,26,.88));
+  border:1px solid rgba(103,232,249,.42);
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  box-shadow:0 20px 44px rgba(0,0,0,.42),0 0 28px rgba(56,189,248,.16);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hero-panel .panel-map{display:block;width:100%;height:78px}
+.panel-rows{display:grid;gap:7px;margin-top:9px}
+.panel-rows div{display:flex;align-items:center;gap:8px;color:#b9c9e8;font-size:12.5px;line-height:1.25}
+.panel-rows i{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 9px #22c55e;flex:none}
+.panel-rows b{margin-left:auto;color:#fff;font-family:"Sora",system-ui,sans-serif;font-size:14px}
+.hero-script{position:absolute;right:2%;bottom:-1%;z-index:5;font-family:"Sora",system-ui,sans-serif;
+  font-size:22px;font-weight:800;font-style:italic;line-height:1.08;text-align:right;transform:rotate(-4deg);
+  background:linear-gradient(92deg,#93c5fd,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(34,211,238,.34))}
+.globe-pause{left:0;bottom:0;z-index:6;min-height:44px;padding:10px 15px;
+  background:rgba(4,12,32,.82);border-color:rgba(56,189,248,.42);color:#dbeafe}
+.hero-city{position:absolute;left:0;right:0;bottom:0;height:122px;z-index:0;pointer-events:none;opacity:.78}
+.hero-city svg{display:block;width:100%;height:100%}
+
+/* ---- five clipped neon feature cards ---- */
+.neon-features{position:relative;z-index:4;margin-top:-66px;padding:0 0 36px}
+.neon-feature-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.neon-card{display:block;text-decoration:none;color:var(--ink);padding:1px;
+  background:linear-gradient(145deg,rgba(103,232,249,.82),rgba(139,92,246,.58) 46%,rgba(37,99,235,.30));
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.38));
+  transition:transform .22s ease,filter .22s ease}
+.neon-card-inner{display:flex;flex-direction:column;align-items:center;text-align:center;height:100%;min-height:202px;
+  padding:25px 18px 21px;
+  background:
+    radial-gradient(220px 130px at 50% -20%,rgba(56,189,248,.20),transparent 68%),
+    linear-gradient(165deg,rgba(11,27,64,.96),rgba(3,10,28,.97));
+  clip-path:polygon(17px 0,100% 0,100% calc(100% - 17px),calc(100% - 17px) 100%,0 100%,0 17px)}
+.neon-card:hover{transform:translateY(-5px);filter:drop-shadow(0 20px 34px rgba(0,0,0,.44)) drop-shadow(0 0 18px rgba(56,189,248,.28))}
+.neon-card:focus-visible{outline:2px solid #67e8f9;outline-offset:4px}
+.neon-icon{width:56px;height:56px;display:grid;place-items:center;margin-bottom:13px;color:#38bdf8;
+  filter:drop-shadow(0 0 13px rgba(56,189,248,.55))}
+.neon-card:nth-child(2) .neon-icon{color:#f472b6}.neon-card:nth-child(3) .neon-icon{color:#22d3ee}
+.neon-card:nth-child(4) .neon-icon{color:#a78bfa}.neon-card:nth-child(5) .neon-icon{color:#60a5fa}
+.neon-icon svg{width:42px;height:42px}
+.neon-card h3{font-size:17px;line-height:1.25;color:#fff;margin-bottom:8px}
+.neon-card p{color:#b9c9e8;font-size:13.5px;line-height:1.55}
+.neon-card .go{margin-top:auto;padding-top:15px;color:#34d399;font-size:13.5px;font-weight:800}
+
+/* ---- guide + honest threat-library monitor ---- */
+.threat-band{padding:30px 0 90px}
+.threat-band-grid{display:grid;grid-template-columns:.82fr 1.38fr .72fr;gap:22px;align-items:stretch}
+.guide-copy{display:flex;flex-direction:column;justify-content:center;padding:24px 4px}
+.guide-copy .pill{align-self:flex-start;font-family:"Public Sans",system-ui,sans-serif;letter-spacing:.02em;
+  text-transform:none;color:#bae6fd;border-color:rgba(56,189,248,.42);background:rgba(8,25,58,.62)}
+.guide-copy h2{font-size:clamp(35px,4vw,50px);line-height:1.04;font-style:italic;letter-spacing:-.03em;margin:18px 0 14px;color:#fff}
+.guide-copy h2 .grad{filter:drop-shadow(0 0 16px rgba(34,211,238,.26))}
+.guide-copy p{color:#b9c9e8;font-size:16.5px;max-width:360px}
+.guide-copy .btn{align-self:flex-start;margin-top:24px}
+.monitor-shell,.secure-shell{padding:1px;
+  background:linear-gradient(145deg,rgba(103,232,249,.72),rgba(139,92,246,.50) 48%,rgba(37,99,235,.28));
+  clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);
+  filter:drop-shadow(0 18px 34px rgba(0,0,0,.40))}
+.monitor-inner,.secure-inner{height:100%;
+  background:radial-gradient(520px 240px at 18% 0%,rgba(37,99,235,.20),transparent 66%),
+    linear-gradient(160deg,rgba(10,25,60,.96),rgba(3,10,28,.97));
+  clip-path:polygon(19px 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%,0 19px)}
+.monitor-inner{padding:23px 24px 20px}
+.monitor-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.monitor-head .live-dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 13px #22c55e;
+  animation:pulse 2.2s infinite}
+.monitor-head h3{font-size:18px;color:#fff}
+.monitor-head a{margin-left:auto;color:#34d399;font-weight:800;font-size:13.5px;text-decoration:none;min-height:44px;
+  display:inline-flex;align-items:center}
+.monitor-head a:hover{color:#6ee7b7}
+.monitor-body{display:grid;grid-template-columns:1.18fr .82fr;gap:20px;align-items:center;margin-top:8px}
+.monitor-map{display:block;width:100%;height:auto}
+.map-node{animation:pulse 2.6s infinite}
+.monitor-rows{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.monitor-rows li{display:flex;align-items:center;gap:9px;color:#c3d2ef;font-size:13.5px;line-height:1.3}
+.monitor-rows i{width:8px;height:8px;border-radius:50%;flex:none;background:#fb7185;box-shadow:0 0 10px rgba(251,113,133,.8)}
+.monitor-rows li:nth-child(2) i{background:#f59e0b;box-shadow:0 0 10px rgba(245,158,11,.8)}
+.monitor-rows li:nth-child(3) i{background:#38bdf8;box-shadow:0 0 10px rgba(56,189,248,.8)}
+.monitor-rows li:nth-child(4) i{background:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.8)}
+.monitor-rows b{margin-left:auto;color:#fff;font-family:"Sora",system-ui,sans-serif;font-size:16px}
+.monitor-note{margin-top:14px;color:#93a9cf;font-size:12.5px;line-height:1.5}
+.secure-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 22px}
+.secure-inner svg{width:132px;height:112px;margin-bottom:14px;filter:drop-shadow(0 0 18px rgba(56,189,248,.42))}
+.secure-inner h3{font-size:23px;line-height:1.18;font-style:italic;color:#fff}
+.secure-inner p{color:#b9c9e8;font-size:14px;margin-top:9px}
+
+/* ---- whole-site neon surfaces ---- */
+.card,.cred-card,.lesson-block,.tool,.scan-box,.scan-head,.scan-table,.faq-item,.mini-row,.check-item,
+.lesson-row,.road-step,.badge,.score-panel,.modal,.next-step,.guardian-strip,.attack-banner,.created-by,
+.cred-note,.msg,.opt-btn,.choice-btns button{
+  background:var(--panel-grad);border-color:rgba(96,165,250,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 16px 38px rgba(0,0,0,.30)}
+.card,.cred-card,.lesson-block,.tool,.scan-box{border-radius:20px 20px 20px 7px}
+.card::after{opacity:.34}
+.card:hover,.road-step:hover,.lesson-row:hover,.mini-row:hover,.check-item:hover,.faq-item:hover{
+  border-color:rgba(103,232,249,.58);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 44px rgba(0,0,0,.38),0 0 28px rgba(56,189,248,.13)}
+.card h3,.road-step h3,.mini-row h3,.lesson-block h3,.tool h3,.modal h3{color:#fff}
+.card p,.road-step p,.mini-row p,.lesson-block p,.lesson-block li{color:#b9c9e8}
+.icon{background:linear-gradient(150deg,rgba(124,58,237,.24),rgba(14,165,233,.18));color:#7dd3fc;
+  border-color:rgba(103,232,249,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 18px rgba(56,189,248,.14)}
+.icon.violet{background:linear-gradient(150deg,rgba(124,58,237,.30),rgba(59,130,246,.16));color:#c4b5fd;border-color:rgba(167,139,250,.46)}
+.icon.green{background:rgba(52,211,153,.13);color:#6ee7b7;border-color:rgba(52,211,153,.38)}
+.icon.amber{background:rgba(251,191,36,.12);color:#fcd34d;border-color:rgba(251,191,36,.38)}
+.icon.red{background:rgba(251,113,133,.12);color:#fda4af;border-color:rgba(251,113,133,.38)}
+.tag{background:rgba(7,18,44,.72);border-color:rgba(96,165,250,.30);color:#c3d2ef}
+.road-step .n{background:linear-gradient(145deg,#a855f7,#0284c7);color:#fff;
+  box-shadow:0 0 20px rgba(99,102,241,.42)}
+.attack-banner,.guardian-strip{background:
+  radial-gradient(620px 260px at 8% 0%,rgba(124,58,237,.24),transparent 66%),
+  linear-gradient(125deg,rgba(11,27,64,.96),rgba(3,10,28,.97))!important;
+  border-color:rgba(103,232,249,.40)}
+.cta-band{background:
+  radial-gradient(700px 280px at 50% -60px,rgba(34,211,238,.28),transparent 70%),
+  linear-gradient(118deg,rgba(76,29,149,.92),rgba(29,78,216,.92) 52%,rgba(8,145,178,.90));
+  border:1px solid rgba(103,232,249,.48);box-shadow:0 24px 58px rgba(0,0,0,.42),0 0 36px rgba(99,102,241,.22)}
+.cta-band .btn-primary{background:linear-gradient(92deg,#f5d0fe,#a5f3fc);color:#020617}
+.cta-band .btn-ghost{background:rgba(3,8,22,.42);border-color:rgba(255,255,255,.62);color:#fff}
+.search-box,.text-input,select.sel,.pw-row input,.va-form input,.va-select,.va-key,
+.scan-urlrow input,.scan-vt input,textarea.text-input{
+  background:rgba(2,8,24,.88);border-color:rgba(96,165,250,.32);color:#f4f8ff;min-height:48px}
+.search-box:focus-within,.text-input:focus,.pw-row input:focus,select.sel:focus,
+.va-form input:focus,.va-select:focus,.va-key:focus,.scan-urlrow input:focus,.scan-vt input:focus{
+  border-color:#67e8f9;box-shadow:0 0 0 3px rgba(56,189,248,.22),0 0 20px rgba(99,102,241,.18);outline:none}
+input::placeholder,textarea::placeholder{color:#8299c2}
+.small-btn{background:rgba(8,25,58,.82);border-color:rgba(96,165,250,.36);color:#e0f2fe;min-height:44px}
+.small-btn:hover{border-color:#67e8f9;color:#fff}
+.opt-btn,.choice-btns button{background:linear-gradient(160deg,rgba(11,27,64,.90),rgba(4,12,32,.94))}
+.opt-btn:hover:not(:disabled),.choice-btns button:hover:not(:disabled){border-color:#67e8f9}
+.bar,.meter,.scan-progress .sp-bar{background:rgba(2,8,24,.90);border-color:rgba(96,165,250,.26)}
+.bar i,.scan-progress .sp-bar i{background:linear-gradient(90deg,#8b5cf6,#3b82f6 48%,#22d3ee)}
+.badge.earned{border-color:rgba(103,232,249,.52);
+  box-shadow:0 16px 38px rgba(0,0,0,.38),0 0 28px rgba(56,189,248,.16)}
+.badge .medal{border-color:rgba(103,232,249,.52);box-shadow:0 0 0 4px rgba(56,189,248,.10),0 10px 24px rgba(0,0,0,.36)}
+.dash-grid .card::before{background:linear-gradient(90deg,#8b5cf6,#38bdf8,#22d3ee)}
+.scan-drop{background:radial-gradient(560px 240px at 50% 0%,rgba(37,99,235,.20),transparent 68%),
+  linear-gradient(160deg,rgba(10,25,60,.92),rgba(3,10,28,.96));
+  border-color:rgba(103,232,249,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 42px rgba(0,0,0,.34)}
+.scan-drop:hover,.scan-drop:focus-visible{border-color:#67e8f9;box-shadow:0 0 28px rgba(56,189,248,.18)}
+.scan-drop.drag{border-color:#34d399;background:rgba(6,40,34,.88)}
+.scan-table .st-head{background:linear-gradient(92deg,rgba(124,58,237,.34),rgba(14,165,233,.28));color:#fff}
+.scan-row:nth-child(even){background:rgba(11,27,64,.42)}
+.scan-sec-tabs button{min-height:44px}
+.scan-sec-tabs button.on{color:#67e8f9;border-bottom-color:#22d3ee}
+.modal{border-color:rgba(103,232,249,.42);box-shadow:0 28px 70px rgba(0,0,0,.55),0 0 36px rgba(99,102,241,.20)}
+#guardianBubble,.g-panel{background:linear-gradient(160deg,rgba(11,27,64,.97),rgba(3,9,26,.97));
+  border-color:rgba(103,232,249,.46);box-shadow:0 24px 58px rgba(0,0,0,.52),0 0 30px rgba(56,189,248,.16)}
+.g-act.primary{background:linear-gradient(92deg,#7c3aed,#0284c7);color:#fff}
+.g-menu-btn,.g-seg button{background:rgba(8,22,52,.78);border-color:rgba(96,165,250,.28)}
+.toast{background:linear-gradient(160deg,rgba(11,27,64,.97),rgba(3,9,26,.97));border-color:rgba(103,232,249,.42)}
+footer{background:linear-gradient(180deg,rgba(5,13,36,.94),rgba(1,4,15,.98));
+  box-shadow:inset 0 1px 0 rgba(103,232,249,.16)}
+footer::after{opacity:.10}
+.foot .foot-h{color:#7dd3fc}
+.foot a:hover{color:#67e8f9}
+.foot-created .fc-name{background:linear-gradient(92deg,#c084fc,#38bdf8 58%,#f0b429 125%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#backTop{background:rgba(8,22,52,.92);border-color:rgba(103,232,249,.48);color:#a5f3fc;
+  box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 22px rgba(56,189,248,.16)}
+
+/* ---- responsive neon layout ---- */
+@media(max-width:1120px){
+  .neon-feature-grid{grid-template-columns:repeat(3,1fr)}
+  .neon-card:nth-child(4),.neon-card:nth-child(5){grid-column:span 1}
+  .threat-band-grid{grid-template-columns:.78fr 1.22fr}
+  .secure-shell{grid-column:1/-1}
+  .secure-inner{flex-direction:row;text-align:left;justify-content:center;gap:22px}
+  .secure-inner svg{margin:0}
+}
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:18px}
+  .hero-copy{max-width:760px}
+  .hero-visual{width:min(680px,100%);min-height:545px;margin:0 auto}
+  .threat-band-grid{grid-template-columns:1fr}
+  .guide-copy{padding:8px 0}
+  .guide-copy p{max-width:620px}
+}
+@media(max-width:760px){
+  nav{padding:10px 10px 0}
+  nav::after{width:calc(100% - 54px)}
+  .nav-in{padding:7px 8px 7px 13px;gap:9px}
+  .brand{font-size:17px;gap:9px}
+  .logo-shield{width:30px;height:30px}
+  .voice-nav-btn{padding:9px 12px}
+  .hero{padding:38px 0 140px}
+  .hero-grid{padding-top:12px;padding-bottom:24px}
+  .dev-accent{display:block;margin:11px 0 0}
+  .hero h1{font-size:clamp(43px,12.4vw,58px);margin:20px 0 16px}
+  .hero .sub{font-size:16.5px}
+  .hero .cta-row{display:grid;grid-template-columns:1fr;gap:11px}
+  .hero .cta-row .btn{width:100%;min-height:56px;padding:14px 18px}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .hstat:nth-child(3){border-left:none}
+  .hstat:nth-child(n+3){border-top:1px solid rgba(96,165,250,.18)}
+  .hero-visual{min-height:482px}
+  .hero-visual .globe-stage{left:-13%;top:5%;width:88%}
+  .guardian-svg{right:-9%;width:84%}
+  .shield-emblem{left:30%;bottom:8%;width:39%}
+  .orbit-svg{left:12%;width:78%}
+  .hero-panel{width:184px;padding:12px}
+  .hero-panel .panel-map{height:62px}
+  .panel-rows div{font-size:11.5px}
+  .hero-script{font-size:18px;right:1%}
+  .hero-city{height:96px}
+  .neon-features{margin-top:-52px}
+  .neon-feature-grid{grid-template-columns:repeat(2,1fr);gap:13px}
+  .neon-card:last-child{grid-column:1/-1}
+  .neon-card-inner{min-height:188px;padding:22px 14px 18px}
+  .neon-card:last-child .neon-card-inner{min-height:168px}
+  .threat-band{padding:24px 0 72px}
+  .monitor-inner{padding:20px 18px 18px}
+  .secure-inner{flex-direction:column;text-align:center;gap:0}
+  .secure-inner svg{margin-bottom:12px}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .monitor-body{grid-template-columns:1fr;gap:12px}
+  .monitor-map{max-width:430px;margin:0 auto}
+  .guide-copy h2{font-size:38px}
+  .hero-visual{min-height:452px}
+  .hero-panel{width:172px}
+  .guardian-svg{right:-12%;width:88%}
+  .shield-emblem{left:27%;width:42%}
+}
+@media(max-width:430px){
+  .brand small{display:none}
+  .hero h1{font-size:42px}
+  .hero-visual{min-height:424px}
+  .hero-panel{width:158px;padding:10px}
+  .hero-panel .panel-map{height:52px}
+  .panel-rows{gap:5px;margin-top:7px}
+  .panel-rows b{font-size:12.5px}
+  .neon-card h3{font-size:15.5px}
+  .neon-card p{font-size:12.5px}
+  .neon-icon{width:48px;height:48px}
+  .neon-icon svg{width:36px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .guardian-svg,.shield-emblem,.orbit-svg .orbit-dash,.map-node,.monitor-head .live-dot,
+  .hero-status .dot{animation:none!important}
+}
+html.low-power .guardian-svg,html.low-power .shield-emblem,html.low-power .orbit-svg .orbit-dash,
+html.low-power .map-node{animation:none}
+html.intro-open .guardian-svg,html.intro-open .shield-emblem,html.intro-open .orbit-svg .orbit-dash{
+  animation-play-state:paused}
+
 </style>
 </head>
 <body>
@@ -2134,11 +2540,11 @@ html.intro-open .hero::before,html.intro-open footer::after{animation-play-state
   <div class="nav-in">
     <a class="brand" href="#/home" aria-label="CyberShield home">
       <svg class="logo-shield" width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
-        <path d="M12 2.2 4.4 4.8v6.1c0 4.9 3.2 8.6 7.6 10.9 4.4-2.3 7.6-6 7.6-10.9V4.8L12 2.2Z" fill="rgba(34,211,238,.12)" stroke="url(#logoGrad)" stroke-width="1.7" stroke-linejoin="round"/>
-        <path d="m8.7 12 2.3 2.3 4.4-4.6" stroke="#34d399" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <defs><linearGradient id="logoGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#c084fc"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <path d="M12 2.2 4.4 4.8v6.1c0 4.9 3.2 8.6 7.6 10.9 4.4-2.3 7.6-6 7.6-10.9V4.8L12 2.2Z" fill="rgba(56,189,248,.13)" stroke="url(#logoGrad)" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="m8.7 12 2.3 2.3 4.4-4.6" stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span>CyberShield<small>LEARN · DETECT · PROTECT</small></span>
+      <span><span class="brand-name">Cyber<em>Shield</em></span><small>LEARN · DETECT · PROTECT</small></span>
     </a>
     <div class="nav-links" id="navLinks"></div>
     <button type="button" class="voice-nav-btn" id="voiceNavBtn" aria-haspopup="dialog" aria-label="Open voice assistant">
@@ -2146,7 +2552,7 @@ html.intro-open .hero::before,html.intro-open footer::after{animation-play-state
       <span class="voice-nav-label">Voice</span>
     </button>
     <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your XP — open dashboard">⚡ 0 XP</a>
-    <a class="help-cta" href="#/safety">Get Help</a>
+    <a class="help-cta" href="#/learn" aria-label="Get started with CyberShield lessons">Get Started →</a>
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
   </div>
   <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"></div>
@@ -3550,7 +3956,7 @@ var FAQS = [
 
 /* ---------- 3. Navigation + router ---------- */
 /* Desktop: five calm links. Mobile menu keeps every destination. */
-var NAV = [["learn","Learn"],["simulations","Practice"],
+var NAV = [["home","Home"],["learn","Learn"],["simulations","Practice"],
            ["scanner","Scanner"],["safety","Tools"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
            ["simulations","Practice — Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
@@ -3708,6 +4114,23 @@ function ringSvg(pct, label){
     '<div class="ring-center"><b>'+pct+'%</b><span>'+label+'</span></div></div>';
 }
 
+function worldMapSvg(id, cls){
+  return '<svg class="'+cls+'" viewBox="0 0 320 170" aria-hidden="true" focusable="false">' +
+    '<defs><pattern id="'+id+'" width="9" height="9" patternUnits="userSpaceOnUse">' +
+    '<circle cx="2" cy="2" r="2.05" fill="#38bdf8" opacity=".95"/></pattern></defs>' +
+    '<g fill="url(#'+id+')" stroke="rgba(103,232,249,.52)" stroke-width="1.2">' +
+    '<path d="M18 48 48 24 92 22 112 42 96 66 76 76 70 98 48 88 34 68Z"/>' +
+    '<path d="M78 102 104 96 116 122 98 154 82 132Z"/>' +
+    '<path d="M142 38 172 26 196 40 184 62 158 66 140 54Z"/>' +
+    '<path d="M150 76 188 72 204 104 184 146 160 126 146 96Z"/>' +
+    '<path d="M198 34 258 24 296 48 276 78 238 82 218 104 204 70Z"/>' +
+    '<path d="M252 116 292 110 304 132 272 146 250 134Z"/></g>' +
+    '<circle class="map-node" cx="72" cy="52" r="3.4" fill="#67e8f9"/>' +
+    '<circle class="map-node" cx="166" cy="52" r="3" fill="#a78bfa" style="animation-delay:-.8s"/>' +
+    '<circle class="map-node" cx="226" cy="72" r="3.4" fill="#fb7185" style="animation-delay:-1.5s"/>' +
+    '<circle class="map-node" cx="276" cy="128" r="3" fill="#34d399" style="animation-delay:-2s"/></svg>';
+}
+
 /* ---------- HOME ----------
    Page flow, beginning → middle → end:
    BEGINNING  hero (hook, value, 2 CTAs, stats, trust)
@@ -3736,27 +4159,143 @@ function viewHome(){
     ["🔥","Daily Challenge","One quick safety task a day. Build a streak and earn XP in two minutes.","#/simulations","daily","Today’s challenge"]
   ];
   var level = levelOf(profile.xp);
+  var criticalThreats = THREATS.filter(function(t){ return t[2] === "critical"; }).length;
+  var highThreats = THREATS.filter(function(t){ return t[2] === "high"; }).length;
+  var financialThreats = THREATS.filter(function(t){ return t[1] === "Financial Fraud"; }).length;
+  var socialThreats = THREATS.filter(function(t){ return t[1] === "Social Engineering"; }).length;
   return ''+
 
-  /* ===== BEGINNING: hero ===== */
-  '<header class="hero" id="home-hero"><div class="wrap hero-grid">'+
-    '<div><span class="pill"><span class="dot"></span> CYBERSECURITY MADE SIMPLE</span>'+
-    '<span class="dev-accent" aria-hidden="true">सुरक्षा · शान्ति · शक्ति</span>'+
-    '<h1><span class="line word">Your Digital World.</span>'+
-    '<span class="line word grad" style="animation-delay:.14s">Your Responsibility.</span></h1>'+
-    '<p class="sub">Learn to spot scams, protect your accounts and money, and use the internet with confidence — in simple steps anyone can follow.</p>'+
-    '<div class="cta-row"><a class="btn btn-primary" href="#/learn">▶ Start Learning</a>'+
-    '<a class="btn btn-ghost" href="#/scanner">🔍 Scan a File</a></div>'+
+  /* ===== BEGINNING: neon Guardian hero ===== */
+  '<header class="hero" id="home-hero"><div class="wrap hero-grid">' +
+    '<div class="hero-copy"><span class="pill hero-status"><span class="dot"></span> Free · No account needed</span>' +
+    '<span class="dev-accent" aria-hidden="true">सुरक्षा · शान्ति · शक्ति</span>' +
+    '<h1><span class="line word">Cybersecurity &amp;</span>' +
+    '<span class="line word hero-grad" style="animation-delay:.14s">Digital Safety</span></h1>' +
+    '<p class="sub">Your digital world. Your responsibility. Learn to spot scams, protect your accounts and money, and stay <strong>one step ahead</strong> of cyber threats.</p>' +
+    '<div class="cta-row"><a class="btn btn-primary" href="#/learn">Explore Security Tips →</a>' +
+    '<button type="button" class="btn btn-ghost" id="watchIntro">▶ Watch Intro</button></div>' +
     '<div class="hero-stats" aria-label="What is inside CyberShield">'+
       '<div class="hstat"><b><span data-count="'+ALL_LESSONS.length+'">0</span></b><span>Guided lessons</span></div>'+
       '<div class="hstat"><b><span data-count="'+THREATS.length+'">0</span></b><span>Threats explained</span></div>'+
       '<div class="hstat"><b><span data-count="'+QUIZ_BANK.length+'">0</span></b><span>Quiz questions</span></div>'+
       '<div class="hstat"><b>Free</b><span>No account needed</span></div></div>'+
     '<p class="hero-trust"><span class="tick">✓</span> Private by design — progress stays on your device &nbsp;·&nbsp; <span class="tick">✓</span> Built for Nepal &amp; beyond &nbsp;·&nbsp; <span class="tick">✓</span> Most tools take 2 minutes</p></div>'+
-    '<div class="globe-stage"><div class="globe-glow" aria-hidden="true"></div>'+
-      '<canvas id="particles" aria-hidden="true"></canvas>'+
-      '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button></div>'+
-  '</div></header>'+
+    '<div class="hero-visual">' +
+      '<div class="globe-stage"><div class="globe-glow" aria-hidden="true"></div>' +
+        '<canvas id="particles" aria-hidden="true"></canvas></div>' +
+      '<svg class="guardian-svg" viewBox="0 0 520 580" aria-hidden="true" focusable="false">' +
+        '<defs>' +
+          '<linearGradient id="guardianHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172554"/><stop offset=".55" stop-color="#08142f"/><stop offset="1" stop-color="#020617"/></linearGradient>' +
+          '<linearGradient id="guardianCloak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111c44"/><stop offset=".58" stop-color="#050d24"/><stop offset="1" stop-color="#01040f"/></linearGradient>' +
+          '<linearGradient id="guardianRim" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8b5cf6"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>' +
+        '</defs>' +
+        '<path d="M260 42C352 58 416 134 426 240L470 554C382 582 140 582 54 554L94 252C102 138 170 58 260 42Z" fill="url(#guardianCloak)" stroke="rgba(56,189,248,.34)" stroke-width="2"/>' +
+        '<path d="M260 34C352 52 408 128 402 238C398 330 342 394 260 394C178 394 122 330 118 238C112 128 168 52 260 34Z" fill="url(#guardianHood)" stroke="url(#guardianRim)" stroke-width="3"/>' +
+        '<path d="M260 82C326 98 362 154 358 238C354 314 314 358 260 358C206 358 166 314 162 238C158 154 194 98 260 82Z" fill="#01040d" stroke="rgba(103,232,249,.46)" stroke-width="2"/>' +
+        '<ellipse cx="260" cy="240" rx="73" ry="94" fill="#000" opacity=".9"/>' +
+        '<path d="M194 228 246 214 232 234 202 240Z" fill="#22d3ee"/>' +
+        '<path d="M326 228 274 214 288 234 318 240Z" fill="#22d3ee"/>' +
+        '<path d="M194 228 246 214M326 228 274 214" stroke="#a5f3fc" stroke-width="5" stroke-linecap="round" opacity=".38"/>' +
+        '<path d="M168 150C196 104 232 82 260 78C292 82 328 108 352 154M146 238C152 306 196 356 260 362C324 356 368 306 374 238" fill="none" stroke="rgba(96,165,250,.42)" stroke-width="2"/>' +
+        '<path d="M96 554C118 436 184 384 260 384C336 384 402 436 424 554C330 576 190 576 96 554Z" fill="rgba(8,20,47,.88)" stroke="rgba(56,189,248,.30)" stroke-width="2"/>' +
+        '<path d="M260 392V548M206 410C222 452 232 500 230 556M314 410C298 452 288 500 290 556" fill="none" stroke="rgba(56,189,248,.28)" stroke-width="2"/>' +
+        '<path d="M164 438C126 468 102 506 88 550" fill="none" stroke="#07142f" stroke-width="38" stroke-linecap="round"/>' +
+        '<path d="M164 430C128 460 106 496 94 540" fill="none" stroke="rgba(103,232,249,.48)" stroke-width="3" stroke-linecap="round"/>' +
+        '<g fill="#0a1836" stroke="rgba(103,232,249,.58)" stroke-width="2">' +
+          '<ellipse cx="126" cy="462" rx="15" ry="34" transform="rotate(-28 126 462)"/>' +
+          '<ellipse cx="154" cy="446" rx="14" ry="36" transform="rotate(-12 154 446)"/>' +
+          '<ellipse cx="184" cy="444" rx="13" ry="33" transform="rotate(8 184 444)"/>' +
+          '<ellipse cx="104" cy="492" rx="14" ry="30" transform="rotate(-48 104 492)"/></g>' +
+        '<path d="M356 438C396 468 420 506 434 550" fill="none" stroke="#050d24" stroke-width="38" stroke-linecap="round"/>' +
+        '<path d="M356 430C394 460 416 496 428 540" fill="none" stroke="rgba(139,92,246,.52)" stroke-width="3" stroke-linecap="round"/>' +
+        '<g fill="none" stroke="rgba(103,232,249,.5)" stroke-width="1.6"><path d="M214 470h42v34h34M306 470h-34v42"/><circle cx="214" cy="470" r="4" fill="#22d3ee"/><circle cx="306" cy="470" r="4" fill="#a78bfa"/></g>' +
+      '</svg>' +
+      '<svg class="orbit-svg" viewBox="0 0 400 180" aria-hidden="true" focusable="false">' +
+        '<ellipse class="orbit-dash" cx="200" cy="90" rx="184" ry="50" fill="none" stroke="rgba(34,211,238,.72)" stroke-width="2" stroke-dasharray="10 12" transform="rotate(-11 200 90)"/>' +
+        '<ellipse class="orbit-dash" cx="200" cy="90" rx="152" ry="39" fill="none" stroke="rgba(167,139,250,.66)" stroke-width="2" stroke-dasharray="7 11" transform="rotate(9 200 90)" style="animation-direction:reverse"/>' +
+        '<circle cx="42" cy="122" r="5" fill="#22d3ee"/><circle cx="356" cy="58" r="5" fill="#a78bfa"/></svg>' +
+      '<svg class="shield-emblem" viewBox="0 0 220 260" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="heroShieldGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset=".52" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>' +
+        '<linearGradient id="heroLockGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0f2fe"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>' +
+        '<path d="M110 8 28 34v70c0 66 35 116 82 148 47-32 82-82 82-148V34L110 8Z" fill="rgba(14,80,140,.24)" stroke="url(#heroShieldGrad)" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M110 30 48 50v55c0 53 27 94 62 120 35-26 62-67 62-120V50L110 30Z" fill="rgba(3,10,28,.42)" stroke="rgba(165,243,252,.58)" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M58 82h34v28M162 82h-34v28M74 188h34v-24M146 188h-34v-24" fill="none" stroke="rgba(103,232,249,.48)" stroke-width="2"/>' +
+        '<path d="M82 118v-18a28 28 0 0 1 56 0v18" fill="none" stroke="url(#heroLockGrad)" stroke-width="11" stroke-linecap="round"/>' +
+        '<rect x="72" y="114" width="76" height="66" rx="14" fill="url(#heroLockGrad)"/>' +
+        '<circle cx="110" cy="141" r="10" fill="#082f49"/><path d="M104 148h12l4 20h-20Z" fill="#082f49"/></svg>' +
+      '<div class="hero-panel" aria-label="CyberShield at a glance">' + worldMapSvg("heroMapDots","panel-map") +
+        '<div class="panel-rows">' +
+          '<div><i></i>Guided lessons<b>'+ALL_LESSONS.length+'</b></div>' +
+          '<div><i></i>Threat briefings<b>'+THREATS.length+'</b></div>' +
+          '<div><i></i>Quiz questions<b>'+QUIZ_BANK.length+'</b></div>' +
+          '<div><i></i>Account needed<b>No</b></div>' +
+        '</div></div>' +
+      '<div class="hero-script" aria-hidden="true">Learn. Detect.<br>Protect.</div>' +
+      '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="hero-city" aria-hidden="true"><svg viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false">' +
+    '<polygon points="0,112 120,76 240,98 360,52 500,92 640,62 790,100 930,48 1080,94 1210,66 1330,96 1440,72 1440,140 0,140" fill="rgba(8,24,58,.58)"/>' +
+    '<g fill="#020617" stroke="rgba(56,189,248,.38)" stroke-width="1.5">' +
+    '<rect x="18" y="72" width="54" height="68"/><rect x="82" y="46" width="42" height="94"/><rect x="134" y="84" width="64" height="56"/>' +
+    '<rect x="214" y="58" width="38" height="82"/><rect x="1188" y="62" width="44" height="78"/><rect x="1244" y="38" width="52" height="102"/>' +
+    '<rect x="1308" y="76" width="58" height="64"/><rect x="1378" y="54" width="44" height="86"/></g>' +
+    '<g fill="#67e8f9" opacity=".78"><rect x="34" y="88" width="7" height="5"/><rect x="54" y="104" width="7" height="5"/>' +
+    '<rect x="96" y="64" width="7" height="5"/><rect x="96" y="86" width="7" height="5"/><rect x="226" y="78" width="7" height="5"/>' +
+    '<rect x="1204" y="82" width="7" height="5"/><rect x="1262" y="58" width="7" height="5"/><rect x="1262" y="82" width="7" height="5"/>' +
+    '<rect x="1328" y="94" width="7" height="5"/><rect x="1394" y="74" width="7" height="5"/></g>' +
+    '<path d="M0 126C240 104 420 132 720 116C1020 100 1200 130 1440 112" fill="none" stroke="rgba(34,211,238,.42)" stroke-width="2"/></svg></div>' +
+  '</header>' +
+
+  /* ===== BEGINNING 2: five safety essentials ===== */
+  '<section class="neon-features" aria-label="Five safety essentials"><div class="wrap"><div class="neon-feature-grid">' +
+    '<a class="neon-card reveal" href="#/lesson/passwords-0"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.6v5.2c0 4.4 2.9 7.8 7 9.7 4.1-1.9 7-5.3 7-9.7V5.6L12 3Z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.4a1.8 1.8 0 0 1 3.6 0V11"/></svg></span>' +
+      '<h3>Strong Passwords</h3><p>Use a long, unique passphrase for every important account.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/threats-0" style="transition-delay:.06s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="12" rx="2"/><path d="m3.5 7 7 5 7-5"/><path d="M18.5 14.5 21 19h-5Z"/><path d="M18.5 16.2v1.2"/></svg></span>' +
+      '<h3>Avoid Phishing</h3><p>Do not tap urgent links or share OTPs, PINs and passwords.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/threats-1" style="transition-delay:.12s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0v7a4 4 0 0 1-8 0Z"/><path d="M9 4.5 7.5 3M15 4.5 16.5 3M8 10H4M8 15H4.5M16 10h4M16 15h3.5M12 8v11"/></svg></span>' +
+      '<h3>Stop Malware</h3><p>Install from official stores and keep every device updated.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/privacy-0" style="transition-delay:.18s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-5 9-5c2 0 3.7.6 5.1 1.5M21 12s-3.2 5-9 5c-2 0-3.7-.6-5.1-1.5"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg></span>' +
+      '<h3>Protect Your Privacy</h3><p>Control what you post, share and allow apps to access.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/browsing-0" style="transition-delay:.24s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.7c2.2.2 3.8 1.6 4.3 4.3"/></svg></span>' +
+      '<h3>Stay Safe Online</h3><p>Pause, verify independently, and browse with confidence.</p><span class="go">Learn More →</span></span></a>' +
+  '</div></div></section>' +
+
+  /* ===== BEGINNING 3: guide + threat-library monitor ===== */
+  '<section class="threat-band" aria-label="Digital safety guide and threat library"><div class="wrap threat-band-grid">' +
+    '<div class="guide-copy reveal"><span class="pill">▤ Digital Safety Guide</span>' +
+      '<h2>A Safer Internet Starts With <span class="grad">You.</span></h2>' +
+      '<p>Small steps. Big difference. Build one strong habit at a time — passwords, privacy, payments and scam-spotting.</p>' +
+      '<a class="btn btn-ghost" href="#/learn">Learn More →</a></div>' +
+    '<div class="monitor-shell reveal" style="transition-delay:.07s"><div class="monitor-inner">' +
+      '<div class="monitor-head"><span class="live-dot" aria-hidden="true"></span><h3>Threat Library</h3>' +
+      '<a href="#/threats">View all '+THREATS.length+' →</a></div>' +
+      '<div class="monitor-body">' + worldMapSvg("threatMapDots","monitor-map") +
+        '<ul class="monitor-rows">' +
+          '<li><i></i>Critical threats<b>'+criticalThreats+'</b></li>' +
+          '<li><i></i>High-risk threats<b>'+highThreats+'</b></li>' +
+          '<li><i></i>Financial fraud patterns<b>'+financialThreats+'</b></li>' +
+          '<li><i></i>Social engineering<b>'+socialThreats+'</b></li>' +
+        '</ul></div>' +
+      '<p class="monitor-note">Real counts from CyberShield’s own threat library — not live attack data. Each briefing explains warning signs, a Nepal-relevant example and what to do.</p>' +
+    '</div></div>' +
+    '<div class="secure-shell reveal" style="transition-delay:.14s"><div class="secure-inner">' +
+      '<svg viewBox="0 0 160 130" aria-hidden="true" focusable="false">' +
+        '<circle cx="80" cy="62" r="42" fill="rgba(14,80,140,.20)" stroke="#38bdf8" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="62" rx="42" ry="16" fill="none" stroke="rgba(103,232,249,.62)"/>' +
+        '<ellipse cx="80" cy="62" rx="16" ry="42" fill="none" stroke="rgba(167,139,250,.62)"/>' +
+        '<ellipse cx="80" cy="62" rx="72" ry="24" fill="none" stroke="rgba(34,211,238,.66)" stroke-dasharray="6 7" transform="rotate(-14 80 62)"/>' +
+        '<path d="M80 38 62 45v16c0 15 8 27 18 35 10-8 18-20 18-35V45L80 38Z" fill="rgba(3,10,28,.72)" stroke="#67e8f9" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<rect x="71" y="66" width="18" height="15" rx="3" fill="#67e8f9"/><path d="M74 66v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#a5f3fc" stroke-width="3"/></svg>' +
+      '<h3>Learn today.<br>Stay safer tomorrow.</h3>' +
+      '<p>Lessons, simulators, scanner and Guardian — free, private, no account.</p>' +
+    '</div></div>' +
+  '</div></section>' +
 
   /* ===== MIDDLE 1: how it works ===== */
   '<section id="how-it-works"><div class="wrap">'+
@@ -3895,6 +4434,10 @@ function viewHome(){
   '</div></div></section>';
 }
 function initHomeGuardian(){
+  var introBtn = document.getElementById("watchIntro");
+  if(introBtn) introBtn.addEventListener("click", function(){
+    if(window.CyberShieldIntro && CyberShieldIntro.replay) CyberShieldIntro.replay();
+  });
   var talk = document.getElementById("guardianTalk");
   if(talk) talk.addEventListener("click", function(){
     if(typeof VoiceAssistant !== "undefined") VoiceAssistant.open();
