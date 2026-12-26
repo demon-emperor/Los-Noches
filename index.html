@@ -132,11 +132,11 @@ section.alt{background:linear-gradient(180deg,rgba(10,16,38,.65),rgba(5,8,22,.2)
 
 /* progress */
 .bar{height:11px;background:rgba(3,6,18,.85);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .7s cubic-bezier(.22,1,.36,1)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s ease}
 .ring-wrap{position:relative;width:132px;height:132px;margin:0 auto}
 .ring-wrap svg{transform:rotate(-90deg)}
 .ring-bg{fill:none;stroke:rgba(96,150,255,.16);stroke-width:11}
-.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset .3s ease}
 .ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring-center b{font-family:"Sora";font-size:27px;line-height:1}
 .ring-center span{color:var(--faint);font-size:11.5px;font-weight:700;letter-spacing:.08em}
@@ -830,8 +830,6 @@ html.atk-open .float-chip{animation-play-state:paused}
   background-size:22px 22px}
 .atk-date{align-self:center;background:#182229;color:#8696a0;font-size:11.5px;font-weight:600;
   padding:5px 12px;border-radius:8px;margin:2px 0 8px;box-shadow:0 1px 1px rgba(0,0,0,.35)}
-.atk-enc{align-self:center;text-align:center;background:#182229;color:#ffd279;font-size:11.5px;
-  line-height:1.45;padding:7px 14px;border-radius:8px;margin:0 8px 12px;max-width:92%}
 .atk-msg{max-width:82%;padding:7px 9px 5px;border-radius:9px;font-size:15px;line-height:1.42;
   color:#e9edef;white-space:pre-line;word-break:break-word;position:relative;
   box-shadow:0 1px 1px rgba(0,0,0,.35);animation:atkMsg .22s ease-out both;margin-top:5px}
@@ -954,6 +952,78 @@ html.atk-open .float-chip{animation-play-state:paused}
   .atk-typing i{animation:none}
 }
 
+
+/* ============ Phase fixes: overlay safety, a11y, low-end ============ */
+:root{--faint:#a8bad6}
+nav{z-index:118}
+.mobile-menu{max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}
+footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.modal-back{z-index:130}
+.modal{max-height:calc(100dvh - 36px);overscroll-behavior:contain}
+#toastZone{left:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:150;pointer-events:none;max-width:min(340px,calc(100vw - 128px))}
+.toast{padding:12px 15px;animation:toastIn .3s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.toast.leaving{transform:translateY(10px)}
+.score-panel{top:82px}
+.page-head h1,.card h3,.card p,.big-num,.badge b,.badge span{overflow-wrap:anywhere}
+.dash-grid .card,.grid>*{min-width:0}
+.cat-bar-row>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.history-row>span{min-width:0;overflow-wrap:anywhere}
+.lesson-row>span{min-width:0}
+.lesson-row b,.lesson-row span{overflow-wrap:anywhere}
+.faq-body{overflow-wrap:anywhere}
+.opt-btn[aria-pressed="true"]{border-color:var(--cyan);background:rgba(56,189,248,.14)}
+.gen-status{font-size:13px;color:var(--muted);margin-top:10px;min-height:20px}
+.pw-warning{display:none;margin-top:12px;background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.42);
+  color:#fecdd3;border-radius:12px;padding:11px 14px;font-size:14px}
+.pw-warning.show{display:block}
+.assess-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}
+.feedback-output{width:100%;margin-top:14px;background:rgba(2,8,24,.85);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;color:var(--ink);min-height:92px;resize:vertical}
+.atk-scroll{padding-bottom:calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  scroll-padding-bottom:118px}
+.atk-btns{position:static;margin-top:28px;padding:0 0 calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:none;border-top:none;box-shadow:none}
+/* Guardian: smaller hit area; panels/bubble are viewport-clamped by JS */
+#guardianRoot{width:132px;right:10px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:110}
+#guardianStage{width:132px;height:158px}
+#guardianParticles{inset:-10px -8px;width:148px;height:178px}
+#guardianBtn{inset:8px 14px 18px}
+#guardianRoot .g-name{bottom:1px}
+#guardianRoot.g-min{width:64px}
+#guardianRoot.g-min #guardianStage{width:64px;height:76px}
+#guardianBubble,.g-panel{position:fixed;z-index:116;right:10px;bottom:178px;
+  max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#guardianBubble{pointer-events:none}
+#guardianBubble .g-tools,#guardianBubble .g-act{pointer-events:auto}
+.g-tool{width:36px;height:36px;min-height:36px}
+#guardianVoice{max-height:calc(100dvh - 16px)}
+@media(max-width:640px){
+  footer{padding-bottom:calc(154px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #guardianRoot{width:84px;right:6px}
+  #guardianStage{width:84px;height:100px}
+  #guardianParticles{inset:-6px -6px;width:96px;height:112px}
+  #guardianBtn{inset:5px 8px 12px}
+  #guardianRoot .g-name{display:none}
+  #guardianRoot.g-min{width:54px}
+  #guardianRoot.g-min #guardianStage{width:54px;height:64px}
+  #guardianBubble{bottom:116px;width:min(252px,calc(100vw - 16px))}
+  #guardianRoot .g-panel{bottom:116px;width:min(300px,calc(100vw - 16px))}
+  #guardianRoot #guardianVoice{width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);bottom:116px}
+  #toastZone{max-width:calc(100vw - 104px)}
+}
+#guardianRoot.g-dim{opacity:.32}
+#guardianRoot.g-dim #guardianBtn{pointer-events:none}
+html.low-power .reveal{opacity:1;transform:none;transition:none}
+html.low-power nav,html.low-power .modal-back,html.low-power .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+html.low-power .logo-shield,html.low-power .shield-glow,html.low-power .big-shield,
+html.low-power .orbit,html.low-power .float-chip,html.low-power .pill .dot{animation:none!important}
+html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:hover{transform:none}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .view.active,.feedback,.faq-item.open .faq-body{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -977,9 +1047,9 @@ html.atk-open .float-chip{animation-play-state:paused}
     </button>
     <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your XP — open dashboard">⚡ 0 XP</a>
     <a class="help-cta" href="#/safety">Get Help</a>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
   </div>
-  <div class="mobile-menu" id="mobileMenu"></div>
+  <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"></div>
 </nav>
 
 <main id="app"></main>
@@ -1179,6 +1249,7 @@ html.atk-open .float-chip{animation-play-state:paused}
       <button type="button" class="g-switch" id="gCalmSwitch" role="switch" aria-checked="false" aria-label="Calm animation"></button></div>
     <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
+    <button type="button" class="g-menu-btn" id="gResetPos">⌖<span style="color:var(--ink);font-size:14px;font-weight:700">Reset Guardian position<span>Move me back to the bottom-right corner</span></span></button>
     <div class="g-toggle"><span>Hide Guardian<small>Use the shield button to bring me back</small></span>
       <button type="button" class="g-switch" id="gHideSwitch" role="switch" aria-checked="false" aria-label="Hide Cyber Guardian"></button></div>
   </div>
@@ -1186,7 +1257,7 @@ html.atk-open .float-chip{animation-play-state:paused}
   <div id="guardianStage">
     <canvas id="guardianParticles" aria-hidden="true"></canvas>
     <div id="guardianZzz" aria-hidden="true">z Z</div>
-    <button type="button" id="guardianBtn" aria-label="Cyber Guardian — tap for menu, drag to move" aria-haspopup="dialog"></button>
+    <button type="button" id="guardianBtn" aria-label="Cyber Guardian — tap for menu, drag to move" aria-haspopup="dialog" aria-expanded="false" aria-controls="guardianMenu"></button>
     <span class="g-name">CYBER GUARDIAN</span>
   </div>
 </div>
@@ -1201,6 +1272,10 @@ html.atk-open .float-chip{animation-play-state:paused}
              4) interactive tools  5) effects (particles, reveal, tilt)
    ===================================================================== */
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var lowPower = reducedMotion || !!(navigator.connection && navigator.connection.saveData) ||
+  (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+  (navigator.deviceMemory && navigator.deviceMemory <= 4);
+if(lowPower) document.documentElement.classList.add("low-power");
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -1210,7 +1285,7 @@ var STORE_KEY = "cybershield_v1";
 var profile = loadProfile();
 function defaultProfile(){
   return { name:"", xp:0, completed:[], quizHistory:[], assessment:null,
-           achievements:[], streak:0, lastDaily:"", checklist:[], simBest:{}, attack:null };
+           achievements:[], streak:0, lastDaily:"", checklist:[], simBest:{}, attack:null, kc:{} };
 }
 function loadProfile(){
   try{
@@ -1218,6 +1293,8 @@ function loadProfile(){
     if(!raw) return defaultProfile();
     var p = JSON.parse(raw), d = defaultProfile();
     for(var k in d) if(p[k]===undefined) p[k]=d[k];
+    if(!p.kc || typeof p.kc!=="object") p.kc={};
+    if(!p.simBest || typeof p.simBest!=="object") p.simBest={};
     return p;
   }catch(e){ return defaultProfile(); }
 }
@@ -1271,8 +1348,9 @@ function toast(title, body){
   var el = document.createElement("div");
   el.className = "toast";
   el.innerHTML = "<b>"+esc(title)+"</b><span>"+esc(body||"")+"</span>";
+  while(zone.children.length >= 2) zone.firstElementChild.remove();
   zone.appendChild(el);
-  setTimeout(function(){ el.classList.add("leaving"); setTimeout(function(){ el.remove(); },450); }, 4200);
+  setTimeout(function(){ el.classList.add("leaving"); setTimeout(function(){ el.remove(); },320); }, 3200);
 }
 
 /* ---------- 2. Content data ---------- */
@@ -2164,15 +2242,28 @@ document.getElementById("navLinks").innerHTML = NAV.map(function(n){
 document.getElementById("mobileMenu").innerHTML = NAV_MOBILE.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 var burger = document.getElementById("burger"), mobileMenu = document.getElementById("mobileMenu");
-burger.addEventListener("click", function(){
-  var open = mobileMenu.classList.toggle("show");
+function setMobileMenu(open, returnFocus){
+  mobileMenu.classList.toggle("show", open);
   burger.classList.toggle("open", open);
-  burger.setAttribute("aria-expanded", open);
+  burger.setAttribute("aria-expanded", open ? "true" : "false");
   burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  if(open && typeof Guardian !== "undefined" && Guardian.closeSurfaces) Guardian.closeSurfaces();
+  if(!open && returnFocus) burger.focus();
+}
+burger.addEventListener("click", function(){
+  setMobileMenu(!mobileMenu.classList.contains("show"), false);
 });
 mobileMenu.addEventListener("click", function(e){
-  if(e.target.tagName==="A"){ mobileMenu.classList.remove("show"); burger.classList.remove("open");
-    burger.setAttribute("aria-expanded","false"); burger.setAttribute("aria-label","Open menu"); }
+  if(e.target.closest && e.target.closest("a")) setMobileMenu(false, false);
+});
+document.addEventListener("click", function(e){
+  if(mobileMenu.classList.contains("show") && !e.target.closest("nav")) setMobileMenu(false, false);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && mobileMenu.classList.contains("show")) setMobileMenu(false, true);
+});
+window.addEventListener("resize", function(){
+  if(window.innerWidth > 1060 && mobileMenu.classList.contains("show")) setMobileMenu(false, false);
 });
 
 function parseRoute(){
@@ -2181,20 +2272,55 @@ function parseRoute(){
   return { view: parts[0] || "home", param: parts[1] || "" };
 }
 function go(route){ location.hash = "#/" + route; }
+var SIM_TABS = ["attack","phishing","scam","assessment","password","daily"];
+var SIM_TAB_TITLES = { attack:"Scam Attack", phishing:"Phishing Simulator", scam:"Scam Simulator",
+  assessment:"Safety Assessment", password:"Password Checker", daily:"Daily Challenge" };
+var lastRouteKey = "";
+function routeTitle(r){
+  var base = "CyberShield";
+  if(r.view==="home") return base + " — Cybersecurity, Digital Safety & Awareness";
+  if(r.view==="lesson"){ var l = lessonById(r.param); return (l ? l.title : "Lesson not found") + " · " + base; }
+  if(r.view==="learn"){ var c = r.param ? categoryById(r.param) : null;
+    return (c ? c.name + " lessons" : "Learn Center") + " · " + base; }
+  if(r.view==="simulations") return "Safety Tools — " + (SIM_TAB_TITLES[r.param] || "Phishing Simulator") + " · " + base;
+  return ({ threats:"Threat Library", safety:"Digital Safety & Emergency Help", quiz:"Quiz Center",
+            dashboard:"My Dashboard", about:"About & FAQ" }[r.view] || base) + " · " + base;
+}
 window.addEventListener("hashchange", render);
 function render(){
   var r = parseRoute();
-  var app = document.getElementById("app");
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
                 safety:viewSafety, simulations:viewSimulations, quiz:viewQuiz,
                 dashboard:viewDashboard, about:viewAbout };
-  var fn = views[r.view] || viewHome;
-  app.innerHTML = '<div class="view active">' + fn(r.param) + '</div>';
+  if(!views[r.view]){
+    history.replaceState(null, "", "#/home");
+    r = { view:"home", param:"" };
+  }
+  if(r.view==="simulations"){
+    if(SIM_TABS.indexOf(r.param)===-1){
+      r.param = SIM_TABS.indexOf(simState.tab)!==-1 ? simState.tab : "phishing";
+      history.replaceState(null, "", "#/simulations/" + r.param);
+    }
+    simState.tab = r.param;
+  }
+  if(r.view==="learn" && r.param && !categoryById(r.param)){
+    history.replaceState(null, "", "#/learn");
+    r.param = "";
+  }
+  var app = document.getElementById("app");
+  app.innerHTML = '<div class="view active">' + views[r.view](r.param) + '</div>';
+  document.title = routeTitle(r);
   var navKey = {lesson:"learn", threats:"learn", quiz:"simulations", about:"safety"}[r.view] || r.view;
   document.querySelectorAll("[data-route]").forEach(function(a){
-    a.classList.toggle("active", a.getAttribute("data-route")===navKey);
+    var active = a.getAttribute("data-route")===navKey;
+    a.classList.toggle("active", active);
+    if(active) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
   });
-  window.scrollTo(0,0);
+  var routeKey = r.view + "/" + r.param;
+  var sameSection = lastRouteKey.split("/")[0]===r.view &&
+    (r.view==="simulations" || r.view==="learn");
+  if(!sameSection || !lastRouteKey) window.scrollTo(0,0);
+  lastRouteKey = routeKey;
   afterRender(r);
   if(typeof Guardian !== "undefined") Guardian.onRoute(r);
 }
@@ -2202,12 +2328,12 @@ function afterRender(r){
   observeReveals();
   attachTilt();
   if(r.view==="home"){ startParticles(); initAccordions(); initHomeGuardian(); }
-  if(r.view==="learn") initLearn();
+  if(r.view==="learn") initLearn(r.param);
   if(r.view==="lesson") initLesson(r.param);
   if(r.view==="threats") initThreats();
   if(r.view==="safety"){ initChecklist(); initAccordions(); }
   if(r.view==="simulations") initSimulations();
-  if(r.view==="quiz") initQuizCenter();
+  if(r.view==="quiz") initQuizCenter(r.param);
   if(r.view==="dashboard") initDashboard();
   if(r.view==="about"){ initAccordions(); initFeedback(); }
 }
@@ -2359,7 +2485,12 @@ function viewLearn(){
     '<span class="tag" id="learnProgressTag"></span></div>'+
     '<div id="learnBody"></div></div></section>';
 }
-function initLearn(){
+function initLearn(catParam){
+  if(catParam && categoryById(catParam)){ learnState.cat = catParam; learnState.query = ""; }
+  else if(!catParam && learnState.cat && parseRoute().view==="learn" && !learnState.query){
+    /* plain #/learn after reload shows categories, not a stale in-memory category */
+    learnState.cat = "";
+  }
   var search = document.getElementById("lessonSearch");
   search.value = learnState.query;
   search.addEventListener("input", function(){ learnState.query = search.value; renderLearnBody(); });
@@ -2393,7 +2524,7 @@ function renderLearnBody(){
         cat.lessons.map(function(_,i){ return lessonRow(lessonById(cat.id+"-"+i)); }).join("")+
       '</div>';
     document.getElementById("backToCats").addEventListener("click", function(){
-      learnState.cat=""; renderLearnBody(); observeReveals();
+      learnState.cat=""; go("learn"); renderLearnBody(); observeReveals();
     });
     return;
   }
@@ -2408,7 +2539,10 @@ function renderLearnBody(){
       '<div class="bar" style="margin-top:14px"><i style="width:'+prog.pct+'%"></i></div></button>';
   }).join("") + '</div>';
   body.querySelectorAll("[data-cat]").forEach(function(btn){
-    btn.addEventListener("click", function(){ learnState.cat = btn.getAttribute("data-cat"); renderLearnBody(); observeReveals(); window.scrollTo(0,0); });
+    btn.addEventListener("click", function(){
+      learnState.cat = btn.getAttribute("data-cat"); learnState.query = "";
+      go("learn/" + learnState.cat); renderLearnBody(); observeReveals();
+    });
   });
   observeReveals();
 }
@@ -2416,16 +2550,25 @@ function lessonRow(l){
   var done = profile.completed.indexOf(l.id) !== -1;
   return '<button type="button" class="lesson-row'+(done?" done":"")+'" data-lesson="'+l.id+'">'+
     '<span class="tick">✓</span><span style="flex:1"><b>'+esc(l.title)+'</b>'+
-    '<span>'+esc(l.catName)+' · '+l.minutes+' min read'+(done?' · Completed (+20 XP earned)':' · +20 XP')+'</span></span>'+
+    '<span>'+esc(l.catName)+' · '+l.minutes+' min read'+(done?' · Completed':' · up to +20 XP')+'</span></span>'+
     '<span aria-hidden="true" style="color:var(--cyan);font-weight:800">→</span></button>';
 }
 document.addEventListener("click", function(e){
   var row = e.target.closest ? e.target.closest("[data-lesson]") : null;
   if(row){ go("lesson/"+row.getAttribute("data-lesson")); return; }
   var catLink = e.target.closest ? e.target.closest("[data-open-cat]") : null;
-  if(catLink){ learnState.cat = catLink.getAttribute("data-open-cat"); learnState.query=""; }
+  if(catLink){
+    e.preventDefault();
+    learnState.cat = catLink.getAttribute("data-open-cat"); learnState.query="";
+    go("learn/" + learnState.cat);
+    return;
+  }
   var tabLink = e.target.closest ? e.target.closest("[data-open-tab]") : null;
-  if(tabLink){ simState.tab = tabLink.getAttribute("data-open-tab"); }
+  if(tabLink){
+    e.preventDefault();
+    simState.tab = tabLink.getAttribute("data-open-tab");
+    go("simulations/" + simState.tab);
+  }
 });
 
 /* ---------- LESSON DETAIL ---------- */
@@ -2440,11 +2583,11 @@ function viewLesson(id){
     return '<div class="lesson-block reveal"><h3><span aria-hidden="true">'+icon+'</span> '+title+'</h3>'+inner+'</div>';
   }
   return '<div class="wrap page-head">'+
-    '<button class="chip" type="button" onclick="location.hash=\'#/learn\'">← '+esc(l.catName)+'</button>'+
+    '<button class="chip" type="button" onclick="location.hash=\'#/learn/'+l.catId+'\'">← '+esc(l.catName)+'</button>'+
     '<h1 style="margin-top:18px">'+esc(l.title)+'</h1>'+
     '<p>'+esc(l.what)+'</p>'+
     '<p style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap"><span class="tag">⏱ '+l.minutes+' min</span>'+
-    '<span class="tag">⚡ +20 XP on completion</span>'+(done?'<span class="risk low">COMPLETED ✓</span>':'')+'</p></div>'+
+    '<span class="tag">⚡ up to +20 XP (15 completion + knowledge-check bonus)</span>'+(done?'<span class="risk low">COMPLETED ✓</span>':'')+'</p></div>'+
     '<section style="padding-top:28px"><div class="wrap lesson-body">'+
     block("⚙️","How it works","<p>"+esc(l.how)+"</p>")+
     block("🎭","Realistic example (fictional)",'<div class="example-box">'+esc(l.example)+'</div>')+
@@ -2455,13 +2598,14 @@ function viewLesson(id){
     '<div class="lesson-block reveal" id="knowledgeCheck"><h3><span aria-hidden="true">🧠</span> Knowledge check</h3>'+
       '<p style="color:var(--ink);font-weight:600">'+esc(l.checkQ)+'</p><div id="kcOptions">'+
       l.options.map(function(o,i){ return '<button type="button" class="opt-btn" data-kc="'+i+'">'+esc(o)+'</button>'; }).join("")+
-      '</div><div class="feedback" id="kcFeedback" aria-live="polite"><b id="kcVerdict"></b><p id="kcWhy"></p></div></div>'+
+      '</div><p class="small muted" id="kcHint" style="margin-top:12px">First-try correct: +5 XP bonus · second try: +3 · later tries: +1. Wrong picks stay marked — keep trying until you get it.</p>'+
+      '<div class="feedback" id="kcFeedback" aria-live="polite"><b id="kcVerdict"></b><p id="kcWhy"></p></div></div>'+
     '<div class="lesson-block reveal" style="text-align:center">'+
       (done
-        ? '<h3 style="justify-content:center">✓ Lesson completed</h3><p>You earned 20 XP for this lesson. Re-read anytime to refresh.</p>'
-        : '<h3 style="justify-content:center">Finished reading?</h3><p>Mark this lesson complete to earn 20 XP and update your dashboard.</p>')+
+        ? '<h3 style="justify-content:center">✓ Lesson completed</h3><p>Completion XP earned. The knowledge-check bonus above is awarded once, scaled by attempts. Re-read anytime to refresh.</p>'
+        : '<h3 style="justify-content:center">Finished reading?</h3><p>Mark this lesson complete to earn 15 XP, plus the knowledge-check bonus above (up to +5).</p>')+
       '<div class="cta-row" style="justify-content:center;animation:none">'+
-      (done?'':'<button class="btn btn-primary" id="completeLesson" type="button">✓ Mark complete (+20 XP)</button>')+
+      (done?'':'<button class="btn btn-primary" id="completeLesson" type="button">✓ Mark complete (+15 XP)</button>')+
       '<a class="btn btn-ghost" href="#/learn">More lessons</a></div></div>'+
     '<div class="reveal"><h3 style="margin-bottom:14px">Related lessons</h3><div class="grid" style="gap:12px">'+
       related.map(lessonRow).join("")+'</div></div>'+
@@ -2471,22 +2615,67 @@ function initLesson(id){
   var l = lessonById(id);
   if(!l) return;
   learnState.cat = l.catId;
-  var answered = false;
-  document.querySelectorAll("[data-kc]").forEach(function(btn){
+  if(!profile.kc) profile.kc = {};
+  var rec = profile.kc[l.id] || { attempts:0, wrong:[], done:false, xp:0 };
+  profile.kc[l.id] = rec;
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-kc]"));
+  function paintKc(){
+    btns.forEach(function(b,i){
+      b.classList.remove("right","wrong");
+      b.removeAttribute("aria-pressed");
+      if(rec.done && i===l.answer){ b.classList.add("right"); b.disabled = true; }
+      else if(rec.wrong.indexOf(i)!==-1){ b.classList.add("wrong"); b.disabled = true; b.setAttribute("aria-pressed","true"); }
+      else b.disabled = !!rec.done;
+    });
+    var hint = document.getElementById("kcHint");
+    if(hint){
+      hint.textContent = rec.done
+        ? "Knowledge check complete — +" + rec.xp + " XP bonus earned in " + rec.attempts +
+          (rec.attempts===1 ? " try." : " tries.")
+        : rec.attempts
+          ? "Attempts so far: " + rec.attempts + ". Next correct answer earns +" +
+            (rec.attempts===1 ? 3 : 1) + " XP bonus. Re-read the warning signs above, then try again."
+          : "First-try correct: +5 XP bonus · second try: +3 · later tries: +1. Wrong picks stay marked — keep trying until you get it.";
+    }
+  }
+  paintKc();
+  if(rec.done){
+    var fb0 = document.getElementById("kcFeedback");
+    fb0.className = "feedback show right";
+    document.getElementById("kcVerdict").textContent = "✓ Correct — already completed (+" + rec.xp + " XP bonus).";
+    document.getElementById("kcWhy").textContent = l.checkWhy;
+  }
+  btns.forEach(function(btn){
     btn.addEventListener("click", function(){
-      if(answered) return;
-      answered = true;
-      var pick = +btn.getAttribute("data-kc"), right = pick===l.answer;
-      document.querySelectorAll("[data-kc]").forEach(function(b,i){
-        b.disabled = true;
-        if(i===l.answer) b.classList.add("right");
-        else if(i===pick) b.classList.add("wrong");
-      });
+      if(rec.done) return;
+      var pick = +btn.getAttribute("data-kc");
+      if(rec.wrong.indexOf(pick)!==-1) return;
+      rec.attempts++;
+      var right = pick===l.answer;
       var fb = document.getElementById("kcFeedback");
-      fb.className = "feedback show " + (right?"right":"wrong");
-      document.getElementById("kcVerdict").textContent = right ? "✓ Correct!" : "✕ Not quite — the highlighted answer is right.";
-      document.getElementById("kcWhy").textContent = l.checkWhy;
-      if(right) awardXp(5, "Knowledge check correct: "+l.title);
+      if(right){
+        rec.done = true;
+        rec.xp = rec.attempts===1 ? 5 : rec.attempts===2 ? 3 : 1;
+        saveProfile();
+        paintKc();
+        fb.className = "feedback show right";
+        document.getElementById("kcVerdict").textContent =
+          "✓ Correct! +" + rec.xp + " XP bonus" +
+          (rec.attempts>1 ? " (scaled for " + rec.attempts + " attempts — learning counts)." : ".");
+        document.getElementById("kcWhy").textContent = l.checkWhy;
+        awardXp(rec.xp, "Knowledge check correct: " + l.title);
+      } else {
+        rec.wrong.push(pick);
+        saveProfile();
+        paintKc();
+        fb.className = "feedback show wrong";
+        document.getElementById("kcVerdict").textContent =
+          "✕ Not that one — it stays marked. Try another answer.";
+        document.getElementById("kcWhy").textContent =
+          "Hint from the lesson: " + l.takeaway;
+        var next = btns.filter(function(b){ return !b.disabled; })[0];
+        if(next) next.focus();
+      }
       if(typeof Guardian !== "undefined") Guardian.onKnowledgeCheck(right);
     });
   });
@@ -2494,7 +2683,7 @@ function initLesson(id){
   if(completeBtn) completeBtn.addEventListener("click", function(){
     if(profile.completed.indexOf(l.id)===-1){
       profile.completed.push(l.id); saveProfile();
-      awardXp(20, "Lesson completed: "+l.title);
+      awardXp(15, "Lesson completed: "+l.title);
       checkAchievements();
       if(typeof Guardian !== "undefined") Guardian.onLessonComplete(l.title);
     }
@@ -2577,23 +2766,45 @@ function openThreat(idx){
     '<button class="btn btn-ghost" type="button" data-close-modal>Close</button></div>'
   );
 }
+var modalReturnFocus = null;
 function openModal(html){
   var back = document.getElementById("modalBack");
-  document.getElementById("modalBox").innerHTML =
+  modalReturnFocus = document.activeElement;
+  var box = document.getElementById("modalBox");
+  box.innerHTML =
     '<button type="button" data-close-modal aria-label="Close dialog" style="position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);font-size:18px">✕</button>' + html;
   back.classList.add("show");
   back.querySelectorAll("[data-close-modal]").forEach(function(el){
     el.addEventListener("click", closeModal);
   });
-  var first = back.querySelector("button, a");
-  if(first) first.focus();
+  box.tabIndex = -1;
+  box.focus({ preventScroll:true });
 }
-function closeModal(){ document.getElementById("modalBack").classList.remove("show"); }
+function closeModal(){
+  var back = document.getElementById("modalBack");
+  if(!back.classList.contains("show")) return;
+  back.classList.remove("show");
+  if(modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
 document.getElementById("modalBack").addEventListener("click", function(e){
   if(e.target===this) closeModal();
 });
 document.addEventListener("keydown", function(e){
-  if(e.key==="Escape") closeModal();
+  var back = document.getElementById("modalBack");
+  if(!back.classList.contains("show")) return;
+  if(e.key==="Escape"){ e.preventDefault(); closeModal(); return; }
+  if(e.key!=="Tab") return;
+  var focusables = Array.prototype.slice.call(
+    back.querySelectorAll('button:not(:disabled), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+  ).filter(function(el){ return el.offsetParent !== null; });
+  if(!focusables.length) return;
+  var first = focusables[0], last = focusables[focusables.length-1];
+  if(e.shiftKey && (document.activeElement===first || document.activeElement===document.getElementById("modalBox"))){
+    e.preventDefault(); last.focus();
+  } else if(!e.shiftKey && document.activeElement===last){
+    e.preventDefault(); first.focus();
+  }
 });
 
 /* ---------- DIGITAL SAFETY (checklist + emergency + reporting) ---------- */
@@ -2712,10 +2923,20 @@ function initChecklist(){
   update();
 }
 function initAccordions(){
-  document.querySelectorAll(".faq-item > button").forEach(function(btn){
+  document.querySelectorAll(".faq-item > button").forEach(function(btn, idx){
+    if(btn.dataset.accInit) return;
+    btn.dataset.accInit = "1";
+    var item = btn.parentElement;
+    var body = item.querySelector(".faq-body");
+    if(body){
+      if(!body.id) body.id = "faqBody-" + idx + "-" + Math.floor(Math.random()*100000);
+      btn.setAttribute("aria-controls", body.id);
+      body.setAttribute("role", "region");
+      body.setAttribute("aria-label", btn.textContent.replace(/\+\s*$/, "").trim());
+    }
     btn.addEventListener("click", function(){
-      var item = btn.parentElement, open = item.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open);
+      var open = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
   });
 }
@@ -2725,23 +2946,44 @@ var simState = { tab:"phishing" };
 function viewSimulations(){
   var tabs = [["attack","⚔️ Scam Attack"],["phishing","🎣 Phishing Simulator"],["scam","🕵️ Scam Simulator"],
               ["assessment","🛡️ Safety Assessment"],["password","🔐 Password Checker"],["daily","🔥 Daily Challenge"]];
-  return '<div class="wrap page-head"><span class="kicker">Simulations</span>'+
-    '<h1>Practise safely. <span class="grad">Fail here, not for real.</span></h1>'+
+  return '<div class="wrap page-head"><span class="kicker">Safety Tools</span>'+
+    '<h1>Safety Tools: practise safely. <span class="grad">Fail here, not for real.</span></h1>'+
     '<p>Practise with fake messages and stories. Mistakes here cost nothing.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
-    '<div class="tabs" role="tablist">'+ tabs.map(function(t){
-      return '<button type="button" class="chip'+(simState.tab===t[0]?" on":"")+'" data-tab="'+t[0]+'" role="tab">'+t[1]+'</button>';
+    '<div class="tabs" role="tablist" aria-label="Safety tools">'+ tabs.map(function(t){
+      var on = simState.tab===t[0];
+      return '<button type="button" class="chip'+(on?" on":"")+'" data-tab="'+t[0]+'" role="tab" id="simTab-'+t[0]+
+        '" aria-selected="'+on+'" aria-controls="simPanel" tabindex="'+(on?"0":"-1")+'">'+t[1]+'</button>';
     }).join("") +'</div>'+
-    '<div id="simPanel"></div></div></section>';
+    '<div id="simPanel" role="tabpanel" aria-labelledby="simTab-'+simState.tab+'"></div></div></section>';
 }
 function initSimulations(){
-  document.querySelectorAll("[data-tab]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      simState.tab = btn.getAttribute("data-tab");
-      document.querySelectorAll("[data-tab]").forEach(function(b){
-        b.classList.toggle("on", b.getAttribute("data-tab")===simState.tab);
-      });
-      renderSimPanel();
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+  function selectTab(btn, focus){
+    simState.tab = btn.getAttribute("data-tab");
+    tabBtns.forEach(function(b){
+      var on = b===btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    var panel = document.getElementById("simPanel");
+    if(panel) panel.setAttribute("aria-labelledby", "simTab-" + simState.tab);
+    document.title = routeTitle({ view:"simulations", param:simState.tab });
+    if(location.hash !== "#/simulations/" + simState.tab)
+      history.replaceState(null, "", "#/simulations/" + simState.tab);
+    renderSimPanel();
+    if(focus) btn.focus();
+  }
+  tabBtns.forEach(function(btn, idx){
+    btn.addEventListener("click", function(){ selectTab(btn, false); });
+    btn.addEventListener("keydown", function(e){
+      var next = null;
+      if(e.key==="ArrowRight") next = tabBtns[(idx+1)%tabBtns.length];
+      else if(e.key==="ArrowLeft") next = tabBtns[(idx-1+tabBtns.length)%tabBtns.length];
+      else if(e.key==="Home") next = tabBtns[0];
+      else if(e.key==="End") next = tabBtns[tabBtns.length-1];
+      if(next){ e.preventDefault(); selectTab(next, true); }
     });
   });
   renderSimPanel();
@@ -2764,7 +3006,7 @@ function phishingHtml(){
   return '<div class="tool" style="max-width:780px;margin:0 auto">'+
     '<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px" id="phishLevels">'+
     ["all","beginner","intermediate","advanced"].map(function(l){
-      return '<button type="button" class="chip'+(phish.level===l?" on":"")+'" data-level="'+l+'">'+
+      return '<button type="button" class="chip'+(phish.level===l?" on":"")+'" data-level="'+l+'" aria-pressed="'+(phish.level===l)+'">'+
         (l==="all"?"All levels":l.charAt(0).toUpperCase()+l.slice(1))+'</button>';
     }).join("")+'</div><div id="phishBody"></div></div>';
 }
@@ -2773,7 +3015,9 @@ function initPhishing(){
     btn.addEventListener("click", function(){
       phish.level = btn.getAttribute("data-level");
       document.querySelectorAll("#phishLevels [data-level]").forEach(function(b){
-        b.classList.toggle("on", b.getAttribute("data-level")===phish.level);
+        var on = b.getAttribute("data-level")===phish.level;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
       });
       startPhishing();
     });
@@ -2815,7 +3059,7 @@ function renderPhishing(){
     '<div class="sim-top"><span class="mono muted small">Message '+(phish.i+1)+' of '+phish.list.length+
     ' · '+esc(s[0])+' · '+esc(s[1])+'</span>'+
     '<div class="bar sim-progress"><i style="width:'+(phish.i/phish.list.length*100)+'%"></i></div>'+
-    '<span class="mono small" style="color:var(--green)">Score '+phish.score+'</span></div>'+
+    '<span class="mono small" id="phScore" style="color:var(--green)" aria-live="polite">Score '+phish.score+'</span></div>'+
     '<div class="msg"><div class="msg-head"><div class="avatar" style="background:'+(s[5]?"#fb7185":"#34d399")+'">'+esc(s[2].charAt(0))+'</div>'+
     '<div><b>'+esc(s[2])+'</b><span>'+esc(s[3])+'</span></div></div><p>'+esc(s[4])+'</p></div>'+
     '<div class="choice-btns"><button type="button" id="phSafe">✓ Safe</button><button type="button" id="phScam">⚠ Scam</button></div>'+
@@ -2828,6 +3072,8 @@ function renderPhishing(){
     phish.answered = true;
     var right = saidScam===s[5];
     if(right) phish.score++;
+    var phScore = document.getElementById("phScore");
+    if(phScore) phScore.textContent = "Score " + phish.score;
     var safeBtn = document.getElementById("phSafe"), scamBtn = document.getElementById("phScam");
     safeBtn.disabled = scamBtn.disabled = true;
     (saidScam?scamBtn:safeBtn).className = right?"picked-right":"picked-wrong";
@@ -2875,7 +3121,7 @@ function renderScam(){
   body.innerHTML =
     '<div class="sim-top"><span class="mono muted small">Scenario '+(scam.i+1)+' of '+SCAM_SCENARIOS.length+'</span>'+
     '<div class="bar sim-progress"><i style="width:'+(scam.i/SCAM_SCENARIOS.length*100)+'%"></i></div>'+
-    '<span class="mono small" style="color:var(--green)">Safe choices '+scam.safe+'</span></div>'+
+    '<span class="mono small" id="scamScore" style="color:var(--green)" aria-live="polite">Safe choices '+scam.safe+'</span></div>'+
     '<h3 style="font-size:21px;margin-bottom:10px">'+esc(s[0])+'</h3>'+
     '<div class="msg"><p>'+esc(s[1])+'</p></div>'+
     '<p style="font-weight:700;margin-top:18px">What do you do?</p><div id="scamChoices">'+
@@ -2891,6 +3137,8 @@ function renderScam(){
       scam.answered = true;
       var choice = s[2][+btn.getAttribute("data-choice")];
       if(choice[1]) scam.safe++;
+      var scamScore = document.getElementById("scamScore");
+      if(scamScore) scamScore.textContent = "Safe choices " + scam.safe;
       body.querySelectorAll("[data-choice]").forEach(function(b){
         b.disabled = true;
         var c = s[2][+b.getAttribute("data-choice")];
@@ -2921,19 +3169,31 @@ function renderAssessment(){
     '<div class="sim-top"><span class="mono muted small">Question '+(assess.i+1)+' of '+ASSESSMENT.length+' · '+esc(q[0])+'</span>'+
     '<div class="bar sim-progress"><i style="width:'+(assess.i/ASSESSMENT.length*100)+'%"></i></div></div>'+
     '<h3 style="font-size:20px">'+esc(q[1])+'</h3><div>'+
-    q.slice(2).map(function(o,i){ return '<button type="button" class="opt-btn" data-score="'+o[1]+'">'+esc(o[0])+'</button>'; }).join("")+
-    '</div><p class="small muted" style="margin-top:18px">Educational self-check of habits — not a real security audit of your devices or accounts.</p>';
+    q.slice(2).map(function(o,i){
+      var chosen = assess.answers[assess.i] && assess.answers[assess.i].choice===i;
+      return '<button type="button" class="opt-btn" data-score="'+o[1]+'" data-choice="'+i+
+        '" aria-pressed="'+!!chosen+'">'+esc(o[0])+'</button>';
+    }).join("")+
+    '</div><div class="assess-nav">'+
+    '<button type="button" class="btn btn-ghost" id="assessBack" '+(assess.i===0?"disabled":"")+'>← Back</button>'+
+    '<span class="small muted" aria-live="polite">'+assess.answers.filter(Boolean).length+' of '+ASSESSMENT.length+' answered</span></div>'+
+    '<p class="small muted" style="margin-top:18px">Educational self-check of habits — not a real security audit of your devices or accounts.</p>';
   body.querySelectorAll("[data-score]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      assess.answers.push({ cat:q[0], score:+btn.getAttribute("data-score") });
+      assess.answers[assess.i] = { cat:q[0], score:+btn.getAttribute("data-score"),
+                                   choice:+btn.getAttribute("data-choice") };
       assess.i++;
       renderAssessment();
     });
   });
+  var backBtn = document.getElementById("assessBack");
+  if(backBtn) backBtn.addEventListener("click", function(){
+    if(assess.i>0){ assess.i--; renderAssessment(); }
+  });
 }
 function renderAssessmentResult(body){
   var cats = {}, total = 0, max = ASSESSMENT.length*2;
-  assess.answers.forEach(function(a){
+  assess.answers.filter(Boolean).forEach(function(a){
     cats[a.cat] = cats[a.cat] || {score:0, max:0};
     cats[a.cat].score += a.score; cats[a.cat].max += 2; total += a.score;
   });
@@ -2952,7 +3212,7 @@ function renderAssessmentResult(body){
     '<p class="muted" style="max-width:520px;margin:8px auto 0">Your educational safety score is <b style="color:var(--ink)">'+pct+'%</b>. '+
     'This reflects reported habits, not a technical audit. Focus on your weakest areas below.</p></div>'+
     '<div style="margin-top:26px">'+catList.map(function(c){
-      return '<div class="cat-bar-row"><span>'+esc(c.name)+'</span><div class="bar"><i style="width:'+c.pct+'%"></i></div><b>'+c.pct+'%</b></div>';
+      return '<div class="cat-bar-row"><span title="'+esc(c.name)+'">'+esc(c.name)+'</span><div class="bar"><i style="width:'+c.pct+'%"></i></div><b>'+c.pct+'%</b></div>';
     }).join("")+'</div>'+
     '<h3 style="margin:28px 0 12px">Your improvement plan</h3>'+
     weakest.map(function(c){
@@ -2961,9 +3221,13 @@ function renderAssessmentResult(body){
         '<p style="margin-top:6px">'+esc(advice[0])+'</p>'+
         (lesson?'<p style="margin-top:10px"><a href="#/lesson/'+lesson.id+'" style="font-weight:700;text-decoration:none">Suggested lesson: '+esc(lesson.title)+' →</a></p>':'')+'</div>';
     }).join("")+
-    '<div class="cta-row" style="animation:none"><button class="btn btn-ghost" id="assessAgain" type="button">↻ Retake assessment</button>'+
+    '<div class="cta-row" style="animation:none"><button class="btn btn-ghost" id="assessBackResult" type="button">← Back to last question</button>'+
+    '<button class="btn btn-ghost" id="assessAgain" type="button">↻ Retake assessment</button>'+
     '<a class="btn btn-primary" href="#/safety">Open safety checklist</a></div>';
   document.getElementById("assessAgain").addEventListener("click", initAssessment);
+  document.getElementById("assessBackResult").addEventListener("click", function(){
+    assess.i = ASSESSMENT.length - 1; renderAssessment();
+  });
   if(typeof Guardian !== "undefined") Guardian.onAssessmentComplete(pct);
 }
 
@@ -2974,39 +3238,109 @@ function passwordHtml(){
     '<div class="pw-row"><input id="pwInput" type="password" placeholder="Type here to test…" autocomplete="off" spellcheck="false">'+
     '<button class="small-btn" id="pwToggle" type="button">Show</button></div>'+
     '<div class="meter"><i id="pwMeter"></i></div>'+
-    '<div class="meter-meta"><span>Strength: <b id="pwLabel">—</b></span><span>Entropy: <b id="pwEntropy">0 bits</b></span><span>Length: <b id="pwLen">0</b></span></div>'+
+    '<div class="meter-meta"><span>Strength: <b id="pwLabel" aria-live="polite">—</b></span><span>Entropy: <b id="pwEntropy">0 bits</b></span><span>Length: <b id="pwLen">0</b></span></div>'+
+    '<div class="pw-warning" id="pwWarning" role="alert"></div>'+
     '<ul class="checks" id="pwChecks">'+
     [["len","At least 12 characters"],["upper","Uppercase letter (A–Z)"],["lower","Lowercase letter (a–z)"],
      ["num","Number (0–9)"],["sym","Symbol (! @ # $ …)"],["common","Not a common / guessed password"]]
      .map(function(c){ return '<li data-k="'+c[0]+'"><span class="box">✓</span> '+c[1]+'</li>'; }).join("")+'</ul>'+
     '<div class="privacy">🔒 <span><b>Private by design:</b> this check runs only in your browser — nothing is transmitted or stored. Still, never type your real banking password into any website; test a similar pattern. Scores are educational estimates, not a guarantee.</span></div>'+
     '</div><div>'+
-    '<label class="f-label">Generate a strong password</label>'+
-    '<div class="gen-out" id="genOut">Press “Generate” ↓</div>'+
+    '<label class="f-label" id="genLabel">Generate a strong password</label>'+
+    '<div class="gen-out" id="genOut" aria-labelledby="genLabel" aria-live="polite">Press “Generate” ↓</div>'+
+    '<p class="gen-status" id="genStatus" aria-live="polite">Generated passwords stay hidden until you show them, and clear automatically after 60 seconds.</p>'+
     '<label class="f-label" style="margin-top:18px" for="genLen">Length: <span id="genLenVal" class="mono">16</span> characters</label>'+
     '<input type="range" id="genLen" min="12" max="32" value="16" aria-label="Generated password length">'+
     '<div class="cta-row" style="animation:none;margin-top:6px"><button class="btn btn-primary" id="genBtn" type="button">↻ Generate</button>'+
-    '<button class="btn btn-ghost" id="copyBtn" type="button">Copy password</button>'+
-    '<button class="btn btn-ghost" id="testGenBtn" type="button">Test it</button></div>'+
+    '<button class="btn btn-ghost" id="genToggle" type="button" aria-pressed="false" disabled>Show generated</button>'+
+    '<button class="btn btn-ghost" id="copyBtn" type="button" disabled>Copy password</button>'+
+    '<button class="btn btn-ghost" id="testGenBtn" type="button" disabled>Test it</button>'+
+    '<button class="btn btn-ghost" id="genClear" type="button" disabled>Clear</button></div>'+
     '<p class="muted" style="font-size:14px;margin-top:18px">Store generated passwords in a <b style="color:var(--ink)">password manager</b> and use a different one per account. Prefer words? A passphrase like <span class="mono" style="color:var(--green)">river-mango-bridge-42!</span> is long, strong and memorable.</p>'+
     '</div></div></div>';
 }
-var COMMON_PASSWORDS = ["password","123456","12345678","123456789","qwerty","abc123","111111","123123","admin","letmein","nepal","kathmandu","iloveyou","football","monkey","dragon","sunshine","princess","welcome","login","passw0rd","12345","1234567","654321","superman","trustno1"];
+var COMMON_PASSWORDS = ["password","passw0rd","password1","password123","123456","12345678","123456789",
+  "1234567890","qwerty","qwerty123","abc123","111111","123123","admin","administrator","letmein","nepal",
+  "nepal123","kathmandu","kathmandu123","pokhara","esewa","esewa123","khalti","khalti123","iloveyou",
+  "football","monkey","dragon","sunshine","princess","welcome","login","12345","1234567","654321",
+  "superman","trustno1","baseball","shadow","master","killer","hunter","charlie","aa123456","donald",
+  "freedom","whatever","qazwsx","starwars","computer","michelle","jessica","pepper","1234","12345678910",
+  "11111111","112233","121212","123321","123654","159357","102030","11223344","12344321","qwertyuiop",
+  "asdfghjkl","zxcvbnm","1q2w3e","1q2w3e4r","q1w2e3r4","abcd1234","a123456","abc1234","password1234",
+  "p@ssw0rd","p@ssword","changeme","default","guest","user","root","test","demo","secret","god","sex",
+  "love","happy","summer","winter","spring","autumn","michael","jennifer","jordan","harley","ranger",
+  "buster","soccer","hockey","george","andrew","joshua","daniel","matthew","robert","thomas","william",
+  "richard","charles","joseph","david","james","john","mike","sarah","karen","lisa","anna","maria",
+  "kumar","sharma","thapa","gurung","magar","tamang","rai","limbu","sherpa","bahadur","krishna","ram",
+  "sita","gita","hari","bikash","sagar","anil","sunil","roshan","sandip","pradip","deepak","nirmala",
+  "roblox","roblox123","minecraft","freefire","freefire123","pubg","pubg123","tiktok","facebook",
+  "youtube","google","apple","samsung","iphone","android","laptop","mobile","internet","wifi1234",
+  "hello123","welcome123","admin123","user123","test123","demo123","guest123","nepal1234","ktm123",
+  "himalaya","everest","buddha","shiva","ganesh","lakshmi","durga","kali","omnamah","jaynepal"];
+var COMMON_BASES = ["password","passw0rd","qwerty","letmein","welcome","admin","login","nepal","kathmandu",
+  "pokhara","esewa","khalti","iloveyou","football","monkey","dragon","sunshine","princess","superman",
+  "baseball","shadow","master","killer","hunter","freedom","computer","secret","changeme","hello",
+  "roblox","minecraft","freefire","pubg","tiktok","facebook","youtube","google","samsung","iphone",
+  "android","himalaya","everest","buddha","krishna","kumar","sharma","thapa","gurung","magar","tamang",
+  "sherpa","bahadur","bikash","sagar","roshan","sandip","pradip","deepak","summer","winter","spring",
+  "michael","jennifer","jessica","michelle","jordan","daniel","matthew","robert","thomas","william"];
+function isCommonPassword(v){
+  if(!v) return false;
+  var lower = v.toLowerCase().replace(/\s+/g,"");
+  var leet = lower.replace(/@/g,"a").replace(/4/g,"a").replace(/0/g,"o").replace(/[1!|]/g,"i")
+                  .replace(/3/g,"e").replace(/[$5]/g,"s").replace(/7/g,"t");
+  var rawCore = lower.replace(/[^a-z0-9]/g,"");
+  var leetCore = leet.replace(/[^a-z0-9]/g,"");
+  var variants = rawCore===leetCore ? [rawCore] : [rawCore, leetCore];
+  for(var vi=0; vi<variants.length; vi++){
+    if(isCommonCore(variants[vi])) return true;
+  }
+  return false;
+}
+function isCommonCore(core){
+  var alphaCore = core.replace(/[0-9]+$/,"").replace(/^[0-9]+/,"");
+  if(COMMON_PASSWORDS.indexOf(core)!==-1) return true;
+  /* a known base word with only digits/symbols around it: password123, nepal123!, 123qwerty */
+  if(COMMON_BASES.indexOf(alphaCore)!==-1 && core.length <= alphaCore.length + 6) return true;
+  for(var i=0;i<COMMON_BASES.length;i++){
+    var b = COMMON_BASES[i];
+    if(core.indexOf(b)===0 && /^[0-9]{0,6}$/.test(core.slice(b.length))) return true;
+    if(core.slice(-b.length)===b && /^[0-9]{0,6}$/.test(core.slice(0,-b.length))) return true;
+  }
+  if(/^[a-z]{3,10}(123|1234|111|007|69|99|20[0-2][0-9]|199[0-9])$/.test(core)) return true; /* word+123 / name+year */
+  if(/^(.)\1+$/.test(core)) return true;                       /* aaaaaaaa, 111111 */
+  if(/^(.{2,4})\1+$/.test(core)) return true;                  /* abcabc, 123123123 */
+  if(/^(19|20)\d{2}$/.test(core)) return true;                 /* a year alone */
+  if(/^\d{1,2}\d{1,2}(19|20)\d{2}$/.test(core) && core.length<=8) return true; /* date-like */
+  var rows = ["0123456789","9876543210","abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlk",
+              "qwertyuiop","poiuytrewq","asdfghjkl","lkjhgfdsa","zxcvbnm","mnbvcxz",
+              "1qaz2wsx","qazwsx","1q2w3e4r","q1w2e3r4"];
+  for(var r=0;r<rows.length;r++){
+    if(core.length>=4 && rows[r].indexOf(core)!==-1) return true;
+    /* sequence with a short numeric tail, e.g. abcd1234 / qwerty123 */
+    if(alphaCore.length>=4 && rows[r].indexOf(alphaCore)!==-1 &&
+       core.length <= alphaCore.length + 4) return true;
+  }
+  if(/^(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|zxcv)/.test(core)) return true;
+  return false;
+}
 function initPassword(){
   var pwInput = document.getElementById("pwInput");
   function checkPw(){
     var v = pwInput.value, pool = 0;
+    var common = isCommonPassword(v);
     var has = { len:v.length>=12, upper:/[A-Z]/.test(v), lower:/[a-z]/.test(v),
       num:/[0-9]/.test(v), sym:/[^A-Za-z0-9]/.test(v),
-      common: v.length>0 && COMMON_PASSWORDS.indexOf(v.toLowerCase())===-1 &&
-              !/^(.)\1+$/.test(v) && !/^(0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/i.test(v) };
+      common: v.length>0 && !common };
     if(has.lower) pool+=26; if(has.upper) pool+=26; if(has.num) pool+=10; if(has.sym) pool+=33;
     var entropy = v.length && pool ? Math.round(v.length*Math.log2(pool)) : 0;
-    if(!has.common && v.length) entropy = Math.min(entropy,18);
+    if(common) entropy = Math.min(entropy, 18);
     var score = v.length ? Math.min(100, Math.round(entropy*1.15)) : 0;
     if(v.length && v.length<8) score = Math.min(score,30);
+    if(common) score = Math.min(score, 18);
     var label, color;
     if(!v.length){ label="—"; color="var(--red)"; }
+    else if(common){ label="Weak — common / guessed password"; color="var(--red)"; }
     else if(entropy<28){ label="Very weak — guessed in seconds"; color="var(--red)"; }
     else if(entropy<45){ label="Weak"; color="#fb923c"; }
     else if(entropy<65){ label="Okay — go longer"; color="var(--amber)"; }
@@ -3014,21 +3348,68 @@ function initPassword(){
     else { label="Excellent"; color="var(--cyan)"; }
     var meter = document.getElementById("pwMeter");
     meter.style.width = score+"%"; meter.style.background = color;
+    meter.setAttribute("role","progressbar");
+    meter.setAttribute("aria-valuemin","0"); meter.setAttribute("aria-valuemax","100");
+    meter.setAttribute("aria-valuenow", String(score));
+    meter.setAttribute("aria-label","Password strength: " + label);
     document.getElementById("pwLabel").textContent = label;
     document.getElementById("pwEntropy").textContent = entropy+" bits";
     document.getElementById("pwLen").textContent = v.length;
     document.querySelectorAll("#pwChecks li").forEach(function(li){
       li.classList.toggle("ok", !!has[li.getAttribute("data-k")]);
     });
+    var warn = document.getElementById("pwWarning");
+    if(warn){
+      warn.className = "pw-warning" + (common ? " show" : "");
+      warn.textContent = common
+        ? "⚠️ This is a common or easily guessed password pattern. Attackers try these first — never use it anywhere."
+        : "";
+    }
   }
   pwInput.addEventListener("input", checkPw);
   document.getElementById("pwToggle").addEventListener("click", function(){
     var show = pwInput.type==="password";
     pwInput.type = show?"text":"password";
     this.textContent = show?"Hide":"Show";
+    this.setAttribute("aria-pressed", show?"true":"false");
   });
-  var genOut = document.getElementById("genOut"), generated = "", genLen = document.getElementById("genLen");
+  document.getElementById("pwToggle").setAttribute("aria-pressed","false");
+
+  var genOut = document.getElementById("genOut"), generated = "", genVisible = false,
+      genLen = document.getElementById("genLen"), genTimer = null, genHideTimer = null;
+  var genToggle = document.getElementById("genToggle"), copyBtn = document.getElementById("copyBtn"),
+      testGenBtn = document.getElementById("testGenBtn"), genClear = document.getElementById("genClear"),
+      genStatus = document.getElementById("genStatus");
   genLen.addEventListener("input", function(){ document.getElementById("genLenVal").textContent = genLen.value; });
+  function renderGenerated(status){
+    if(!generated){
+      genOut.textContent = "Press “Generate” ↓";
+    } else if(genVisible){
+      genOut.textContent = generated;
+    } else {
+      genOut.textContent = "•".repeat(generated.length);
+    }
+    genToggle.disabled = copyBtn.disabled = testGenBtn.disabled = genClear.disabled = !generated;
+    genToggle.textContent = genVisible ? "Hide generated" : "Show generated";
+    genToggle.setAttribute("aria-pressed", genVisible ? "true" : "false");
+    if(status) genStatus.textContent = status;
+  }
+  function clearGenerated(reason){
+    var wasTested = generated && pwInput.value === generated;
+    generated = ""; genVisible = false;
+    clearTimeout(genTimer); clearTimeout(genHideTimer);
+    if(wasTested){ pwInput.value = ""; pwInput.type = "password";
+      var t = document.getElementById("pwToggle");
+      t.textContent = "Show"; t.setAttribute("aria-pressed","false"); checkPw(); }
+    copyBtn.textContent = "Copy password";
+    renderGenerated(reason || "Generated password cleared.");
+  }
+  function armAutoClear(){
+    clearTimeout(genTimer);
+    genTimer = setTimeout(function(){
+      clearGenerated("Generated password auto-cleared after 60 seconds. Generate a new one if you still need it.");
+    }, 60000);
+  }
   function randChar(set){
     var a = new Uint32Array(1); crypto.getRandomValues(a);
     return set[a[0]%set.length];
@@ -3042,29 +3423,63 @@ function initPassword(){
       var j = a[0]%(i+1), t = out[i]; out[i]=out[j]; out[j]=t;
     }
     generated = out.join("");
-    genOut.textContent = generated;
-    document.getElementById("copyBtn").textContent = "Copy password";
+    genVisible = false;
+    copyBtn.textContent = "Copy password";
+    renderGenerated("Generated and hidden. Copy it into your password manager — it auto-clears in 60 seconds.");
+    armAutoClear();
   });
-  document.getElementById("copyBtn").addEventListener("click", function(){
-    if(!generated){ genOut.textContent = "Generate one first ↑"; return; }
-    var btn = this;
-    function done(){ btn.textContent="✓ Copied"; setTimeout(function(){ btn.textContent="Copy password"; },2000); }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(generated).then(done, function(){ fallbackCopy(); });
-    } else fallbackCopy();
-    function fallbackCopy(){
-      var ta = document.createElement("textarea");
-      ta.value = generated; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand("copy"); }catch(e){}
-      document.body.removeChild(ta); done();
+  genToggle.addEventListener("click", function(){
+    if(!generated) return;
+    genVisible = !genVisible;
+    clearTimeout(genHideTimer);
+    if(genVisible){
+      renderGenerated("Showing generated password — it hides again in 15 seconds and auto-clears in 60.");
+      genHideTimer = setTimeout(function(){
+        genVisible = false;
+        renderGenerated("Generated password hidden again. It still auto-clears 60 seconds after generation.");
+      }, 15000);
+    } else {
+      renderGenerated("Generated password hidden.");
     }
   });
-  document.getElementById("testGenBtn").addEventListener("click", function(){
-    if(!generated){ genOut.textContent = "Generate one first ↑"; return; }
-    pwInput.value = generated; pwInput.type = "text";
-    document.getElementById("pwToggle").textContent = "Hide";
-    checkPw();
+  genClear.addEventListener("click", function(){ clearGenerated("Generated password cleared."); });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden && genVisible){
+      genVisible = false;
+      renderGenerated("Generated password hidden because the tab was left.");
+    }
   });
+  copyBtn.addEventListener("click", function(){
+    if(!generated){ renderGenerated("Generate one first ↑"); return; }
+    function done(){
+      copyBtn.textContent="✓ Copied";
+      renderGenerated("Copied. Paste it into your password manager now — the copy here auto-clears in 60 seconds.");
+      setTimeout(function(){ copyBtn.textContent = "Copy password"; },2000);
+    }
+    function failed(){
+      renderGenerated("Copy didn't work in this browser. Use “Show generated” and copy it manually before it auto-clears.");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(generated).then(done, failed);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = generated; document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta);
+      if(ok) done(); else failed();
+    }
+  });
+  testGenBtn.addEventListener("click", function(){
+    if(!generated){ renderGenerated("Generate one first ↑"); return; }
+    pwInput.value = generated;
+    pwInput.type = "password";
+    var t = document.getElementById("pwToggle");
+    t.textContent = "Show"; t.setAttribute("aria-pressed","false");
+    checkPw();
+    renderGenerated("Testing the generated password on the left (kept hidden). It auto-clears in 60 seconds.");
+  });
+  renderGenerated();
 }
 
 /* --- Daily challenge --- */
@@ -3081,7 +3496,7 @@ function initDaily(){
   var doneToday = profile.lastDaily === todayKey();
   var q = DAILY_POOL[dailyIndex()];
   var head = '<div class="sim-top"><span class="mono muted small">Daily challenge · '+todayKey()+'</span>'+
-    '<span class="mono small" style="color:var(--amber)">🔥 Streak: '+profile.streak+' day'+(profile.streak===1?"":"s")+'</span></div>';
+    '<span class="mono small" id="dailyStreak" style="color:var(--amber)" aria-live="polite">🔥 Streak: '+profile.streak+' day'+(profile.streak===1?"":"s")+'</span></div>';
   if(doneToday){
     body.innerHTML = head+'<div class="score-box"><div class="big">🔥</div><h3>Today\'s challenge complete</h3>'+
       '<p>Come back tomorrow for a new question and keep your '+profile.streak+'-day streak alive. Meanwhile, a lesson or quiz earns more XP.</p>'+
@@ -3109,6 +3524,8 @@ function initDaily(){
       profile.streak = (profile.lastDaily===yKey) ? profile.streak+1 : 1;
       profile.lastDaily = todayKey();
       saveProfile();
+      var dailyStreak = document.getElementById("dailyStreak");
+      if(dailyStreak) dailyStreak.textContent = "🔥 Streak: " + profile.streak + " day" + (profile.streak===1?"":"s");
       var fb = document.getElementById("dailyFb");
       fb.className = "feedback show "+(right?"right":"wrong");
       document.getElementById("dailyVerdict").textContent =
@@ -3137,12 +3554,18 @@ function viewQuiz(){
     '<div id="quizHistory" style="max-width:780px;margin:26px auto 0"></div>'+
     '</div></section>';
 }
-function initQuizCenter(){
+function initQuizCenter(levelParam){
+  if(["beginner","intermediate","advanced","mixed"].indexOf(levelParam)!==-1) quiz.level = levelParam;
   document.querySelectorAll("#quizLevels [data-qlevel]").forEach(function(btn){
+    btn.classList.toggle("on", btn.getAttribute("data-qlevel")===quiz.level);
+    btn.setAttribute("aria-pressed", btn.getAttribute("data-qlevel")===quiz.level ? "true" : "false");
     btn.addEventListener("click", function(){
       quiz.level = btn.getAttribute("data-qlevel");
+      history.replaceState(null, "", "#/quiz/" + quiz.level);
       document.querySelectorAll("#quizLevels [data-qlevel]").forEach(function(b){
-        b.classList.toggle("on", b.getAttribute("data-qlevel")===quiz.level);
+        var on = b.getAttribute("data-qlevel")===quiz.level;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
       });
       startQuiz();
     });
@@ -3186,7 +3609,7 @@ function renderQuizQ(){
   body.innerHTML =
     '<div class="sim-top"><span class="mono muted small">Question '+(quiz.i+1)+' of '+quiz.list.length+' · '+esc(q[1])+'</span>'+
     '<div class="bar sim-progress"><i style="width:'+(quiz.i/quiz.list.length*100)+'%"></i></div>'+
-    '<span class="mono small" style="color:var(--green)">Score '+quiz.score+'</span></div>'+
+    '<span class="mono small" id="quizScore" style="color:var(--green)" aria-live="polite">Score '+quiz.score+'</span></div>'+
     '<h3 style="font-size:20px">'+esc(q[2])+'</h3><div id="quizOpts">'+
     q[3].split("|").map(function(o,i){ return '<button type="button" class="opt-btn" data-qopt="'+i+'">'+esc(o)+'</button>'; }).join("")+
     '</div><div class="feedback" id="quizFb" aria-live="polite"><b id="quizVerdict"></b><p id="quizWhy"></p>'+
@@ -3198,6 +3621,8 @@ function renderQuizQ(){
       quiz.answered = true;
       var pick = +btn.getAttribute("data-qopt"), right = pick===q[4];
       if(right) quiz.score++;
+      var quizScore = document.getElementById("quizScore");
+      if(quizScore) quizScore.textContent = "Score " + quiz.score;
       body.querySelectorAll("[data-qopt]").forEach(function(b,i){
         b.disabled = true;
         if(i===q[4]) b.classList.add("right");
@@ -3241,7 +3666,7 @@ function viewDashboard(){
     '<div class="card reveal" style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:16px">'+
       ringSvg(lessonPct,"LESSONS")+
       '<div style="flex:1;min-width:240px"><h3 style="font-size:22px">Level '+level+' · '+profile.xp+' XP</h3>'+
-      '<p style="margin:8px 0 12px">'+(200-(profile.xp%200))+' XP to Level '+(level+1)+'. Earn XP from lessons (+20), knowledge checks (+5), quizzes, simulators and daily challenges.</p>'+
+      '<p style="margin:8px 0 12px">'+(200-(profile.xp%200))+' XP to Level '+(level+1)+'. Earn XP from lessons (up to +20 with the knowledge-check bonus), quizzes, simulators and daily challenges.</p>'+
       '<div class="bar"><i style="width:'+lp+'%"></i></div></div>'+
       '<form id="nameForm" style="min-width:230px;flex:0 1 300px"><label class="f-label" for="nameInput">Display name (local only)</label>'+
       '<div style="display:flex;gap:9px"><input class="text-input" id="nameInput" maxlength="30" placeholder="Your name" value="'+esc(profile.name)+'">'+
@@ -3256,8 +3681,8 @@ function viewDashboard(){
        ['🎣',profile.simBest.phishing!==undefined?profile.simBest.phishing+'%':'—','best phishing simulator'],
        ['🕵️',profile.simBest.scam!==undefined?profile.simBest.scam+'/'+SCAM_SCENARIOS.length:'—','best scam simulator'],
        ['🏅',profile.achievements.length+' / '+ACHIEVEMENTS.length,'achievements earned']]
-      .map(function(s,i){ return '<article class="card reveal" style="transition-delay:'+(i%4*0.06)+'s"><div style="font-size:26px">'+s[0]+'</div>'+
-        '<div class="big-num" style="margin:8px 0 4px">'+s[1]+'</div><p>'+s[2]+'</p></article>'; }).join("")+
+      .map(function(s,i){ return '<article class="card reveal" style="transition-delay:'+(i%4*0.06)+'s"><div style="font-size:26px" aria-hidden="true">'+s[0]+'</div>'+
+        '<div class="big-num" style="margin:8px 0 4px" title="'+esc(s[1])+'">'+s[1]+'</div><p title="'+esc(s[2])+'">'+s[2]+'</p></article>'; }).join("")+
     '</div>'+
 
     '<article class="card reveal" style="margin-top:16px;border-color:rgba(251,113,133,.4);display:flex;gap:20px;flex-wrap:wrap;align-items:center">'+
@@ -3275,7 +3700,7 @@ function viewDashboard(){
     '<article class="card reveal"><h3>Category progress</h3>'+
       CATEGORIES.map(function(cat){
         var p = catProgress(cat);
-        return '<div class="cat-bar-row"><span>'+cat.icon+' '+esc(cat.name.split(" &")[0].split(" and ")[0])+'</span>'+
+        return '<div class="cat-bar-row"><span title="'+esc(cat.name)+'">'+cat.icon+' '+esc(cat.name.split(" &")[0].split(" and ")[0])+'</span>'+
           '<div class="bar"><i style="width:'+p.pct+'%"></i></div><b>'+p.done+'/'+p.total+'</b></div>';
       }).join("")+
       '<p style="margin-top:16px"><a href="#/learn" style="font-weight:700;text-decoration:none">Continue learning →</a></p></article>'+
@@ -3295,7 +3720,7 @@ function viewDashboard(){
     '<div class="badge-grid">'+ ACHIEVEMENTS.map(function(a){
       var earned = profile.achievements.indexOf(a[0])!==-1;
       return '<div class="badge reveal'+(earned?" earned":"")+'"><div class="medal">'+a[1]+'</div>'+
-        '<b>'+a[2]+'</b><span>'+a[3]+'</span>'+(earned?'<span style="display:block;color:var(--amber);font-weight:700;margin-top:6px">EARNED ✓</span>':'')+'</div>';
+        '<b title="'+esc(a[2])+'">'+a[2]+'</b><span title="'+esc(a[3])+'">'+a[3]+'</span>'+(earned?'<span style="display:block;color:var(--amber);font-weight:700;margin-top:6px">EARNED ✓</span>':'')+'</div>';
     }).join("") +'</div>'+
 
     '<div class="grid g2" style="margin-top:16px">'+
@@ -3308,7 +3733,7 @@ function viewDashboard(){
     '<article class="card reveal"><h3>Assessment breakdown</h3>'+
       (profile.assessment
         ? profile.assessment.cats.map(function(c){
-            return '<div class="cat-bar-row"><span>'+esc(c.name)+'</span><div class="bar"><i style="width:'+c.pct+'%"></i></div><b>'+c.pct+'%</b></div>';
+            return '<div class="cat-bar-row"><span title="'+esc(c.name)+'">'+esc(c.name)+'</span><div class="bar"><i style="width:'+c.pct+'%"></i></div><b>'+c.pct+'%</b></div>';
           }).join("")+'<p style="margin-top:14px"><a href="#/simulations" data-open-tab="assessment" style="font-weight:700;text-decoration:none">Retake assessment →</a></p>'
         : '<p style="margin-top:10px">Not assessed yet. Seven habit areas, two minutes, personalised lesson plan. <a href="#/simulations" data-open-tab="assessment">Start →</a></p>')+'</article>'+
     '</div>'+
@@ -3363,13 +3788,16 @@ function viewAbout(){
     '<p style="margin-top:10px">CyberShield is an awareness platform, not a security product. It does not monitor devices, scan accounts, or replace your bank, wallet provider or the police.</p></article>'+
 
     '<article class="card reveal" style="padding:28px"><h3 style="font-size:20px">Feedback</h3>'+
-    '<p style="margin:10px 0 16px">This is a static educational site with no server, so this form cannot send messages anywhere. Use it to draft feedback, then copy it into your own email or notes app.</p>'+
+    '<p style="margin:10px 0 16px">This static site has no server and this form <b style="color:var(--ink)">does not send anything</b>. Draft your feedback, then copy it or open it in your own email app and choose who to send it to.</p>'+
     '<form id="feedbackForm"><label class="f-label" for="fbName">Your name (optional)</label>'+
     '<input class="text-input" id="fbName" maxlength="60" placeholder="Name">'+
     '<label class="f-label" for="fbMsg" style="margin-top:14px">Feedback or lesson request</label>'+
     '<textarea class="text-input" id="fbMsg" maxlength="1000" placeholder="What should CyberShield teach next?" required></textarea>'+
-    '<div class="cta-row" style="animation:none"><button class="btn btn-primary" type="submit">Prepare feedback text</button></div>'+
-    '<p id="fbOut" class="small" style="margin-top:14px;color:var(--green)" aria-live="polite"></p></form></article></div>'+
+    '<div class="cta-row" style="animation:none"><button class="btn btn-primary" type="submit">Copy feedback text</button>'+
+    '<button class="btn btn-ghost" type="button" id="fbMail">Open in my email app</button></div>'+
+    '<p id="fbOut" class="small" style="margin-top:14px;color:var(--green)" aria-live="polite"></p>'+
+    '<label class="f-label" for="fbPrepared" id="fbPreparedLabel" style="margin-top:14px" hidden>Prepared feedback (not sent — copy it yourself)</label>'+
+    '<textarea class="feedback-output" id="fbPrepared" readonly hidden aria-label="Prepared feedback text, not sent"></textarea></form></article></div>'+
 
     '<h2 style="font-size:28px;margin:44px 0 20px" class="reveal">Frequently asked questions</h2>'+
     '<div style="max-width:860px">'+ FAQS.map(function(f){
@@ -3387,18 +3815,55 @@ function viewAbout(){
 function initFeedback(){
   var form = document.getElementById("feedbackForm");
   if(!form) return;
-  form.addEventListener("submit", function(e){
-    e.preventDefault();
+  function feedbackText(){
     var name = document.getElementById("fbName").value.trim();
     var msg = document.getElementById("fbMsg").value.trim();
-    var text = "CyberShield feedback"+(name?" from "+name:"")+": "+msg;
+    if(!msg) return "";
+    return "CyberShield feedback" + (name ? " from " + name : "") + ":\n" + msg;
+  }
+  function showPrepared(text, status){
     var out = document.getElementById("fbOut");
-    function show(copied){
-      out.textContent = (copied?"✓ Copied to clipboard — paste it into your email or notes. ":"Prepared text: ")+text;
+    var box = document.getElementById("fbPrepared");
+    var label = document.getElementById("fbPreparedLabel");
+    out.textContent = status;
+    box.value = text;
+    box.hidden = false;
+    label.hidden = false;
+  }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var text = feedbackText();
+    var out = document.getElementById("fbOut");
+    if(!text){ out.textContent = "Write your feedback first — nothing has been copied or sent."; return; }
+    function copied(){
+      showPrepared(text, "✓ Copied to your clipboard. Nothing was sent — paste it wherever you like.");
+    }
+    function failed(){
+      showPrepared(text, "Copy didn't work in this browser. Select the prepared text below and copy it manually. Nothing was sent.");
+      var box = document.getElementById("fbPrepared");
+      box.focus(); box.select();
     }
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ show(true); }, function(){ show(false); });
-    } else show(false);
+      navigator.clipboard.writeText(text).then(copied, failed);
+    } else {
+      showPrepared(text, "Prepared below — select and copy it. Nothing was sent.");
+      var box = document.getElementById("fbPrepared");
+      box.focus(); box.select();
+      try{ if(document.execCommand("copy")) copied(); }catch(err){}
+    }
+  });
+  var mailBtn = document.getElementById("fbMail");
+  if(mailBtn) mailBtn.addEventListener("click", function(){
+    var text = feedbackText();
+    var out = document.getElementById("fbOut");
+    if(!text){ out.textContent = "Write your feedback first — no email draft opened."; return; }
+    showPrepared(text, "Opening your email app with a draft. You choose the recipient and press Send there — CyberShield sends nothing.");
+    var mailLink = document.createElement("a");
+    mailLink.href = "mailto:?subject=" + encodeURIComponent("CyberShield feedback") +
+      "&body=" + encodeURIComponent(text);
+    document.body.appendChild(mailLink);
+    mailLink.click();
+    mailLink.remove();
   });
 }
 
@@ -3450,14 +3915,14 @@ function startParticles(){
   if(globeState.resizeHandler) window.removeEventListener("resize", globeState.resizeHandler);
   var ctx = canvas.getContext("2d");
   var W = 0, H = 0, rot = 0.6, tilt = 0.42, targetTilt = 0.42, spin = 0.0035;
-  var points = [], N = 430, golden = Math.PI * (3 - Math.sqrt(5));
+  var points = [], N = lowPower ? 170 : 430, golden = Math.PI * (3 - Math.sqrt(5));
   for(var i=0;i<N;i++){
     var y = 1 - (i/(N-1))*2, rad = Math.sqrt(Math.max(0, 1-y*y)), th = golden*i;
     points.push({ x:Math.cos(th)*rad, y:y, z:Math.sin(th)*rad });
   }
   var arcs = [[0.4,0.55,2.4,-0.25],[2.2,0.2,4.4,0.5],[4.6,-0.5,1.2,0.35],[5.5,0.65,3.4,-0.15]];
   function resize(){
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    var dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.6);
     W = canvas.offsetWidth; H = canvas.offsetHeight;
     canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -3521,10 +3986,20 @@ function startParticles(){
       ctx.fill();
     });
   }
-  function frame(){
+  var lastGlobeFrame = 0, globeVisible = true;
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      globeVisible = entries[0].isIntersecting;
+    }, { threshold:0.02 }).observe(canvas);
+  }
+  function frame(now){
     if(!document.body.contains(canvas)) return;
-    if(!globeState.paused && !document.hidden){
-      rot += spin;
+    var minGap = lowPower ? 66 : 0;
+    if(!globeState.paused && !document.hidden && globeVisible &&
+       !document.documentElement.classList.contains("atk-open") &&
+       (!minGap || now - lastGlobeFrame >= minGap)){
+      lastGlobeFrame = now;
+      rot += spin * (lowPower ? 2 : 1);
       tilt += (targetTilt - tilt) * 0.04;
       draw();
     }
@@ -3541,7 +4016,8 @@ function startParticles(){
   }
   var pauseBtn = document.getElementById("globePause");
   if(pauseBtn){
-    if(reducedMotion){
+    if(reducedMotion || lowPower){
+      globeState.paused = true;
       pauseBtn.textContent = "▶ Play animation";
       pauseBtn.setAttribute("aria-pressed","true");
     }
@@ -3581,9 +4057,56 @@ try{
 function saveSettings(){
   try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
 }
-function isCalm(){ return settings.calm || reducedMotion; }
+function isCalm(){ return settings.calm || reducedMotion || lowPower; }
 function canInterrupt(){ /* automatic dialogue allowed? */
   return settings.mode !== "quiet" && !settings.muted && !settings.hidden && !settings.minimized;
+}
+/* Keep every Guardian surface fully inside the viewport, whichever
+   corner the character has been dragged to. Panels scroll internally. */
+var lastPanelFocus = null;
+function clampGuardianPosition(save){
+  var root = document.getElementById("guardianRoot");
+  if(!root || !settings.pos) return;
+  var w = root.offsetWidth || 132, h = root.offsetHeight || 158;
+  settings.pos.x = Math.max(4, Math.min(window.innerWidth - w - 4, settings.pos.x));
+  settings.pos.y = Math.max(4, Math.min(window.innerHeight - h - 4, settings.pos.y));
+  root.style.left = settings.pos.x + "px"; root.style.top = settings.pos.y + "px";
+  root.style.right = "auto"; root.style.bottom = "auto";
+  if(save) saveSettings();
+}
+function placeGuardianSurface(el){
+  if(!el || !el.classList.contains("show")) return;
+  var root = document.getElementById("guardianRoot");
+  if(!root) return;
+  var rect = root.getBoundingClientRect();
+  var vw = window.innerWidth, vh = window.innerHeight;
+  el.style.maxHeight = (vh - 16) + "px";
+  var width = Math.min(el.offsetWidth || 300, vw - 16);
+  var desired = Math.min(el.scrollHeight || el.offsetHeight || 200, vh - 16);
+  var left = Math.max(8, Math.min(vw - width - 8, rect.right - width));
+  var spaceAbove = rect.top - 16, spaceBelow = vh - rect.bottom - 16;
+  el.style.left = left + "px";
+  el.style.right = "auto";
+  if(desired <= spaceAbove || spaceAbove >= spaceBelow){
+    el.style.top = "auto";
+    el.style.bottom = Math.max(8, vh - rect.top + 8) + "px";
+    el.style.maxHeight = Math.max(96, Math.min(vh - 16, spaceAbove)) + "px";
+  } else {
+    el.style.bottom = "auto";
+    el.style.top = (rect.bottom + 8) + "px";
+    el.style.maxHeight = Math.max(96, Math.min(vh - 16, spaceBelow)) + "px";
+  }
+}
+function placeOpenGuardianSurfaces(){
+  placeGuardianSurface(document.getElementById("guardianBubble"));
+  document.querySelectorAll(".g-panel.show").forEach(placeGuardianSurface);
+}
+function resetGuardianPosition(){
+  settings.pos = null; saveSettings();
+  var root = document.getElementById("guardianRoot");
+  root.style.left = ""; root.style.top = ""; root.style.right = ""; root.style.bottom = "";
+  root.classList.remove("g-flip");
+  placeOpenGuardianSurfaces();
 }
 
 /* ---------- CharacterRenderer: builds the articulated SVG ---------- */
@@ -3852,9 +4375,14 @@ function runIdleBehaviour(now){
 
 /* Single rAF loop: lerp every joint toward its target (natural delay) */
 function lerp(a,b,t){ return a + (b-a)*t; }
+var lastAnimFrame = 0;
 function animationFrame(now){
   requestAnimationFrame(animationFrame);
-  if(document.hidden || settings.hidden) return;
+  if(document.hidden || settings.hidden || settings.minimized) return;
+  if(document.documentElement.classList.contains("atk-open")) return;
+  var minGap = reducedMotion ? 250 : lowPower ? 50 : 0;
+  if(minGap && now - lastAnimFrame < minGap) return;
+  lastAnimFrame = now;
   var stage = document.getElementById("guardianStage");
   if(!stage) return;
   var rect = stage.getBoundingClientRect();
@@ -3872,10 +4400,10 @@ function animationFrame(now){
     tx = cx + cursor.wanderX; ty = cy + cursor.wanderY;
   } else { tx = cursor.x; ty = cursor.y; }
   var dx = tx-cx, dy = ty-cy, dist = Math.max(Math.hypot(dx,dy),1);
-  var pupilTargetX = anim.sleeping ? 0 : Math.max(-5.5, Math.min(5.5, dx/dist*6));
-  var pupilTargetY = anim.sleeping ? 0 : Math.max(-4.5, Math.min(4.5, dy/dist*5));
+  var pupilTargetX = (anim.sleeping || reducedMotion) ? 0 : Math.max(-5.5, Math.min(5.5, dx/dist*6));
+  var pupilTargetY = (anim.sleeping || reducedMotion) ? 0 : Math.max(-4.5, Math.min(4.5, dy/dist*5));
   var exprDef = EXPRESSIONS[expression.name] || EXPRESSIONS.neutral;
-  var headTarget = anim.sleeping ? 5 :
+  var headTarget = reducedMotion ? exprDef.tilt : anim.sleeping ? 5 :
     Math.max(-11, Math.min(11, dx/innerWidth*26)) + exprDef.tilt;
   if(expression.until && now > expression.until && !anim.sleeping){
     expression.until = 0; setExpression("neutral");
@@ -3933,12 +4461,12 @@ function animationFrame(now){
 
 /* ---------- DialogueManager: holographic speech bubble ---------- */
 var Dialogue = (function(){
-  var typeTimer = null, hideTimer = null, last = null, open = false, userBusy = false;
+  var typeTimer = null, hideTimer = null, last = null, open = false, userBusy = false, saySeq = 0;
   function els(){ return { bubble:document.getElementById("guardianBubble"),
                           text:document.getElementById("guardianText"),
                           actions:document.getElementById("guardianActions") }; }
   function hide(){
-    var e = els(); open = false; userBusy = false; anim.talking = false;
+    var e = els(); open = false; userBusy = false; anim.talking = false; saySeq++;
     clearInterval(typeTimer); clearTimeout(hideTimer);
     e.bubble.classList.remove("show");
   }
@@ -3951,7 +4479,11 @@ var Dialogue = (function(){
     var voicePanel = document.getElementById("guardianVoice");
     if(voicePanel && voicePanel.classList.contains("show")) return false;
     if(opts.auto && !canInterrupt()) return false;
+    if(opts.auto && window.innerWidth < 720) return false; /* auto bubbles never cover phone CTAs */
     if(opts.auto && userBusy) return false;
+    if(opts.auto && (document.getElementById("modalBack").classList.contains("show") ||
+        document.getElementById("mobileMenu").classList.contains("show") ||
+        document.documentElement.classList.contains("atk-open"))) return false;
     if(!opts.keepPanels) closePanels();
     if(settings.minimized && !opts.auto) setMinimized(false);
     last = { text:text, opts:opts };
@@ -3968,7 +4500,9 @@ var Dialogue = (function(){
       btn.addEventListener("click", function(){ if(b.fn) b.fn(); });
       e.actions.appendChild(btn);
     });
+    var seq = ++saySeq;
     e.bubble.classList.add("show");
+    placeGuardianSurface(e.bubble);
     document.getElementById("guardianSr").textContent = "Cyber Guardian says: " + text;
     if(isCalm()){
       e.text.textContent = text; anim.talking = false;
@@ -3976,11 +4510,13 @@ var Dialogue = (function(){
       var i = 0; anim.talking = true;
       e.text.innerHTML = '<span class="g-caret"></span>';
       typeTimer = setInterval(function(){
+        if(seq !== saySeq){ clearInterval(typeTimer); return; }
         i += 2;
         e.text.textContent = text.slice(0, i);
         if(i >= text.length){
           clearInterval(typeTimer); anim.talking = false;
           e.text.textContent = text;
+          placeGuardianSurface(e.bubble);
         }
       }, 24);
     }
@@ -3992,6 +4528,7 @@ var Dialogue = (function(){
   function replay(){ if(last) say(last.text, last.opts); }
   return { say:say, hide:hide, replay:replay,
            isOpen:function(){ return open; },
+           isSticky:function(){ return open && !!(last && last.opts && last.opts.sticky); },
            isUserBusy:function(){ return userBusy && open; } };
 })();
 
@@ -4058,6 +4595,8 @@ function dashboardLine(){
 function onRoute(route){
   context.view = route.view;
   wake();
+  if(Dialogue.isOpen() && !guide.active) Dialogue.hide(); /* never carry a bubble over the next view */
+  placeOpenGuardianSurfaces();
   if(settings.mode === "guide" && guide.active) return; /* tour drives dialogue */
   if(!context.welcomed) return; /* first-visit / greeting flow speaks first */
   if(context.seenViews[route.view]) return;
@@ -4100,7 +4639,12 @@ var ENCOURAGE = ["Not quite — and that is why we practise here, where mistakes
                  "Close. Scammers count on hurry; slowing down is your superpower."];
 function reactAnswer(correct, kind){
   wake();
-  var now = Date.now(), speakLine = now - context.lastReactLine > 7000;
+  var now = Date.now();
+  var optionsLive = !!document.querySelector(".opt-btn:not(:disabled), .choice-btns button:not(:disabled)");
+  var speakLine = !optionsLive &&
+    (now - context.lastReactLine > 7000 ||
+     (Dialogue.isOpen() && context.lastReactCorrect !== correct));
+  context.lastReactCorrect = correct;
   if(correct){
     setExpression("happy", 2200); playGesture("thumbsup", 1900); bodyBounce();
     if(speakLine){ context.lastReactLine = now;
@@ -4164,24 +4708,48 @@ function endGuide(){
 }
 
 /* ---------- Panels, menu, settings UI ---------- */
-function closePanels(){
+function closePanels(returnFocus){
+  var wasOpen = !!document.querySelector(".g-panel.show");
   document.querySelectorAll(".g-panel").forEach(function(p){ p.classList.remove("show"); });
+  var btn = document.getElementById("guardianBtn");
+  if(btn) btn.setAttribute("aria-expanded", "false");
+  var navBtn = document.getElementById("voiceNavBtn");
+  if(navBtn) navBtn.setAttribute("aria-expanded", "false");
+  if(returnFocus && wasOpen && lastPanelFocus && document.contains(lastPanelFocus))
+    lastPanelFocus.focus();
 }
 function openPanel(id){
-  Dialogue.hide(); closePanels();
-  document.getElementById(id).classList.add("show");
+  Dialogue.hide(); closePanels(false);
+  lastPanelFocus = document.activeElement;
+  var panel = document.getElementById(id);
+  panel.classList.add("show");
+  var btn = document.getElementById("guardianBtn");
+  if(btn) btn.setAttribute("aria-expanded", id==="guardianMenu" ? "true" : "false");
+  var navBtn = document.getElementById("voiceNavBtn");
+  if(navBtn) navBtn.setAttribute("aria-expanded", id==="guardianVoice" ? "true" : "false");
+  placeGuardianSurface(panel);
+  panel.tabIndex = -1;
+  panel.focus({ preventScroll:true });
   setExpression("curious", 1800);
 }
 function setMinimized(min){
   settings.minimized = min; saveSettings();
   document.getElementById("guardianRoot").classList.toggle("g-min", min);
-  if(min){ Dialogue.hide(); closePanels(); }
+  if(min){ Dialogue.hide(); closePanels(false); }
+  clampGuardianPosition(true);
+  placeOpenGuardianSurfaces();
 }
 function setHidden(hidden){
   settings.hidden = hidden; saveSettings(); syncSettingsUi();
   document.getElementById("guardianRoot").classList.toggle("g-hidden", hidden);
   document.getElementById("guardianRestore").classList.toggle("show", hidden);
-  if(hidden){ Dialogue.hide(); closePanels(); }
+  if(hidden){
+    Dialogue.hide(); closePanels(false);
+    document.getElementById("guardianRestore").focus();
+  } else {
+    clampGuardianPosition(true);
+    placeOpenGuardianSurfaces();
+  }
 }
 function syncSettingsUi(){
   document.querySelectorAll("#gModeSeg button").forEach(function(b){
@@ -4210,9 +4778,13 @@ function bindEvents(){
   var root = document.getElementById("guardianRoot");
   var btn = document.getElementById("guardianBtn");
 
+  var lastNearCheck = 0;
   document.addEventListener("pointermove", function(e){
     cursor.x = e.clientX; cursor.y = e.clientY; cursor.lastMove = Date.now();
     wake();
+    var now = Date.now();
+    if(now - lastNearCheck < 120 || lowPower) return;
+    lastNearCheck = now;
     /* Cursor approaches the Guardian: look at it, get curious. */
     var r = btn.getBoundingClientRect();
     var d = Math.hypot(e.clientX-(r.left+r.width/2), e.clientY-(r.top+r.height/2));
@@ -4240,6 +4812,14 @@ function bindEvents(){
     }
   }, { passive:true });
 
+  document.addEventListener("focusin", function(e){
+    if(e.target.matches && e.target.matches("input, textarea, select") && !root.contains(e.target))
+      root.classList.add("g-dim");
+  });
+  document.addEventListener("focusout", function(e){
+    if(e.target.matches && e.target.matches("input, textarea, select"))
+      root.classList.remove("g-dim");
+  });
   document.addEventListener("click", function(e){
     if(settings.hidden || root.contains(e.target)) return;
     var t = e.target.closest ? e.target.closest("a.btn, button") : null;
@@ -4264,16 +4844,31 @@ function bindEvents(){
     if(!drag.moved && Math.hypot(dx,dy) > 7) drag.moved = true;
     if(drag.moved){
       var x = Math.max(4, Math.min(innerWidth-root.offsetWidth-4, drag.rootX+dx));
-      var y = Math.max(4, Math.min(innerHeight-120, drag.rootY+dy));
+      var y = Math.max(4, Math.min(innerHeight-root.offsetHeight-4, drag.rootY+dy));
       root.style.left = x+"px"; root.style.top = y+"px";
       root.style.right = "auto"; root.style.bottom = "auto";
-      root.classList.toggle("g-flip", x < 340);
       settings.pos = { x:x, y:y };
+      placeOpenGuardianSurfaces();
     }
   });
   btn.addEventListener("pointerup", function(){
-    if(drag && drag.moved){ suppressClick = true; saveSettings(); }
+    if(drag && drag.moved){ suppressClick = true; saveSettings(); placeOpenGuardianSurfaces(); }
     drag = null;
+  });
+  btn.addEventListener("pointercancel", function(){ drag = null; });
+  btn.addEventListener("dblclick", function(){ resetGuardianPosition(); });
+  btn.addEventListener("keydown", function(e){
+    var step = e.shiftKey ? 48 : 16, dx = 0, dy = 0;
+    if(e.key==="ArrowLeft") dx = -step;
+    else if(e.key==="ArrowRight") dx = step;
+    else if(e.key==="ArrowUp") dy = -step;
+    else if(e.key==="ArrowDown") dy = step;
+    else return;
+    e.preventDefault();
+    var rect = root.getBoundingClientRect();
+    settings.pos = { x:rect.left + dx, y:rect.top + dy };
+    clampGuardianPosition(true);
+    placeOpenGuardianSurfaces();
   });
   btn.addEventListener("click", function(){
     if(suppressClick){ suppressClick = false; return; }
@@ -4290,10 +4885,18 @@ function bindEvents(){
   });
   document.getElementById("guardianReplay").addEventListener("click", Dialogue.replay);
   document.querySelectorAll("[data-g-close]").forEach(function(b){
-    b.addEventListener("click", closePanels);
+    b.addEventListener("click", function(){ closePanels(true); });
   });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ Dialogue.hide(); closePanels(); }
+    if(e.key === "Escape" && !document.getElementById("mobileMenu").classList.contains("show")){
+      Dialogue.hide(); closePanels(true);
+    }
+  });
+  var resetPos = document.getElementById("gResetPos");
+  if(resetPos) resetPos.addEventListener("click", function(){
+    resetGuardianPosition();
+    Dialogue.say("Back to my corner. Drag me anywhere, or double-tap me to reset again.",
+      { expression:"happy", gesture:"wave" });
   });
 
   document.getElementById("gMenuTip").addEventListener("click", function(){
@@ -4345,11 +4948,11 @@ function bindEvents(){
     Dialogue.say("Back on duty. Tap me for tips, a tour, or answers.", { expression:"happy", gesture:"wave" });
   });
   window.addEventListener("resize", function(){
-    if(settings.pos){
-      settings.pos.x = Math.min(settings.pos.x, innerWidth-120);
-      settings.pos.y = Math.min(settings.pos.y, innerHeight-140);
-      root.style.left = settings.pos.x+"px"; root.style.top = settings.pos.y+"px";
-    }
+    clampGuardianPosition(true);
+    placeOpenGuardianSurfaces();
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ clampGuardianPosition(true); placeOpenGuardianSurfaces(); }, 120);
   });
 }
 
@@ -4393,7 +4996,6 @@ function init(){
   if(settings.pos){
     root.style.left = settings.pos.x+"px"; root.style.top = settings.pos.y+"px";
     root.style.right = "auto"; root.style.bottom = "auto";
-    root.classList.toggle("g-flip", settings.pos.x < 340);
   }
   var canvas = document.getElementById("guardianParticles");
   canvas.width = 178; canvas.height = 216;
@@ -4401,6 +5003,7 @@ function init(){
   syncSettingsUi();
   root.classList.toggle("g-min", settings.minimized);
   root.classList.toggle("g-hidden", settings.hidden);
+  clampGuardianPosition(true);
   document.getElementById("guardianRestore").classList.toggle("show", settings.hidden);
   setExpression("neutral");
   bindEvents();
@@ -4421,7 +5024,7 @@ return {
   onSimTab:onSimTab,
   reactAnswer:reactAnswer,
   onLessonComplete:function(title){
-    celebrate("Excellent work! You've completed another cybersecurity lesson: " + title + ". +20 XP — your shield grows stronger.");
+    celebrate("Excellent work! You've completed another cybersecurity lesson: " + title + ". +15 XP — your shield grows stronger.");
   },
   onKnowledgeCheck:function(correct){ reactAnswer(correct, "lesson"); },
   onQuizComplete:function(pct){
@@ -4454,6 +5057,8 @@ return {
     else { anim.talking = false; if(expression.name !== "neutral") setExpression("neutral", 600); }
   },
   say:function(text){ Dialogue.say(text, { expression:"curious", gesture:"introduce" }); },
+  closeSurfaces:function(){ Dialogue.hide(); closePanels(false); },
+  placeSurfaces:placeOpenGuardianSurfaces,
   attackReact:function(expr, gesture){
     wake();
     if(expr) setExpression(expr, 3600);
@@ -5127,14 +5732,7 @@ function updateModeLabel(){
 /* ---------- commands + brain router ---------- */
 function openSimTab(tab, spokenName){
   simState.tab = tab;
-  if(parseRoute().view === "simulations"){
-    document.querySelectorAll("[data-tab]").forEach(function(b){
-      b.classList.toggle("on", b.getAttribute("data-tab") === tab);
-    });
-    renderSimPanel();
-  } else {
-    go("simulations");
-  }
+  go("simulations/" + tab);
   return { text:"Opening the " + spokenName + ".", source:"Site command" };
 }
 function navAnswer(q){
@@ -5362,6 +5960,7 @@ function init(){
     var box = el("vaSettings");
     box.hidden = !box.hidden;
     this.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+    if(typeof Guardian !== "undefined" && Guardian.placeSurfaces) Guardian.placeSurfaces();
   });
   el("vaForm").addEventListener("submit", function(ev){
     ev.preventDefault();
@@ -6144,7 +6743,7 @@ function startAttack(persona, diff, engine){
       '<div class="atk-avatar" aria-hidden="true">👤</div>', true) +
     '<div class="atk-chat" id="atkChat" aria-live="polite">' +
       '<div class="atk-date">TODAY</div>' +
-      '<div class="atk-enc">🔒 Messages are end-to-end encrypted. No one outside of this chat can read them.</div>' +
+
     '</div>' +
     '<form class="atk-inputrow" id="atkForm">' +
       '<div class="atk-inputwrap"><span class="iw-icon" aria-hidden="true">😊</span>' +
@@ -6713,7 +7312,7 @@ function renderDebrief(state, outcome, cause, score, xp, repeat){
   el("atkDone").addEventListener("click", function(){
     closeOverlay();
     simState.tab = "attack";
-    if(parseRoute().view !== "simulations") go("simulations"); else render();
+    go("simulations/attack");
   });
   S = null;
 }
