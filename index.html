@@ -1225,15 +1225,35 @@ html.low-power .card::after,html.low-power .hero h1 .grad{animation:none}
 html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:hover,
 html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
 
-/* ============ CyberShield intro (video -> words -> reveal) ============ */
-#csIntro{position:fixed;inset:0;z-index:400;background:#03040c;display:none;overflow:hidden}
+/* ============ CyberShield intro (video -> words -> reveal) ============
+   True fullscreen on every aspect ratio: the overlay fills the dynamic
+   viewport and the video uses object-fit:contain, so the WHOLE 16:9 frame
+   is always visible, never cropped. The letterbox area is filled by a
+   static blurred poster frame behind the video (blurred once, cached by
+   the compositor), so bars look intentional on ultrawide/portrait screens.
+   Nothing is filtered or backdrop-blurred OVER the video — that forced a
+   full-screen repaint every frame and made playback feel laggy. */
+#csIntro{position:fixed;inset:0;z-index:400;background:#03040c;display:none;overflow:hidden;
+  width:100vw;width:100dvw;height:100vh;height:100dvh}
 #csIntro.show{display:block}
-#csIntroVideo{position:absolute;inset:0;width:100%;height:100%;height:100dvh;object-fit:cover;background:#03040c}
-.cs-intro-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,12,.38),transparent 30%,transparent 62%,rgba(3,4,12,.72))}
-.cs-intro-words{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;
+.cs-intro-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scale(1.18) translateZ(0);filter:blur(42px) brightness(.5) saturate(1.25);
+  pointer-events:none}
+#csIntroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  background:transparent;transform:translateZ(0)}
+#csIntro.words #csIntroVideo,#csIntro.words .cs-intro-backdrop{visibility:hidden}
+.cs-intro-loading{position:absolute;inset:0;z-index:2;display:none;place-items:center;
+  pointer-events:none;text-align:center}
+#csIntro.loading .cs-intro-loading,#csIntro.buffering .cs-intro-loading{display:grid}
+.cs-intro-loading .spin{width:46px;height:46px;margin:0 auto 14px;border-radius:50%;
+  border:3px solid rgba(125,211,252,.25);border-top-color:#38bdf8;
+  animation:csIntroSpin .8s linear infinite}
+@keyframes csIntroSpin{to{transform:rotate(360deg)}}
+.cs-intro-loading p{color:#e0f2fe;font-weight:700;font-size:14px;margin:0;
+  text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.cs-intro-words{position:absolute;inset:0;z-index:2;display:none;place-items:center;text-align:center;padding:24px;
   background:radial-gradient(820px 480px at 50% 42%,rgba(37,99,235,.28),transparent 65%),radial-gradient(620px 380px at 82% 88%,rgba(52,211,153,.14),transparent 62%),#03040c}
 #csIntro.words .cs-intro-words{display:grid}
-#csIntro.words #csIntroVideo{visibility:hidden}
 .cs-intro-words .iw{display:block;opacity:0;transform:translateY(34px)}
 #csIntro.words .iw{animation:iwIn .7s var(--ease-out,cubic-bezier(.22,1,.36,1)) both}
 #csIntro.words .iw1{animation-delay:.05s}#csIntro.words .iw2{animation-delay:.65s}#csIntro.words .iw3{animation-delay:1.3s}
@@ -1246,20 +1266,35 @@ html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
 .iw3{color:var(--muted);font-size:clamp(15px,2.6vw,20px);margin-top:14px;font-weight:600}
 .cs-intro-controls{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;
   justify-content:flex-end;flex-wrap:wrap;
-  padding:16px 18px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  padding:16px calc(18px + env(safe-area-inset-right,0px))
+    calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+    calc(18px + env(safe-area-inset-left,0px))}
 .cs-intro-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:1px solid rgba(125,211,252,.55);
-  background:rgba(4,12,30,.72);color:#e0f2fe;font-weight:800;font-size:14.5px;backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);transition:background .2s,transform .16s}
+  background:rgba(4,12,30,.86);color:#e0f2fe;font-weight:800;font-size:14.5px;
+  transition:background .2s,transform .16s}
 .cs-intro-btn:hover{background:rgba(14,42,84,.88)}
 .cs-intro-btn:active{transform:scale(.96)}
 .cs-intro-btn.skip{background:linear-gradient(92deg,#2563eb,#0284c7);color:#fff;border-color:transparent;
   box-shadow:0 12px 34px rgba(37,99,235,.45)}
-.cs-intro-hint{margin-right:auto;color:rgba(224,242,254,.75);font-size:12.5px;font-weight:600}
+.cs-intro-hint{margin-right:auto;color:rgba(224,242,254,.85);font-size:12.5px;font-weight:600;
+  text-shadow:0 1px 10px rgba(0,0,0,.85)}
 .cs-intro-progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(125,211,252,.18);z-index:4}
-.cs-intro-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#38bdf8,#34d399);
-  transition:width .25s linear}
+.cs-intro-progress span{display:block;height:100%;width:100%;transform:scaleX(0);
+  transform-origin:left;background:linear-gradient(90deg,#2563eb,#38bdf8,#34d399);
+  transition:transform .25s linear}
 html.intro-open,html.intro-open body{overflow:hidden}
 html.intro-open #guardianRoot,html.intro-open #guardianRestore{display:none!important}
+/* While the intro plays, the endless ambient CSS animations behind it are frozen and the
+   JS loops (globe, Guardian, cursor trail, scam spawner) idle, so the
+   video decoder + compositor get the whole frame budget. */
+html.intro-open .logo-shield,html.intro-open .pill .dot,
+html.intro-open .shield-glow,html.intro-open .big-shield,
+html.intro-open .orbit,html.intro-open .float-chip,
+html.intro-open .hero h1 .grad,
+html.intro-open .globe-stage::before,html.intro-open .globe-stage::after,
+html.intro-open body::before{animation-play-state:paused!important}
+html.intro-open .hc-spark,html.intro-open .hc-glyph,
+html.intro-open .hc-burst-p,html.intro-open .hc-burst-ring{display:none!important}
 html.intro-reveal main,html.intro-reveal nav{animation:introReveal .65s var(--ease-out,cubic-bezier(.22,1,.36,1)) both}
 @keyframes introReveal{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @media(max-width:640px){
@@ -1278,6 +1313,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
   #csIntro.words .iw{animation:none;opacity:1;transform:none}
   html.intro-reveal main,html.intro-reveal nav{animation:none}
   .cs-intro-progress span{transition:none}
+  .cs-intro-loading .spin{animation:none}
 }
 
 /* ============ Hacker cursor (desktop, pointer:fine only) ============ */
@@ -1341,8 +1377,9 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 </head>
 <body>
 <div id="csIntro" role="dialog" aria-modal="true" aria-label="CyberShield intro">
-  <video id="csIntroVideo" playsinline muted preload="metadata" aria-label="CyberShield intro video"></video>
-  <div class="cs-intro-shade" aria-hidden="true"></div>
+  <img class="cs-intro-backdrop" id="csIntroBackdrop" src="intro-poster.jpg" alt="" aria-hidden="true">
+  <video id="csIntroVideo" playsinline muted preload="auto" poster="intro-poster.jpg" aria-label="CyberShield intro video"></video>
+  <div class="cs-intro-loading" aria-hidden="true"><div><div class="spin"></div><p id="csIntroLoadText">Loading intro…</p></div></div>
   <div class="cs-intro-words" id="csIntroWords" aria-hidden="true">
     <div>
       <span class="iw iw1">CyberShield</span>
@@ -1361,16 +1398,24 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 /* CyberShield intro: once per session, never blocks deep/emergency links.
    Video lives beside the page as intro.mp4 on GitHub Pages and under
    intro.mp4 in the Muse artifact; try the asset path first, then
-   the sibling file, then fall back to the words. Never traps the user. */
+   the sibling file, then fall back to the words. Never traps the user.
+   Playback starts only once enough is buffered (spinner + % meanwhile),
+   so it runs smooth instead of stuttering through the first seconds;
+   background page work is paused via html.intro-open until reveal. */
 (function(){
   "use strict";
   var overlay=document.getElementById("csIntro"), video=document.getElementById("csIntroVideo"),
       bar=document.getElementById("csIntroBar"), skipBtn=document.getElementById("csIntroSkip"),
-      soundBtn=document.getElementById("csIntroSound");
+      soundBtn=document.getElementById("csIntroSound"),
+      backdrop=document.getElementById("csIntroBackdrop"),
+      loadText=document.getElementById("csIntroLoadText");
   if(!overlay||!video) return;
-  var SOURCES=["intro.mp4","intro.mp4"], srcIdx=0, phase="idle", timers=[];
+  var SOURCES=["intro.mp4","intro.mp4"],
+      POSTERS=["intro-poster.jpg","intro-poster.jpg"],
+      srcIdx=0, phase="idle", started=false, timers=[], stallTimer=0;
   function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
-  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[];
+    if(stallTimer){ clearTimeout(stallTimer); stallTimer=0; } }
   function reduced(){ try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;} }
   function seen(){ try{return sessionStorage.getItem("cs-intro-seen")==="1";}catch(e){return false;} }
   function markSeen(){ try{sessionStorage.setItem("cs-intro-seen","1");}catch(e){} }
@@ -1379,12 +1424,33 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     if(!h||h==="#"||h==="#/"||h==="#/home") return false;
     return true; /* any other route (incl. #/safety emergency/help) bypasses */
   }
-  function setBar(pct){ bar.style.width=Math.max(0,Math.min(100,pct))+"%"; }
+  function setBar(pct){
+    var f=Math.max(0,Math.min(100,pct))/100;
+    bar.style.transform="scaleX("+f+")";
+  }
+  function bufferedAhead(){
+    try{
+      var b=video.buffered, t=video.currentTime;
+      for(var i=0;i<b.length;i++){ if(b.start(i)<=t+0.1&&b.end(i)>t) return b.end(i)-t; }
+    }catch(e){}
+    return 0;
+  }
+  function updateLoadText(){
+    if(!loadText||started) return;
+    var pct=0;
+    if(video.duration>0) pct=Math.min(100,Math.round(bufferedAhead()/video.duration*100));
+    loadText.textContent=pct>0?("Loading intro… "+pct+"%"):"Loading intro…";
+  }
+  function soundUi(){
+    soundBtn.textContent=video.muted?"🔇 Sound off":"🔊 Sound on";
+    soundBtn.setAttribute("aria-pressed",video.muted?"false":"true");
+    soundBtn.setAttribute("aria-label",video.muted?"Turn intro sound on":"Turn intro sound off");
+  }
   function finish(){
     if(phase==="idle") return;
-    phase="idle"; clearTimers();
+    phase="idle"; started=false; clearTimers();
     try{video.pause(); video.removeAttribute("src"); video.load();}catch(e){}
-    overlay.classList.remove("show","words");
+    overlay.classList.remove("show","words","loading","buffering");
     document.documentElement.classList.remove("intro-open");
     document.documentElement.classList.add("intro-reveal");
     setTimeout(function(){document.documentElement.classList.remove("intro-reveal");},750);
@@ -1395,47 +1461,102 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     if(phase==="words"||phase==="idle") return;
     phase="words"; clearTimers();
     try{video.pause();}catch(e){}
+    overlay.classList.remove("loading","buffering");
     overlay.classList.add("words"); setBar(100);
     skipBtn.textContent="Enter site →";
     soundBtn.style.display="none";
     later(finish, reduced()?1400:2500);
   }
+  function startPlay(){
+    if(started||phase!=="video") return;
+    started=true;
+    overlay.classList.remove("loading");
+    var p=video.play();
+    if(p&&p.catch) p.catch(function(){
+      if(phase!=="video") return;
+      if(!video.muted){ /* sound autoplay refused: retry muted, keep UI honest */
+        video.muted=true; soundUi();
+        var p2=video.play(); if(p2&&p2.catch)p2.catch(function(){});
+        return;
+      }
+      later(function(){ if(phase==="video"&&video.paused&&video.currentTime===0) showWords(); },600);
+    });
+  }
+  function maybePlay(){
+    if(started||phase!=="video") return;
+    updateLoadText();
+    /* start when the browser can play through, or has ~1.5s buffered */
+    if(video.readyState>=4||(video.readyState>=3&&bufferedAhead()>=1.5)) startPlay();
+  }
   function trySource(){
     if(srcIdx>=SOURCES.length){ showWords(); return; }
+    video.poster=POSTERS[srcIdx];
+    if(backdrop) backdrop.src=POSTERS[srcIdx];
     video.src=SOURCES[srcIdx]; video.load();
-    var p=video.play();
-    if(p&&p.catch) p.catch(function(){ /* muted autoplay should pass; if not, words */ if(phase==="video"&&video.paused) later(function(){ if(phase==="video"&&video.paused&&video.currentTime===0) showWords(); },600); });
+    maybePlay();
   }
   function start(){
     if(phase!=="idle") return;
     markSeen();
-    overlay.classList.add("show"); overlay.classList.remove("words");
+    overlay.classList.add("show"); overlay.classList.remove("words","buffering");
     document.documentElement.classList.add("intro-open");
     skipBtn.textContent="Skip intro ⏭"; soundBtn.style.display="";
-    video.muted=true; soundBtn.textContent="🔇 Sound off";
-    soundBtn.setAttribute("aria-pressed","false"); soundBtn.setAttribute("aria-label","Turn intro sound on");
-    setBar(0);
+    video.muted=true; soundUi();
+    setBar(0); started=false;
     try{skipBtn.focus({preventScroll:true});}catch(e){}
     if(reduced()){ phase="video"; showWords(); return; }
-    phase="video"; srcIdx=0; trySource();
-    later(function(){ if(phase==="video"&&video.readyState<2) showWords(); },5000); /* slow load */
-    later(function(){ if(phase==="video") showWords(); },18000); /* hard cap, never trap */
+    phase="video"; srcIdx=0;
+    overlay.classList.add("loading"); updateLoadText();
+    trySource();
+    /* max wait: play with whatever is buffered after 3s if we can,
+       give up to the words at 7s, hard cap so nobody is ever trapped */
+    later(function(){ if(phase==="video"&&!started&&video.readyState>=2) startPlay(); },3000);
+    later(function(){ if(phase==="video"&&!started) showWords(); },7000);
+    later(function(){ if(phase==="video") showWords(); },22000);
   }
+  video.addEventListener("progress",maybePlay);
+  video.addEventListener("canplay",function(){
+    overlay.classList.remove("buffering");
+    if(stallTimer){ clearTimeout(stallTimer); stallTimer=0; }
+    maybePlay();
+  });
+  video.addEventListener("canplaythrough",maybePlay);
+  video.addEventListener("playing",function(){
+    overlay.classList.remove("loading","buffering");
+    if(stallTimer){ clearTimeout(stallTimer); stallTimer=0; }
+  });
+  /* mid-play stall: subtle indicator only if it lasts over 2.5s */
+  function onStall(){
+    if(phase!=="video"||!started||stallTimer) return;
+    stallTimer=setTimeout(function(){
+      stallTimer=0;
+      if(phase==="video"&&started&&!video.ended){
+        if(loadText) loadText.textContent="Buffering…";
+        overlay.classList.add("buffering");
+      }
+    },2500);
+  }
+  video.addEventListener("waiting",onStall);
+  video.addEventListener("stalled",onStall);
   video.addEventListener("timeupdate",function(){
     if(phase==="video"&&video.duration>0) setBar(video.currentTime/video.duration*100);
   });
   video.addEventListener("ended",showWords);
   video.addEventListener("error",function(){
-    if(phase!=="video") return;
+    if(phase!=="video"||started) return;
     srcIdx++; trySource();
   },true);
+  if(backdrop) backdrop.addEventListener("error",function(){
+    /* poster missing beside the page too: gradient background remains */
+    if(backdrop.getAttribute("src")===POSTERS[0]) backdrop.src=POSTERS[1];
+    else backdrop.style.display="none";
+  });
   skipBtn.addEventListener("click",function(){ if(phase==="video") showWords(); else finish(); });
   soundBtn.addEventListener("click",function(){
-    video.muted=!video.muted;
-    soundBtn.textContent=video.muted?"🔇 Sound off":"🔊 Sound on";
-    soundBtn.setAttribute("aria-pressed",video.muted?"false":"true");
-    soundBtn.setAttribute("aria-label",video.muted?"Turn intro sound on":"Turn intro sound off");
-    if(!video.muted&&video.paused&&phase==="video"){ var p=video.play(); if(p&&p.catch)p.catch(function(){}); }
+    video.muted=!video.muted; soundUi();
+    if(!video.muted&&started&&video.paused&&phase==="video"){
+      var p=video.play(); if(p&&p.catch)p.catch(function(){});
+    }
   });
   overlay.addEventListener("click",function(e){
     if(phase==="words"&&!e.target.closest("button")) finish();
@@ -1444,7 +1565,11 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     if(phase==="idle") return;
     if(e.key==="Escape"){ e.preventDefault(); if(phase==="video") showWords(); else finish(); }
   },true);
-  window.CyberShieldIntro={ replay:start, _phase:function(){return phase;} };
+  window.CyberShieldIntro={ replay:start, _phase:function(){return phase;},
+    _state:function(){ return { phase:phase, started:started,
+      readyState:video.readyState, bufferedAhead:Math.round(bufferedAhead()*10)/10,
+      currentTime:Math.round(video.currentTime*10)/10,
+      objectFit:getComputedStyle(video).objectFit }; } };
   document.addEventListener("DOMContentLoaded",function(){
     document.querySelectorAll("[data-replay-intro]").forEach(function(b){
       b.addEventListener("click",function(){
@@ -4692,6 +4817,7 @@ function startParticles(){
     var minGap = lowPower ? 66 : 0;
     if(!globeState.paused && !document.hidden && globeVisible &&
        !document.documentElement.classList.contains("atk-open") &&
+       !document.documentElement.classList.contains("intro-open") &&
        (!minGap || now - lastGlobeFrame >= minGap)){
       lastGlobeFrame = now;
       rot += spin * (lowPower ? 2 : 1);
@@ -5075,6 +5201,7 @@ function animationFrame(now){
   requestAnimationFrame(animationFrame);
   if(document.hidden || settings.hidden || settings.minimized) return;
   if(document.documentElement.classList.contains("atk-open")) return;
+  if(document.documentElement.classList.contains("intro-open")) return;
   var minGap = reducedMotion ? 250 : lowPower ? 50 : 0;
   if(minGap && now - lastAnimFrame < minGap) return;
   lastAnimFrame = now;
@@ -9923,6 +10050,12 @@ render();
     /* tip follows 1:1, same frame — no lerp, no rAF wait */
     tx = x = px; ty = y = py; place();
     root.classList.add("is-moving"); lastMoveT = now;
+    /* during the intro the arrow still tracks 1:1, but the spark/glyph
+       trail pauses so the video keeps the whole frame budget */
+    if(document.documentElement.classList.contains("intro-open")){
+      lastPX = px; lastPY = py; lastEventT = now;
+      stateDirty = true; schedule(); return;
+    }
     /* sparks along the travelled segment, distance-gated, capped/event */
     sparkAcc += dist;
     var gate = SPARK_GATE[quality], spawned = 0;
@@ -9952,7 +10085,8 @@ render();
     lastPX = tx; lastPY = ty; lastEventT = performance.now();
     if(!seen){ seen = true; root.classList.add("is-visible"); }
     place();
-    burst(tx, ty); schedule();
+    if(!document.documentElement.classList.contains("intro-open")) burst(tx, ty);
+    schedule();
   }
   function onUp(){
     if(!active) return;
