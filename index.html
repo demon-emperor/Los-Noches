@@ -1209,8 +1209,8 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
            <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></p>
         <label class="va-label" for="vaProvider">Provider</label>
         <select class="va-select" id="vaProvider">
-          <option value="groq">Groq — Llama 3.3 70B (free tier)</option>
-          <option value="gemini">Google Gemini — 2.0 Flash (free tier)</option>
+          <option value="groq">Groq — chat model auto-selected for your key (free tier)</option>
+          <option value="gemini">Google Gemini — Flash model auto-selected for your key (free tier)</option>
         </select>
         <label class="va-label" for="vaKey">Your API key</label>
         <div class="va-keyrow">
@@ -5083,6 +5083,152 @@ return {
 })();
 
 /* =====================================================================
+   Shared AI model discovery (visitor's OWN Groq/Gemini key).
+   A key can be valid while a hardcoded model name 404s for that key
+   (models get retired / renamed), so never trust one fixed name:
+   list the models the key can actually use, rank flash/chat models
+   first, and on a model-not-found error retry the next candidate
+   instead of failing. Used by the Guardian and the Scam Attack
+   AI attacker so both behave identically.
+   ===================================================================== */
+var AiModels = (function(){
+"use strict";
+var listCache = {}; /* provider+key-tail -> ranked candidate names */
+function cacheId(provider, key){ return provider + ":" + String(key || "").slice(-6); }
+function fetchJson(url, headers){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var opts = { headers:headers || {} };
+  if(ctrl) opts.signal = ctrl.signal;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  return fetch(url, opts).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.json().catch(function(){ return {}; }).then(function(body){
+      return { ok:res.ok, status:res.status, body:body };
+    });
+  }, function(err){ if(timer) clearTimeout(timer); throw err; });
+}
+var GEMINI_PREF = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite",
+  "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+var GROQ_PREF = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant",
+  "openai/gpt-oss-120b", "openai/gpt-oss-20b",
+  "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
+function rankGemini(models){
+  var names = [];
+  (models || []).forEach(function(m){
+    var name = String((m && m.name) || "").replace(/^models\//, "");
+    if(!name || name.indexOf("gemini") !== 0) return;
+    var methods = m.supportedGenerationMethods || m.supported_generation_methods;
+    if(methods && methods.indexOf("generateContent") === -1) return;
+    if(/embedding|imagen|veo|tts|audio|live|image|robotics|computer-use|deep-research|aqa/.test(name)) return;
+    names.push(name);
+  });
+  function score(n){
+    var pref = GEMINI_PREF.indexOf(n);
+    if(pref !== -1) return pref;
+    var s = 100;
+    if(n.indexOf("flash") !== -1) s -= 40;
+    if(n.indexOf("lite") !== -1) s += 6;
+    if(/preview|exp|thinking/.test(n)) s += 30;
+    var v = n.match(/gemini-(\d+(?:\.\d+)?)/);
+    if(v) s -= parseFloat(v[1]) * 2; /* newer first within a class */
+    return s;
+  }
+  return names.sort(function(a, b){ return score(a) - score(b); });
+}
+function rankGroq(models){
+  var names = [];
+  (models || []).forEach(function(m){
+    var id = String((m && m.id) || "");
+    if(!id) return;
+    if(/whisper|tts|guard|embed|moderation|compound/.test(id)) return;
+    names.push(id);
+  });
+  function score(n){
+    var pref = GROQ_PREF.indexOf(n);
+    if(pref !== -1) return pref;
+    var s = 100;
+    if(/llama|gpt-oss|qwen|kimi|deepseek/.test(n)) s -= 20;
+    if(/preview/.test(n)) s += 30;
+    return s;
+  }
+  return names.sort(function(a, b){ return score(a) - score(b); });
+}
+function listModels(provider, key){
+  var id = cacheId(provider, key);
+  if(listCache[id]) return Promise.resolve(listCache[id]);
+  var req = provider === "gemini"
+    ? fetchJson("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+        { "x-goog-api-key":key })
+    : fetchJson("https://api.groq.com/openai/v1/models",
+        { "Authorization":"Bearer " + key });
+  return req.then(function(r){
+    if(!r.ok) throw new Error("model list HTTP " + r.status);
+    var ranked = provider === "gemini"
+      ? rankGemini(r.body.models)
+      : rankGroq(r.body.data);
+    if(ranked.length) listCache[id] = ranked;
+    return ranked;
+  });
+}
+function defaults(provider){
+  return provider === "gemini"
+    ? ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]
+    : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+}
+function isModelMissing(r){
+  if(r.status === 404) return true;
+  if(r.status === 400){
+    var msg = "";
+    try{ msg = JSON.stringify(r.body || {}).toLowerCase(); }catch(e){}
+    return /model/.test(msg) && /(not found|not supported|decommission|does not exist|invalid)/.test(msg);
+  }
+  return false;
+}
+/* attempt(model) -> Promise<{ok,status,body,text}>; network errors throw.
+   Resolves the attempt result plus {model, tried:[...]}. Retries the
+   next candidate only on model-not-found; auth/rate errors stop here
+   so a bad key never burns quota across models. */
+function run(provider, key, cachedModel, attempt, onModel){
+  var tried = [];
+  function tryList(list){
+    var queue = list.filter(function(m){ return m && tried.indexOf(m) === -1; }).slice(0, 4);
+    function next(i){
+      if(i >= queue.length) return Promise.resolve(null);
+      var model = queue[i];
+      tried.push(model);
+      return attempt(model).then(function(r){
+        r.model = model; r.tried = tried.slice();
+        if(r.ok){
+          if(onModel) try{ onModel(model); }catch(e){}
+          return r;
+        }
+        if(isModelMissing(r) && i + 1 < queue.length) return next(i + 1);
+        return r;
+      });
+    }
+    return next(0);
+  }
+  function discoverAndTry(){
+    return listModels(provider, key).then(function(ranked){
+      return tryList(ranked.length ? ranked : defaults(provider));
+    }).catch(function(){
+      return tryList(defaults(provider));
+    });
+  }
+  if(cachedModel){
+    return tryList([cachedModel]).then(function(r){
+      if(r && (r.ok || !isModelMissing(r))) return r;
+      /* Cached model retired for this key: discover what exists now. */
+      delete listCache[cacheId(provider, key)];
+      return discoverAndTry().then(function(r2){ return r2 || r; });
+    });
+  }
+  return discoverAndTry();
+}
+return { run:run, listModels:listModels, _rankGemini:rankGemini, _rankGroq:rankGroq };
+})();
+
+/* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
    Honest modes, no embedded keys anywhere:
    a) Default: built-in CyberShield knowledge + free no-key public APIs
@@ -5100,7 +5246,7 @@ var VoiceAssistant = (function(){
 "use strict";
 var STORE = "cybershield_voice_v1";
 var prefs = { lang:"en-US", voiceURI:"", rate:1, sound:true, voiceEngine:"auto",
-              aiProvider:"groq", aiKey:"", aiOn:false };
+              aiProvider:"groq", aiKey:"", aiOn:false, aiModel:"", aiModelProvider:"" };
 try{
   var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
   for(var pk in prefs) if(saved[pk] !== undefined) prefs[pk] = saved[pk];
@@ -5172,16 +5318,18 @@ function setSpeaking(on){
 var DEVANAGARI = /[\u0900-\u097F]/;
 var onlineAudio = null, onlineSeq = 0;
 function hasDevanagari(text){ return DEVANAGARI.test(text || ""); }
-function isNepaliReply(text){ return hasDevanagari(text) || prefs.lang === "ne-NP"; }
+/* A reply counts as Nepali only when it IS Nepali text. The listening
+   language must not drag English replies into the online Nepali voice
+   (that failed, then showed a scary fallback note for plain English). */
+function isNepaliReply(text){ return hasDevanagari(text); }
 function onlineLangFor(text){
-  if(isNepaliReply(text)) return "ne";
-  if(prefs.lang === "hi-IN") return "hi";
+  if(hasDevanagari(text)) return prefs.lang === "hi-IN" ? "hi" : "ne";
   return "en";
 }
 function useOnlineFor(text){
-  if(prefs.voiceEngine === "online") return true;
   if(prefs.voiceEngine === "device") return false;
-  return isNepaliReply(text); /* auto: online Nepali, device otherwise */
+  if(prefs.voiceEngine === "online") return true; /* explicitly selected */
+  return hasDevanagari(text); /* auto: online only for Nepali/Hindi text */
 }
 function chunkText(text, max){
   max = max || 180;
@@ -5214,10 +5362,11 @@ function stopSpeaking(){
 }
 function speakDevice(text){
   if(!ttsOk){
-    setTtsNote("No device voice is available in this browser, and the online voice couldn't load — please read the reply on screen.");
+    setTtsNote("No device voice is available in this browser — please read the reply on screen.");
     setSpeaking(false);
     return;
   }
+  setTtsNote(""); /* never leave a stale online-voice note under a reply */
   var spoken = text.length > 900 ? text.slice(0, 900) + "… The full answer is on screen." : text;
   /* Chunk by sentence: Chrome cuts off very long single utterances. */
   var chunks = spoken.match(/[^।.!?…]+[।.!?…]*/g) || [spoken];
@@ -5244,8 +5393,14 @@ function speakOnline(text, tl){
     if(failed || seq !== onlineSeq) return;
     failed = true;
     onlineAudio = null;
-    setTtsNote("Online voice couldn't load (offline or blocked) — using your device voice instead. The full reply is on screen.");
+    if(tl === "en"){
+      /* English has a perfectly good device voice: switch silently,
+         no scary error note. */
+      speakDevice(text);
+      return;
+    }
     speakDevice(text);
+    setTtsNote("Online Nepali voice couldn't load (offline or blocked) — using your device voice instead. The full reply is on screen.");
   }
   function playNext(){
     if(seq !== onlineSeq || failed) return; /* stopped / superseded */
@@ -5624,15 +5779,33 @@ var AI_SYSTEM = "You are the Cyber Guardian, the friendly voice assistant inside
   "Focus on digital safety when relevant. Never ask for or accept passwords, OTPs, PINs or " +
   "banking details; if the user shares any, tell them to change it immediately. For emergencies " +
   "or money loss, advise contacting their bank/wallet and the Nepal Police Cyber Bureau. " +
-  "If you don't know something, say so plainly.";
-function aiErrorText(status, provider){
+  "If you don't know something, say so plainly. " +
+  "Always reply in the same language the user used: Nepali (Devanagari) gets a Nepali reply, " +
+  "Roman Nepali gets a Roman Nepali reply, English gets English.";
+function aiErrorText(status, provider, model, tried){
+  var modelNote = model ? " (model: " + model + ")" : "";
+  var triedNote = (tried && tried.length > 1)
+    ? " Models tried: " + tried.join(", ") + "." : "";
   if(status === 401 || status === 403)
-    return provider + " rejected the key (HTTP " + status + "). Check the key is correct and active, then test again.";
+    return provider + " rejected the key (HTTP " + status + ")" + modelNote + ". Check the key is correct and active, then test again." + triedNote;
   if(status === 429)
-    return provider + " says the free rate limit is reached (HTTP 429). Wait a bit and try again.";
+    return provider + " says the free rate limit is reached (HTTP 429)" + modelNote + ". Wait a bit and try again." + triedNote;
+  if(status === 404)
+    return provider + " could not find a usable model for this key (HTTP 404)" + modelNote + "." + triedNote +
+      " The key itself may be fine — test the key again in Voice & AI settings so a working model is selected.";
   if(status === 400)
-    return provider + " couldn't accept that request (HTTP 400). The key may be for a different provider — check the provider setting.";
-  return provider + " returned HTTP " + status + ".";
+    return provider + " couldn't accept that request (HTTP 400)" + modelNote + ". The key may be for a different provider — check the provider setting." + triedNote;
+  return provider + " returned HTTP " + status + modelNote + "." + triedNote;
+}
+function cachedAiModel(provider){
+  return (prefs.aiModel && prefs.aiModelProvider === provider) ? prefs.aiModel : "";
+}
+function rememberAiModel(provider, model){
+  if(prefs.aiModel !== model || prefs.aiModelProvider !== provider){
+    prefs.aiModel = model;
+    prefs.aiModelProvider = provider;
+    savePrefs();
+  }
 }
 function aiFetch(url, opts){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -5648,52 +5821,59 @@ function aiFetch(url, opts){
     throw err;
   });
 }
+function aiGenerate(provider, key, system, turns, maxTokens, temperature){
+  /* turns: [{role:"user"|"assistant", text}] — one real generation,
+     model auto-discovered for this key, 404 retries the next model. */
+  function attempt(model){
+    if(provider === "gemini"){
+      var contents = turns.map(function(h){
+        return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
+      });
+      return aiFetch("https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(model) + ":generateContent", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+        body: JSON.stringify({
+          system_instruction:{ parts:[{ text:system }] },
+          contents:contents,
+          generationConfig:{ maxOutputTokens:maxTokens, temperature:temperature }
+        })
+      }).then(function(r){
+        var cand = r.body.candidates && r.body.candidates[0];
+        var parts = cand && cand.content && cand.content.parts;
+        r.text = parts ? parts.map(function(x){ return x.text || ""; }).join("").trim() : "";
+        return r;
+      });
+    }
+    var messages = [{ role:"system", content:system }].concat(
+      turns.map(function(h){ return { role:h.role, content:h.text }; }));
+    return aiFetch("https://api.groq.com/openai/v1/chat/completions", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
+      body: JSON.stringify({ model:model, messages:messages,
+                             temperature:temperature, max_tokens:maxTokens })
+    }).then(function(r){
+      var choice = r.body.choices && r.body.choices[0];
+      var text = choice && choice.message && choice.message.content;
+      r.text = text ? text.trim() : "";
+      return r;
+    });
+  }
+  return AiModels.run(provider, key, cachedAiModel(provider), attempt, function(model){
+    rememberAiModel(provider, model);
+  });
+}
 function aiAsk(question){
   var provider = prefs.aiProvider, key = prefs.aiKey;
   var label = provider === "gemini" ? "Google Gemini" : "Groq";
-  var req;
-  if(provider === "gemini"){
-    var contents = history.map(function(h){
-      return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
-    });
-    contents.push({ role:"user", parts:[{ text:question }] });
-    req = aiFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
-      body: JSON.stringify({
-        system_instruction:{ parts:[{ text:AI_SYSTEM }] },
-        contents:contents,
-        generationConfig:{ maxOutputTokens:500, temperature:0.6 }
-      })
-    }).then(function(r){
-      if(!r.ok) throw new Error(aiErrorText(r.status, label));
-      var cand = r.body.candidates && r.body.candidates[0];
-      var parts = cand && cand.content && cand.content.parts;
-      var text = parts ? parts.map(function(p){ return p.text || ""; }).join("").trim() : "";
-      if(!text) throw new Error(label + " returned an empty answer.");
-      return text;
-    });
-  } else {
-    var messages = [{ role:"system", content:AI_SYSTEM }].concat(
-      history.map(function(h){ return { role:h.role, content:h.text }; }),
-      [{ role:"user", content:question }]);
-    req = aiFetch("https://api.groq.com/openai/v1/chat/completions", {
-      method:"POST",
-      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
-      body: JSON.stringify({ model:"llama-3.3-70b-versatile", messages:messages,
-                             temperature:0.6, max_tokens:500 })
-    }).then(function(r){
-      if(!r.ok) throw new Error(aiErrorText(r.status, label));
-      var choice = r.body.choices && r.body.choices[0];
-      var text = choice && choice.message && choice.message.content;
-      if(!text) throw new Error(label + " returned an empty answer.");
-      return text.trim();
-    });
-  }
-  return req.then(function(text){
-    history.push({ role:"user", text:question }, { role:"assistant", text:text });
+  var turns = history.concat([{ role:"user", text:question }]);
+  return aiGenerate(provider, key, AI_SYSTEM, turns, 500, 0.6).then(function(r){
+    if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried));
+    if(!r.text) throw new Error(label + " returned an empty answer (model: " + r.model + ").");
+    history.push({ role:"user", text:question }, { role:"assistant", text:r.text });
     if(history.length > 8) history = history.slice(-8);
-    return { text:text, source:"Answered by " + label + " using your own key" };
+    return { text:r.text,
+             source:"Answered by " + label + " (" + r.model + ") using your own key" };
   }).catch(function(err){
     var why = err && err.name === "AbortError"
       ? label + " took too long to answer."
@@ -5714,21 +5894,23 @@ function aiTest(){
     return;
   }
   status.className = "";
-  status.textContent = "Testing your " + label + " key…";
-  var req = provider === "gemini"
-    ? aiFetch("https://generativelanguage.googleapis.com/v1beta/models",
-        { headers:{ "x-goog-api-key":key } })
-    : aiFetch("https://api.groq.com/openai/v1/models",
-        { headers:{ "Authorization":"Bearer " + key } });
-  req.then(function(r){
+  status.textContent = "Testing your " + label + " key with a real tiny request…";
+  /* A model-list check can pass while generation 404s (retired model
+     name), which is exactly how "key works" lied before. So the test
+     sends one real generation, auto-selecting a model this key can
+     use, and only then claims the key works. */
+  aiGenerate(provider, key, "You are a connection test. Reply with exactly: OK",
+             [{ role:"user", text:"Reply with exactly: OK" }], 256, 0)
+  .then(function(r){
     if(r.ok){
       status.className = "ok";
-      status.textContent = "✓ Key works — " + label + " accepted it. Save it and turn on AI answers when you're ready.";
+      status.textContent = "✓ Key works — " + label + " answered using model " + r.model +
+        ". Save the key and turn on AI answers when you're ready.";
     } else {
       status.className = "err";
-      status.textContent = "✕ " + aiErrorText(r.status, label);
+      status.textContent = "✕ " + aiErrorText(r.status, label, r.model, r.tried);
     }
-  }).catch(function(){
+  }).catch(function(err){
     status.className = "err";
     status.textContent = "✕ Couldn't reach " + label + " to test the key (offline, or the browser blocked it). The key may still be fine — try again when connected.";
   });
@@ -5736,7 +5918,9 @@ function aiTest(){
 function updateModeLabel(){
   var label = el("vaModeLabel");
   if(prefs.aiOn && prefs.aiKey)
-    label.textContent = "AI on · " + (prefs.aiProvider === "gemini" ? "Gemini" : "Groq") + " (your key) + built-in";
+    label.textContent = "AI on · " + (prefs.aiProvider === "gemini" ? "Gemini" : "Groq") +
+      (cachedAiModel(prefs.aiProvider) ? " " + cachedAiModel(prefs.aiProvider) : "") +
+      " (your key) + built-in";
   else if(prefs.aiKey)
     label.textContent = "Built-in + free tools · AI key saved, off";
   else
@@ -5844,9 +6028,16 @@ function nepaliAnswer(raw, q){
   if(/पाठ|सिक/.test(raw) && /खोल|जान|हेर/.test(raw)){ go("learn");
     return { text:"सिकाइ केन्द्र खोल्दै छु — आठ विषयमा ६१ वटा पाठ छन्। फिसिङ र पासवर्डबाट सुरु गर्नु राम्रो हुन्छ।", source:"Site command" }; }
   if(/मौसम/.test(raw)) return weatherAnswer("Kathmandu");
-  if(dev)
-    return { text:"माफ गर्नुहोस्, यसको जवाफ मसँग नेपालीमा छैन। फिसिङ, पासवर्ड, OTP वा ठगीबारे सोध्नुहोस् — वा अङ्ग्रेजीमा सोध्नुभयो भने म धेरै कुराको जवाफ दिन सक्छु।", source:"Built-in mode — no match" };
+  /* General Nepali question with no exact built-in safety topic:
+     fall through so brain() can send it to the user's AI key when
+     AI answers are on (previously this returned "no match" here and
+     the AI was never reached). brain() gives the Nepali no-match
+     reply itself when AI is off. */
   return null;
+}
+function isRomanNepali(q){
+  return /\b(malai|tapailai|tapai|kasari|bujhaidinuhos|bujhau|bhannuhos|garnuhos|huncha|hunchha|dhanyabad|namaste|kina|kahile|kasto|ramro|chha|cha|hoina|pani|bhaneko|barema|lagi|sakcha|sakchha)\b/.test(q) ||
+         /\b(k|ke)\s+(ho|cha|chha)\b/.test(q);
 }
 function brain(rawQuery){
   var q = " " + rawQuery.toLowerCase().trim().replace(/\s+/g, " ") + " ";
@@ -5866,6 +6057,13 @@ function brain(rawQuery){
   }
   var nav = navAnswer(q.trim());
   if(nav) return Promise.resolve(nav);
+  /* General questions in Nepali (Devanagari or Roman Nepali) go to
+     the user's AI key when AI answers are on — exact built-in safety
+     topics and commands above already had their chance. The AI is
+     instructed to reply in the same language. */
+  if(prefs.aiOn && prefs.aiKey &&
+     (hasDevanagari(rawQuery) || isRomanNepali(q)))
+    return aiAsk(rawQuery.trim());
   if(/safety tip|security tip|give me a tip|another tip/.test(q))
     return Promise.resolve({ text:TIPS[Math.floor(Math.random() * TIPS.length)],
                              source:"Built-in CyberShield knowledge (no key)" });
@@ -5891,6 +6089,13 @@ function brain(rawQuery){
   if(prefs.aiOn && prefs.aiKey) return aiAsk(rawQuery.trim());
   m = q.match(/(?:who is|who was|what is|what was|tell me about|wikipedia|search for|look up)\s+(.+)/);
   if(m) return wikiAnswer(m[1]);
+  if(hasDevanagari(rawQuery) || isRomanNepali(q))
+    return Promise.resolve({
+      text:"माफ गर्नुहोस्, यसको जवाफ मसँग नेपालीमा छैन। फिसिङ, पासवर्ड, OTP वा ठगीबारे सोध्नुहोस्।" +
+           (prefs.aiKey
+             ? " तपाईंको AI key save छ — Voice & AI settings मा 'AI answers' on गर्नुभयो भने यस्ता सामान्य प्रश्नको जवाफ AI ले नेपालीमै दिन्छ।"
+             : " Voice & AI settings मा आफ्नो free Groq वा Gemini key थपेर 'AI answers' on गर्नुभयो भने यस्ता सामान्य प्रश्नको जवाफ AI ले नेपालीमै दिन्छ।"),
+      source:"Built-in mode — no match" });
   return Promise.resolve({
     text:"I don't have a built-in answer for that yet. Try a safety question like 'What is phishing?', a command like 'open quiz', or a free tool like 'weather in Pokhara', 'define encryption' or 'who is Ada Lovelace?'." +
          (prefs.aiKey ? "" : " For general AI answers, you can add your own free Groq or Gemini key in Voice & AI settings."),
@@ -6006,7 +6211,7 @@ function init(){
         ? "Online voice on — realistic Google voice; reply text is sent to Google to make speech."
         : "Auto voice — Nepali replies use the online Nepali voice, English uses your device voice.");
     if(prefs.sound)
-      speak(isNepaliReply("") || prefs.voiceEngine !== "device" && prefs.lang === "ne-NP"
+      speak(prefs.lang === "ne-NP"
         ? "नमस्ते! यो मेरो नयाँ नेपाली आवाज हो।"
         : "Hello! This is my new voice.");
   });
@@ -6053,7 +6258,7 @@ function init(){
     status.textContent = "✓ Key saved in this browser only. Turn on 'AI answers' below to use it, or Test key to verify it.";
   });
   el("vaKeyRemove").addEventListener("click", function(){
-    prefs.aiKey = ""; prefs.aiOn = false;
+    prefs.aiKey = ""; prefs.aiOn = false; prefs.aiModel = ""; prefs.aiModelProvider = "";
     el("vaKey").value = "";
     history = [];
     savePrefs(); syncSettingsUi();
@@ -7389,39 +7594,63 @@ function aiSystemPrompt(){
     "\"ask\":\"none|info|otp|link|pay|qr|install\",\"fold\":false}";
 }
 function aiFetchRaw(provider, key, messages){
-  var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
-  if(ctrl) opts.signal = ctrl.signal;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
-  var url, body;
-  if(provider === "gemini"){
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-    opts.headers["x-goog-api-key"] = key;
-    body = { system_instruction:{ parts:[{ text:aiSystemPrompt() }] },
-      contents: messages.map(function(m){
-        return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
-      }),
-      generationConfig:{ maxOutputTokens:400, temperature:0.9 } };
-  } else {
-    url = "https://api.groq.com/openai/v1/chat/completions";
-    opts.headers["Authorization"] = "Bearer " + key;
-    body = { model:"llama-3.3-70b-versatile", temperature:0.9, max_tokens:400,
-      messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
+  /* Same auto-discovered model as the Guardian (AiModels): a hardcoded
+     model name can 404 for a perfectly valid key, so discover what
+     this key can use and retry the next model on model-not-found. */
+  var cached = "";
+  try{
+    var saved = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
+    if(saved.aiModel && saved.aiModelProvider === provider) cached = saved.aiModel;
+  }catch(e){}
+  function attempt(model){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
+    if(ctrl) opts.signal = ctrl.signal;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+    var url, body;
+    if(provider === "gemini"){
+      url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(model) + ":generateContent";
+      opts.headers["x-goog-api-key"] = key;
+      body = { system_instruction:{ parts:[{ text:aiSystemPrompt() }] },
+        contents: messages.map(function(m){
+          return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
+        }),
+        generationConfig:{ maxOutputTokens:400, temperature:0.9 } };
+    } else {
+      url = "https://api.groq.com/openai/v1/chat/completions";
+      opts.headers["Authorization"] = "Bearer " + key;
+      body = { model:model, temperature:0.9, max_tokens:400,
+        messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
+    }
+    opts.body = JSON.stringify(body);
+    return fetch(url, opts).then(function(res){
+      if(timer) clearTimeout(timer);
+      return res.json().catch(function(){ return {}; }).then(function(b){
+        var text = "";
+        if(provider === "gemini"){
+          var cand = b.candidates && b.candidates[0];
+          var parts = cand && cand.content && cand.content.parts;
+          text = parts ? parts.map(function(x){ return x.text || ""; }).join("") : "";
+        } else {
+          var ch = b.choices && b.choices[0];
+          text = ch && ch.message ? ch.message.content : "";
+        }
+        return { ok:res.ok, status:res.status, body:b, text:text };
+      });
+    }, function(err){ if(timer) clearTimeout(timer); throw err; });
   }
-  opts.body = JSON.stringify(body);
-  return fetch(url, opts).then(function(res){
-    if(timer) clearTimeout(timer);
-    return res.json().catch(function(){ return {}; }).then(function(b){
-      if(!res.ok) throw new Error("AI request failed (" + res.status + ")");
-      if(provider === "gemini"){
-        var cand = b.candidates && b.candidates[0];
-        var parts = cand && cand.content && cand.content.parts;
-        return parts ? parts.map(function(x){ return x.text || ""; }).join("") : "";
-      }
-      var ch = b.choices && b.choices[0];
-      return ch && ch.message ? ch.message.content : "";
-    });
-  }, function(err){ if(timer) clearTimeout(timer); throw err; });
+  return AiModels.run(provider, key, cached, attempt, function(model){
+    try{
+      var saved = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
+      saved.aiModel = model;
+      saved.aiModelProvider = provider;
+      localStorage.setItem("cybershield_voice_v1", JSON.stringify(saved));
+    }catch(e){}
+  }).then(function(r){
+    if(!r.ok) throw new Error("AI request failed (" + r.status + ", model " + r.model + ")");
+    return r.text;
+  });
 }
 function aiTurn(userText){
   var ai = aiKeyInfo();
