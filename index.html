@@ -12939,5 +12939,640 @@ render();
   });
 })();
 </script>
+<!-- ==== MODULE 10: incremental upgrade (Learn visuals, Guardian context,
+     dashboard honesty labels, Decision Challenge, perf guards) ====
+     Added on top of existing modules; no existing feature removed.
+     Single-file kept for GitHub Pages; heavy challenge renders lazily. -->
+<style>
+/* --- Learn Center visuals --- */
+.csx-overall{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 20px;padding:18px 20px;border:1px solid var(--line2);border-radius:var(--radius);background:linear-gradient(120deg,rgba(34,211,238,.10),rgba(139,92,246,.10))}
+.csx-overall h3{font-size:19px;margin-bottom:4px}
+.csx-overall p{color:var(--muted);font-size:14px}
+.csx-ring{position:relative;width:84px;height:84px;flex:none}
+.csx-ring svg{transform:rotate(-90deg)}
+.csx-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px}
+.csx-diagram{position:relative;height:92px;margin:-6px -6px 14px;border-radius:14px;overflow:hidden;background:radial-gradient(220px 90px at 20% 0%,rgba(34,211,238,.22),transparent 65%),radial-gradient(220px 90px at 85% 100%,rgba(139,92,246,.22),transparent 65%),rgba(6,12,32,.65);border:1px solid var(--line)}
+.csx-diagram svg{width:100%;height:100%;display:block}
+.csx-diagram .csx-node{animation:csxPulse 2.6s ease-in-out infinite}
+@keyframes csxPulse{0%,100%{opacity:.45}50%{opacity:1}}
+html.low-power .csx-diagram .csx-node{animation:none}
+@media (prefers-reduced-motion:reduce){.csx-diagram .csx-node{animation:none}}
+.cat-card{position:relative;text-align:left}
+.csx-cat-ring{position:absolute;top:14px;right:14px;width:52px;height:52px}
+.csx-cat-ring svg{transform:rotate(-90deg)}
+.csx-cat-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;color:var(--ink)}
+.csx-row-thumb{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:linear-gradient(140deg,rgba(34,211,238,.18),rgba(139,92,246,.18));border:1px solid var(--line2)}
+/* --- Lesson stepper + red-flag widget --- */
+.csx-stepper{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line2);border-radius:var(--radius);background:var(--panel)}
+.csx-stepper .csx-steps{display:flex;gap:8px;flex-wrap:wrap}
+.csx-step{flex:1 1 96px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(10,18,42,.6);color:var(--muted);font-weight:700;font-size:13px;padding:8px 6px;transition:border-color .2s,color .2s,background .2s}
+.csx-step i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 4px;border-radius:50%;border:1.5px solid var(--cyan);color:var(--cyan);font-style:normal;font-size:12.5px}
+.csx-step.on{color:var(--ink);border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.csx-step.on i{background:linear-gradient(135deg,var(--cyan),var(--violet));color:#04101f}
+.csx-step-track{height:5px;border-radius:99px;background:rgba(96,150,255,.18);margin-top:12px;overflow:hidden}
+.csx-step-track i{display:block;height:100%;width:20%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .45s ease}
+html.low-power .csx-step-track i{transition:none}
+.csx-flags{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.csx-flag{min-height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(10,18,42,.65);color:var(--ink);font-weight:600;font-size:13.5px;padding:9px 13px;text-align:left}
+.csx-flag.found{border-color:var(--red);background:rgba(251,113,133,.14)}
+.csx-flag.safe{border-color:var(--green);background:rgba(52,211,153,.12)}
+.csx-flag:disabled{opacity:.92;cursor:default}
+/* --- Dashboard honesty + extras --- */
+.csx-labels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:820px){.csx-labels{grid-template-columns:1fr}}
+.csx-label{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.csx-label b{display:block;font-size:13px;letter-spacing:.04em;margin-bottom:4px}
+.csx-label p{color:var(--muted);font-size:13.5px}
+.csx-label.real{border-color:rgba(52,211,153,.55)} .csx-label.real b{color:var(--green)}
+.csx-label.edu{border-color:rgba(56,189,248,.55)} .csx-label.edu b{color:var(--cyan)}
+.csx-label.sim{border-color:rgba(251,191,36,.6)} .csx-label.sim b{color:var(--amber)}
+.csx-mandala{position:relative}
+.csx-mandala::before{content:"";position:absolute;inset:-13px;border-radius:50%;border:1.5px dashed rgba(34,211,238,.5);animation:csxSpin 26s linear infinite;pointer-events:none}
+.csx-mandala::after{content:"";position:absolute;inset:-22px;border-radius:50%;border:1px dotted rgba(139,92,246,.45);animation:csxSpin 44s linear infinite reverse;pointer-events:none}
+@keyframes csxSpin{to{transform:rotate(360deg)}}
+html.low-power .csx-mandala::before,html.low-power .csx-mandala::after{animation:none}
+@media (prefers-reduced-motion:reduce){.csx-mandala::before,.csx-mandala::after{animation:none}}
+.csx-dots{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 8px}
+.csx-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--faint);border:1.5px solid var(--line)}
+.csx-dot.on{color:#04101f;background:linear-gradient(135deg,var(--amber),#fb923c);border-color:var(--amber)}
+.csx-dot.today{outline:2px solid var(--cyan);outline-offset:2px}
+.badge .medal{filter:drop-shadow(0 0 10px rgba(251,191,36,.35))}
+/* --- Decision Challenge --- */
+.csx-decision{margin-top:26px;padding:22px;border:1px solid rgba(251,191,36,.45);border-radius:var(--radius);background:linear-gradient(130deg,rgba(251,191,36,.07),rgba(139,92,246,.08))}
+.csx-decision h3{font-size:21px;margin:4px 0 6px}
+.csx-scene{margin:14px 0;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(6,12,32,.6)}
+.csx-scene p{color:var(--ink)}
+.csx-choices{display:grid;gap:10px;margin-top:14px}
+.csx-choice{min-height:50px;text-align:left;border-radius:13px;border:1px solid var(--line2);background:rgba(10,18,42,.7);color:var(--ink);font-weight:600;padding:12px 15px}
+.csx-choice.right{border-color:var(--green);background:rgba(52,211,153,.14)}
+.csx-choice.wrong{border-color:var(--red);background:rgba(251,113,133,.13)}
+.csx-choice:disabled{opacity:.95;cursor:default}
+/* --- Guardian context chips + lean --- */
+#guardianStage{transition:transform .35s ease}
+html.low-power #guardianStage{transition:none}
+.csx-gchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.csx-gchip{min-height:38px;border-radius:99px;border:1px solid var(--line2);background:rgba(34,211,238,.10);color:var(--ink);font-size:12.5px;font-weight:700;padding:7px 12px}
+.csx-gchip:hover{border-color:var(--cyan)}
+.csx-gctx{font-size:12.5px;color:var(--muted);margin:8px 0 2px}
+.csx-gctx b{color:var(--cyan)}
+</style>
+<script>
+/* MODULE 10 — incremental upgrade layer (preserves all existing features) */
+(function(){
+"use strict";
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function calm(){ return document.documentElement.classList.contains("low-power") ||
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function route(){ try{ return parseRoute(); }catch(e){ return {view:"home",param:""}; } }
+
+/* Record real activity days (this device only) for the streak calendar.
+   Days before this feature existed are NOT invented. */
+function recordActivity(){
+  try{
+    if(!Array.isArray(profile.activityDays)) profile.activityDays = [];
+    var t = todayKey();
+    if(profile.activityDays.indexOf(t) === -1){
+      profile.activityDays.push(t);
+      if(profile.activityDays.length > 90) profile.activityDays = profile.activityDays.slice(-90);
+      saveProfile();
+    }
+  }catch(e){}
+}
+
+/* ---------- category diagrams (inline SVG, no extra downloads) ---------- */
+var DIAGRAMS = {
+  threats:'<path d="M70 8v34q0 14-14 14" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><path d="M56 56l-7 12h14Z" fill="#fb7185"/><path d="M118 26l26 9v18c0 17-11 27-26 34-15-7-26-17-26-34V35Z" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="2.4"/><path d="m106 56 8 8 16-17" fill="none" stroke="#34d399" stroke-width="3.4" stroke-linecap="round"/>',
+  privacy:'<ellipse cx="100" cy="46" rx="52" ry="30" fill="none" stroke="#38bdf8" stroke-width="2.6"/><circle cx="100" cy="46" r="17" fill="rgba(139,92,246,.25)" stroke="#a78bfa" stroke-width="2.6"/><circle cx="100" cy="46" r="6" fill="#22d3ee"/><path d="M52 84h96" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><rect x="150" y="62" width="30" height="24" rx="5" fill="rgba(52,211,153,.16)" stroke="#34d399" stroke-width="2.4"/><path d="M158 62v-7a7 7 0 0 1 14 0v7" fill="none" stroke="#34d399" stroke-width="2.6"/>',
+  passwords:'<circle cx="72" cy="46" r="24" fill="none" stroke="#fbbf24" stroke-width="4"/><path d="M92 60 150 86M132 78l10-12M146 84l9-11" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="46" r="7" fill="#22d3ee"/>',
+  browsing:'<circle cx="100" cy="46" r="34" fill="rgba(56,189,248,.10)" stroke="#38bdf8" stroke-width="2.6"/><ellipse cx="100" cy="46" rx="16" ry="34" fill="none" stroke="#38bdf8" stroke-width="1.8"/><path d="M66 46h68M74 26h52M74 66h52" stroke="#38bdf8" stroke-width="1.8"/><path d="M150 66l18 6v12c0 11-8 18-18 22-10-4-18-11-18-22V72Z" fill="rgba(52,211,153,.15)" stroke="#34d399" stroke-width="2.2"/>',
+  social:'<rect x="34" y="20" width="74" height="42" rx="12" fill="rgba(56,189,248,.13)" stroke="#38bdf8" stroke-width="2.4"/><path d="M52 62l-4 16 20-16" fill="rgba(56,189,248,.13)" stroke="#38bdf8" stroke-width="2.4"/><rect x="104" y="42" width="74" height="42" rx="12" fill="rgba(139,92,246,.14)" stroke="#a78bfa" stroke-width="2.4"/><circle cx="128" cy="63" r="4" fill="#22d3ee"/><circle cx="141" cy="63" r="4" fill="#22d3ee"/><circle cx="154" cy="63" r="4" fill="#22d3ee"/>',
+  finance:'<rect x="44" y="26" width="96" height="58" rx="12" fill="rgba(251,191,36,.10)" stroke="#fbbf24" stroke-width="2.6"/><path d="M44 44h96" stroke="#fbbf24" stroke-width="2.2"/><rect x="118" y="56" width="22" height="16" rx="4" fill="none" stroke="#34d399" stroke-width="2.4"/><circle cx="129" cy="64" r="3.4" fill="#34d399"/><path d="M158 20v20M150 30l8 10 8-10" stroke="#fb7185" stroke-width="3" fill="none" stroke-linecap="round"/>',
+  crime:'<path d="M100 14v58M64 72h72" stroke="#a78bfa" stroke-width="3.4" stroke-linecap="round"/><path d="M100 24 58 36M100 24l42 12" stroke="#a78bfa" stroke-width="2.6"/><path d="M58 36l-14 24h28ZM142 36l-14 24h28Z" fill="rgba(139,92,246,.16)" stroke="#a78bfa" stroke-width="2.4"/><circle cx="100" cy="18" r="6" fill="#22d3ee"/>',
+  ai:'<rect x="62" y="28" width="76" height="56" rx="16" fill="rgba(139,92,246,.14)" stroke="#a78bfa" stroke-width="2.6"/><path d="M100 28V14" stroke="#a78bfa" stroke-width="3"/><circle cx="100" cy="11" r="5" fill="#fb7185"/><circle cx="84" cy="52" r="6" fill="#22d3ee"/><circle cx="116" cy="52" r="6" fill="#22d3ee"/><path d="M84 70h32" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><path d="M150 30l22 22M172 30l-22 22" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/>'
+};
+function diagram(catId){
+  return '<div class="csx-diagram" aria-hidden="true"><svg viewBox="0 0 200 92" preserveAspectRatio="xMidYMid meet">' +
+    '<circle class="csx-node" cx="24" cy="18" r="3" fill="#22d3ee"/><circle class="csx-node" cx="182" cy="76" r="3" fill="#a78bfa" style="animation-delay:-.9s"/>' +
+    '<circle class="csx-node" cx="176" cy="16" r="2.4" fill="#34d399" style="animation-delay:-1.7s"/><circle class="csx-node" cx="20" cy="78" r="2.4" fill="#38bdf8" style="animation-delay:-.4s"/>' +
+    (DIAGRAMS[catId] || DIAGRAMS.threats) + '</svg></div>';
+}
+function ring(pct, size, label){
+  var r = (size/2) - 5, c = 2*Math.PI*r;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true">' +
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="rgba(96,150,255,.22)" stroke-width="5"/>' +
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" ' +
+    'stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-pct/100)).toFixed(1)+'"/></svg>' +
+    '<b aria-hidden="true">'+pct+'%</b><span class="sr-only" style="position:absolute;left:-9999px">'+esc(label||"")+' '+pct+'%</span>';
+}
+
+/* ---------- 1. Learn Center ---------- */
+function enhanceLearn(){
+  var body = $("#learnBody"); if(!body) return;
+  var done = profile.completed.length, total = ALL_LESSONS.length;
+  var pct = Math.round(done/total*100);
+  var head = $("#csxOverall");
+  if(!head){
+    head = document.createElement("div");
+    head.id = "csxOverall"; head.className = "csx-overall";
+    body.parentNode.insertBefore(head, body);
+  }
+  var next = ALL_LESSONS.filter(function(l){ return profile.completed.indexOf(l.id)===-1; })[0];
+  var sig = done + "/" + total + "/" + (next ? next.id : "done");
+  if(head.dataset.sig === sig){ /* unchanged: avoid observer loop */ }
+  else { head.dataset.sig = sig;
+  head.innerHTML = '<div class="csx-ring">' + ring(pct, 84, "Overall lesson progress") + '</div>' +
+    '<div style="flex:1;min-width:220px"><h3>Your learning progress</h3>' +
+    '<p>' + done + ' of ' + total + ' lessons completed · real progress saved on this device. ' +
+    (next ? 'Next up: <b style="color:var(--ink)">' + esc(next.title) + '</b> (' + esc(next.catName) + ').'
+          : 'Every lesson complete — revisit simulators to stay sharp.') + '</p></div>' +
+    (next ? '<button type="button" class="btn btn-primary" data-lesson="' + next.id + '">▶ Continue: ' + esc(next.title) + '</button>' : '');
+  }
+  $$(".cat-card[data-cat]", body).forEach(function(card){
+    if(card.dataset.csx) return; card.dataset.csx = "1";
+    var cat = categoryById(card.getAttribute("data-cat")); if(!cat) return;
+    var p = catProgress(cat);
+    card.insertAdjacentHTML("afterbegin", diagram(cat.id) +
+      '<span class="csx-cat-ring">' + ring(p.pct, 52, cat.name + " progress") + '</span>');
+  });
+  enhanceLessonRows(body);
+  /* category detail header gets its diagram too */
+  var catHead = $("#learnBody .card .icon");
+  if(catHead && !$("#learnBody .csx-diagram")){
+    var cat2 = categoryById(route().param);
+    if(cat2) catHead.parentNode.insertAdjacentHTML("afterbegin",
+      '<div style="flex:0 1 260px;min-width:200px">' + diagram(cat2.id) + '</div>');
+  }
+}
+function enhanceLessonRows(root){
+  $$(".lesson-row[data-lesson]", root || document).forEach(function(row){
+    if(row.dataset.csx) return; row.dataset.csx = "1";
+    var l = lessonById(row.getAttribute("data-lesson")); if(!l) return;
+    var cat = categoryById(l.catId);
+    row.insertAdjacentHTML("afterbegin",
+      '<span class="csx-row-thumb" aria-hidden="true">' + (cat ? cat.icon : "🛡️") + '</span>');
+  });
+}
+
+/* ---------- lesson stepper + tap-the-red-flags widget ---------- */
+var SAFE_ITEMS = {
+  threats:["You opened the official app yourself","Sender matches a number you already trust","No urgency — verify when ready"],
+  privacy:["Profile set to friends only","App asks only permissions it needs","You chose what to share, calmly"],
+  passwords:["Long unique passphrase","2FA prompt you started yourself","Password manager filled it on the real site"],
+  browsing:["Domain spelled exactly right","Your own mobile data connection","Browser shows no security warning"],
+  social:["Friend confirms on their known number","Post shared with friends only","No money or code requested"],
+  finance:["Receiver name matches before PIN","Payment confirmed inside your own app","Cash on delivery from a new seller"],
+  crime:["Report filed through official channel","Evidence saved with screenshots","Trusted adult informed"],
+  ai:["Video on the celebrity's verified account","Family code word answered correctly","You called back the known number"]
+};
+function hashStr(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+function enhanceLesson(){
+  var wrap = $(".lesson-body"); if(!wrap) return;
+  var l = lessonById(route().param); if(!l) return;
+  if(wrap.dataset.csxLesson === l.id) return;
+  wrap.dataset.csxLesson = l.id;
+  var blocks = $$(".lesson-block", wrap);
+  var labels = ["What it is","How it works","Spot the signs","Prevent it","If affected"];
+  var targets = [blocks[0], blocks[0], blocks[2], blocks[3], blocks[4]];
+  var stepper = document.createElement("div");
+  stepper.className = "csx-stepper";
+  stepper.innerHTML = '<h3 style="font-size:16px;margin-bottom:10px">🧭 Lesson path — tap a step</h3>' +
+    '<div class="csx-steps" role="group" aria-label="Lesson steps">' +
+    labels.map(function(t,i){
+      return '<button type="button" class="csx-step'+(i===0?" on":"")+'" data-step="'+i+'"><i>'+(i+1)+'</i>'+t+'</button>';
+    }).join("") + '</div><div class="csx-step-track" aria-hidden="true"><i id="csxStepFill"></i></div>';
+  wrap.insertBefore(stepper, wrap.firstChild);
+  $$(".csx-step", stepper).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var i = +btn.getAttribute("data-step");
+      $$(".csx-step", stepper).forEach(function(b){ b.classList.toggle("on", b===btn); });
+      var fill = $("#csxStepFill"); if(fill) fill.style.width = ((i+1)/labels.length*100) + "%";
+      var t = targets[i];
+      if(t) t.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" });
+      if(typeof Guardian !== "undefined" && Guardian.attackReact)
+        Guardian.attackReact(i===2 ? "warning" : "curious", i===2 ? "warning" : "point");
+    });
+  });
+  /* interactive example: tap every red flag, avoid safe items */
+  var kc = $("#knowledgeCheck"); if(!kc) return;
+  var items = l.signs.map(function(s){ return { text:s, flag:true }; })
+    .concat((SAFE_ITEMS[l.catId] || SAFE_ITEMS.threats).map(function(s){ return { text:s, flag:false }; }));
+  items.sort(function(a,b){ return hashStr(l.id+a.text) - hashStr(l.id+b.text); });
+  var found = 0, totalFlags = l.signs.length;
+  var already = !!(profile.flags && profile.flags[l.id]);
+  var widget = document.createElement("div");
+  widget.className = "lesson-block reveal";
+  widget.innerHTML = '<h3><span aria-hidden="true">🚩</span> Interactive example — tap the red flags</h3>' +
+    '<p>From this lesson\'s warning signs, mixed with safe habits. Tap every <b style="color:var(--red)">red flag</b>; ' +
+    'leave safe items alone. Instant explanation after every tap.' +
+    (already ? ' <span class="risk low">COMPLETED ✓ +3 XP earned</span>' : ' Finish to earn +3 XP (once).') + '</p>' +
+    '<p class="small muted" style="margin-top:8px" id="csxFlagCount">Red flags found: 0 / ' + totalFlags + '</p>' +
+    '<div class="csx-flags">' + items.map(function(it,i){
+      return '<button type="button" class="csx-flag" data-flag="'+i+'">'+esc(it.text)+'</button>';
+    }).join("") + '</div>' +
+    '<div class="feedback" id="csxFlagFb" aria-live="polite"><b id="csxFlagVerdict"></b><p id="csxFlagWhy"></p></div>';
+  kc.parentNode.insertBefore(widget, kc);
+  $$(".csx-flag", widget).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(btn.disabled) return;
+      var it = items[+btn.getAttribute("data-flag")];
+      btn.disabled = true;
+      var fb = $("#csxFlagFb"), v = $("#csxFlagVerdict"), w = $("#csxFlagWhy");
+      if(it.flag){
+        btn.classList.add("found"); btn.textContent = "🚩 " + it.text;
+        found++;
+        fb.className = "feedback show right";
+        v.textContent = "🚩 Red flag spotted (" + found + "/" + totalFlags + ")";
+        w.textContent = "“" + it.text + "” is a warning sign of " + l.title +
+          ". Lesson takeaway: " + l.takeaway;
+        if(typeof Guardian !== "undefined" && Guardian.attackReact) Guardian.attackReact("happy","thumbsup");
+      } else {
+        btn.classList.add("safe"); btn.textContent = "✅ " + it.text;
+        fb.className = "feedback show wrong";
+        v.textContent = "✅ That one is a safe habit — good instinct to check.";
+        w.textContent = "“" + it.text + "” protects you. Red flags are the opposite: urgency, secrecy, " +
+          "unknown senders/links, or requests for OTP, PIN or money.";
+        if(typeof Guardian !== "undefined" && Guardian.attackReact) Guardian.attackReact("curious","think");
+      }
+      $("#csxFlagCount").textContent = "Red flags found: " + found + " / " + totalFlags;
+      if(found === totalFlags){
+        v.textContent = "🏆 All red flags found!";
+        w.textContent = "You can now spot " + l.title + " warning signs. " + l.takeaway;
+        if(!profile.flags) profile.flags = {};
+        if(!profile.flags[l.id]){
+          profile.flags[l.id] = true; saveProfile();
+          awardXp(3, "Red-flag hunt complete: " + l.title);
+        }
+      }
+    });
+  });
+}
+
+/* ---------- 3. Dashboard honesty labels + extras ---------- */
+function enhanceDashboard(){
+  var grid = $(".dash-grid"); if(!grid || grid.dataset.csx) return;
+  grid.dataset.csx = "1";
+  var riskCount = { critical:0, high:0, medium:0 };
+  THREATS.forEach(function(t){ if(riskCount[t[2]] !== undefined) riskCount[t[2]]++; });
+  var labels = document.createElement("div");
+  labels.className = "csx-labels";
+  labels.innerHTML =
+    '<div class="csx-label real"><b>● YOUR LEARNING PROGRESS — REAL, THIS DEVICE</b>' +
+    '<p>XP, lessons, badges, streak and quiz history below are your actual activity, saved only in this browser. No account, no server.</p></div>' +
+    '<div class="csx-label edu"><b>● THREAT LIBRARY COUNTS — EDUCATIONAL CONTENT</b>' +
+    '<p>' + THREATS.length + ' threat guides written into CyberShield (' + riskCount.critical + ' critical · ' +
+    riskCount.high + ' high · ' + riskCount.medium + ' medium). Content size, not live attack data.</p></div>' +
+    '<div class="csx-label sim"><b>● SIMULATED PRACTICE — NOT REAL ATTACKS</b>' +
+    '<p>Scam Attack, simulator and Decision Challenge scores are practice results. Nothing here means real attacks were blocked.</p></div>';
+  grid.parentNode.insertBefore(labels, grid);
+  var ringWrap = $(".ring-wrap");
+  if(ringWrap) ringWrap.classList.add("csx-mandala");
+  /* streak calendar (real recorded days) + decision best + threat explainer */
+  var days = [], today = new Date();
+  for(var i=13;i>=0;i--){
+    var d = new Date(today.getFullYear(), today.getMonth(), today.getDate()-i);
+    var key = d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    days.push({ key:key, label:d.getDate(), on:(profile.activityDays||[]).indexOf(key)!==-1, today:i===0 });
+  }
+  var extra = document.createElement("div");
+  extra.className = "grid g2"; extra.style.marginTop = "16px";
+  extra.innerHTML =
+    '<article class="card reveal"><h3>🔥 Activity — last 14 days</h3>' +
+    '<div class="csx-dots">' + days.map(function(d){
+      return '<span class="csx-dot'+(d.on?" on":"")+(d.today?" today":"")+'" title="'+d.key+(d.on?" — active":"")+'">'+d.label+'</span>';
+    }).join("") + '</div>' +
+    '<p class="small muted">Real visits recorded on this device (tracking starts from your first visit after this update — earlier days are not invented). Streak: 🔥 ' +
+    profile.streak + ' day' + (profile.streak===1?"":"s") + '.</p>' +
+    '<h3 style="margin-top:20px">🧭 Decision Challenge <span class="risk" style="color:var(--amber);border:1px solid rgba(251,191,36,.6);padding:2px 8px;border-radius:99px;font-size:11px">SIMULATED</span></h3>' +
+    '<p style="margin-top:8px">' + (profile.decisionBest !== undefined
+      ? 'Best score: <b style="color:var(--ink)">' + profile.decisionBest + ' / ' + DECISIONS.length + '</b> safe decisions' +
+        (profile.decisionRuns ? ' · ' + profile.decisionRuns + ' run' + (profile.decisionRuns===1?"":"s") : '') + '.'
+      : '8 realistic Nepal scenarios. Choose, see the consequence, learn why.') + '</p>' +
+    '<p style="margin-top:10px"><button type="button" class="btn btn-primary" id="csxGoDecision">▶ Play Decision Challenge</button></p></article>' +
+    '<article class="card reveal"><h3>⚠️ What the threat numbers mean</h3>' +
+    '<p style="margin-top:8px">The Threat Library explains <b style="color:var(--ink)">' + THREATS.length +
+    ' real attack types</b> — phishing, OTP fraud, QR scams, deepfakes and more — each with warning signs, a fictional example, prevention and what to do if affected.</p>' +
+    '<p style="margin-top:8px">Risk labels (critical / high / medium) are our educational judgement of harm and frequency in Nepal — ' +
+    'not a live feed, and CyberShield never claims attacks blocked.</p>' +
+    '<p style="margin-top:12px"><a href="#/threats" style="font-weight:700;text-decoration:none">Open Threat Library →</a></p></article>';
+  grid.parentNode.insertBefore(extra, grid.nextSibling);
+  var goBtn = $("#csxGoDecision", extra);
+  if(goBtn) goBtn.addEventListener("click", function(){
+    window.__csxScrollDecision = true;
+    go("simulations/phishing");
+  });
+  enhanceLessonRows(document);
+}
+
+/* ---------- 4. Decision Challenge (lazy-rendered) ---------- */
+var DECISIONS = [
+ { title:"eSewa OTP call", scene:"A caller says: “I am from eSewa. Your account will be blocked in 10 minutes. Read me the OTP we just sent to verify you.” An OTP really arrives by SMS.",
+   choices:["Read the OTP — it came from eSewa, so it must be real","Hang up, open the eSewa app yourself and check","Ask him to prove he is staff, then decide"], answer:1,
+   consequence:"The OTP authorises a transfer. Your wallet is emptied in under a minute — the caller triggered the OTP himself.",
+   why:"No bank, wallet or police officer ever asks for an OTP. The SMS arriving proves someone is trying to log in as you — hang up and check the official app yourself." },
+ { title:"Daraz delivery QR", scene:"A “delivery agent” messages: your parcel needs a Rs 150 customs fee. He sends a QR code and says scan it and enter your PIN to pay.",
+   choices:["Scan and enter PIN — Rs 150 is small","Refuse the QR; check the order inside the official Daraz app","Scan but do not enter PIN, just to see"], answer:1,
+   consequence:"The QR is a payment request for far more than Rs 150, or the PIN entry confirms a transfer to the scammer.",
+   why:"Scanning a QR + PIN always SENDS money. Real fees are shown inside the official app/order page — verify there, never through a chat QR." },
+ { title:"Bank KYC link", scene:"SMS: “Himalayan Bank: KYC expired. Update within 24 hours or account frozen: himalayan-kyc-verify.xyz”. The page looks exactly like your bank.",
+   choices:["Log in quickly before the freeze","Ignore the link; open your bank app / visit branch","Reply asking if the SMS is genuine"], answer:1,
+   consequence:"Everything typed goes to the attacker, who logs into your real account and changes the password.",
+   why:"The domain is not the bank's. Urgency + look-alike link = phishing. Always navigate to the official app yourself." },
+ { title:"Friend, new number", scene:"“Sagar” messages from a new number: phone lost, stuck in Pokhara, urgently needs Rs 20,000 to your wallet, will return tomorrow. Please don't call, phone is broken.",
+   choices:["Send it — friends help friends","Call Sagar's old known number / ask a question only he knows","Send Rs 5,000 first as a test"], answer:1,
+   consequence:"It was an impersonator with Sagar's photo. The money goes to a stranger's wallet and is withdrawn fast.",
+   why:"New number + urgency + “don't call” is the classic impersonation pattern. One call to the known number exposes it." },
+ { title:"Remote job deposit", scene:"A Facebook page offers Rs 60,000/month data-entry work, no interview. To start, pay a Rs 2,000 “registration + training” fee via eSewa.",
+   choices:["Pay — you will earn it back in a day","Refuse: real employers pay you, never charge to hire","Pay half now, half after starting"], answer:1,
+   consequence:"The page vanishes or invents more fees. Your documents may also be misused for identity fraud.",
+   why:"Pay-to-start is a fake-job hallmark, with too-high salary and chat-only hiring. Verify the company through official channels." },
+ { title:"Guaranteed investment", scene:"A Telegram “crypto mentor” shows profit screenshots: invest Rs 10,000, guaranteed double in 7 days. Early members in the group confirm payouts.",
+   choices:["Invest small to test it","Walk away — guaranteed returns = fraud","Invest only after seeing his ID card photo"], answer:1,
+   consequence:"Early “payouts” are bait from later deposits. Withdrawal needs “unlock fees”, then the group disappears.",
+   why:"Guaranteed high returns, screenshots and group pressure are Ponzi hallmarks. ID photos in chat are trivially faked." },
+ { title:"Police video call", scene:"A man in police uniform video-calls: your SIM is linked to a crime. Stay on the call, don't tell family, and transfer money to a “safe account” for verification.",
+   choices:["Cooperate — he is in uniform on video","Hang up; call Nepal Police / Cyber Bureau on official numbers yourself","Stay on call but refuse only the transfer"], answer:1,
+   consequence:"“Safe account” transfers are gone instantly. Uniforms and backgrounds are costumes/sets; secrecy isolates you.",
+   why:"Real police never demand money or secrecy by video call. Hang up and verify through official numbers you found yourself." },
+ { title:"Free premium APK", scene:"A chat group shares “Photo Editor PREMIUM FREE.apk”. Installing asks for SMS, contacts and accessibility permission.",
+   choices:["Install — everyone in the group uses it","Skip it; install only from Play Store / App Store","Install but deny permissions later"], answer:1,
+   consequence:"The app reads OTP SMS and accessibility lets it tap through your banking app. Accounts drain quietly.",
+   why:"Side-loaded APKs skip store scanning. SMS + accessibility permissions on a photo app = spyware pattern." }
+];
+function buildDecision(host){
+  if(host.dataset.built) return; host.dataset.built = "1";
+  var state = { i:0, score:0, answered:false };
+  function renderQ(){
+    if(state.i >= DECISIONS.length){
+      var best = profile.decisionBest || 0;
+      var gained = Math.max(0, state.score - best) * 4;
+      profile.decisionRuns = (profile.decisionRuns || 0) + 1;
+      if(state.score > best) profile.decisionBest = state.score;
+      saveProfile();
+      host.innerHTML = '<span class="kicker" style="color:var(--amber)">Decision Challenge · SIMULATED</span>' +
+        '<h3>🏁 ' + state.score + ' / ' + DECISIONS.length + ' safe decisions</h3>' +
+        '<p>' + (state.score === DECISIONS.length ? 'Perfect judgement — you verified instead of obeying urgency every time.'
+          : state.score >= 6 ? 'Strong instincts. Re-read the explanations for the ones that caught you.'
+          : 'Good practice run — every explanation above is a real pattern used in Nepal. Try again.') +
+        (gained ? ' <b style="color:var(--green)">+' + gained + ' XP</b> for beating your best.' :
+          ' XP is awarded when you beat your best score (' + Math.max(best, state.score) + '/' + DECISIONS.length + ').') + '</p>' +
+        '<div class="cta-row" style="animation:none;margin-top:16px"><button type="button" class="btn btn-primary" id="csxDecAgain">↻ Play again</button>' +
+        '<a class="btn btn-ghost" href="#/dashboard">My dashboard</a></div>';
+      if(gained) awardXp(gained, "Decision Challenge new best: " + state.score + "/" + DECISIONS.length);
+      if(typeof Guardian !== "undefined" && Guardian.attackReact)
+        Guardian.attackReact(state.score >= 6 ? "celebratory" : "curious", state.score >= 6 ? "celebrate" : "think");
+      $("#csxDecAgain", host).addEventListener("click", function(){
+        state = { i:0, score:0, answered:false }; renderQ();
+      });
+      return;
+    }
+    var d = DECISIONS[state.i];
+    state.answered = false;
+    host.innerHTML = '<span class="kicker" style="color:var(--amber)">Decision Challenge · SIMULATED · Scenario ' +
+      (state.i+1) + ' of ' + DECISIONS.length + ' · Score ' + state.score + '</span>' +
+      '<h3>🧭 ' + esc(d.title) + '</h3>' +
+      '<div class="bar" style="margin-top:10px"><i style="width:' + (state.i/DECISIONS.length*100) + '%"></i></div>' +
+      '<div class="csx-scene"><p>' + esc(d.scene) + '</p></div>' +
+      '<p style="font-weight:700;color:var(--ink)">What do you do?</p>' +
+      '<div class="csx-choices">' + d.choices.map(function(c,i){
+        return '<button type="button" class="csx-choice" data-choice="'+i+'">'+esc(c)+'</button>';
+      }).join("") + '</div>' +
+      '<div class="feedback" id="csxDecFb" aria-live="polite"><b id="csxDecVerdict"></b><p id="csxDecWhy"></p></div>' +
+      '<div id="csxDecNext" style="margin-top:14px"></div>';
+    $$(".csx-choice", host).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(state.answered) return; state.answered = true;
+        var pick = +btn.getAttribute("data-choice"), right = pick === d.answer;
+        if(right) state.score++;
+        $$(".csx-choice", host).forEach(function(b,i){
+          b.disabled = true;
+          if(i === d.answer) b.classList.add("right");
+          else if(i === pick) b.classList.add("wrong");
+        });
+        var fb = $("#csxDecFb", host);
+        fb.className = "feedback show " + (right ? "right" : "wrong");
+        $("#csxDecVerdict", host).textContent = right
+          ? "✅ Safe decision." : "⚠️ That choice has a real consequence:";
+        $("#csxDecWhy", host).textContent = (right ? "" : d.consequence + " ") + "Why: " + d.why;
+        if(typeof Guardian !== "undefined" && Guardian.attackReact)
+          Guardian.attackReact(right ? "happy" : "warning", right ? "thumbsup" : "warning");
+        $("#csxDecNext", host).innerHTML =
+          '<button type="button" class="btn btn-primary" id="csxDecNextBtn">' +
+          (state.i === DECISIONS.length-1 ? "See my result →" : "Next scenario →") + '</button>';
+        $("#csxDecNextBtn", host).addEventListener("click", function(){ state.i++; renderQ(); });
+      });
+    });
+  }
+  renderQ();
+}
+function enhanceSimulations(){
+  var panel = $("#simPanel"); if(!panel) return;
+  var tabs = $(".tabs");
+  if(tabs && !$("#csxDecChip")){
+    var chip = document.createElement("button");
+    chip.type = "button"; chip.id = "csxDecChip"; chip.className = "chip";
+    chip.textContent = "🧭 Decision Challenge";
+    chip.setAttribute("aria-label", "Jump to Decision Challenge below");
+    chip.addEventListener("click", function(){
+      var host = $("#csxDecision");
+      if(host){ buildDecision(host); host.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" }); }
+    });
+    tabs.appendChild(chip);
+  }
+  if(!$("#csxDecision")){
+    var host = document.createElement("section");
+    host.id = "csxDecision"; host.className = "csx-decision";
+    host.setAttribute("aria-label", "Decision Challenge");
+    host.innerHTML = '<span class="kicker" style="color:var(--amber)">Decision Challenge · SIMULATED</span>' +
+      '<h3>🧭 Realistic Nepal scenarios — you decide</h3>' +
+      '<p>Loading challenge…</p>';
+    panel.parentNode.insertBefore(host, panel.nextSibling);
+    /* Lazy: build only when near viewport (or immediately if asked). */
+    if("IntersectionObserver" in window && !window.__csxScrollDecision){
+      var io = new IntersectionObserver(function(entries){
+        if(entries.some(function(e){ return e.isIntersecting; })){ io.disconnect(); buildDecision(host); }
+      }, { rootMargin:"320px" });
+      io.observe(host);
+    } else buildDecision(host);
+  }
+  if(window.__csxScrollDecision){
+    window.__csxScrollDecision = false;
+    var h = $("#csxDecision");
+    if(h){ buildDecision(h); setTimeout(function(){
+      h.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"start" }); }, 80); }
+  }
+}
+
+/* ---------- 2. Guardian: context chips, hover wave, lean, varied clicks ---------- */
+function guardianContext(){
+  var r = route();
+  if(r.view === "lesson"){
+    var l = lessonById(r.param);
+    if(l) return { label:"Lesson: " + l.title,
+      line:"You're learning <b>" + esc(l.title) + "</b>. " + esc(l.takeaway),
+      ask:"Explain " + l.title + " simply with a Nepal example and how to stay safe",
+      example:"Example — " + l.example + " Remember: " + l.takeaway, lesson:l };
+  }
+  if(r.view === "learn" && r.param){
+    var c = categoryById(r.param);
+    if(c) return { label:c.name, line:"You're in <b>" + esc(c.name) + "</b>. " + esc(c.blurb),
+      ask:"What are the most important safety habits in " + c.name + "?",
+      example:"Start with: " + c.lessons[0][0] + " — " + c.lessons[0][4] };
+  }
+  var map = {
+    home:{ label:"Home", line:"Start with <b>Learn</b>, then practise in Safety Tools — mistakes there cost nothing.",
+      ask:"What is CyberShield and where should I start learning?",
+      example:"Example: a fake eSewa SMS with a look-alike link. Safe move: ignore the link, open the official app yourself." },
+    learn:{ label:"Learn Center", line:"<b>" + ALL_LESSONS.length + " lessons, 8 topics.</b> Finish a topic ring to master it.",
+      ask:"Which cybersecurity topic should a beginner learn first and why?",
+      example:"Try the red-flag hunt inside any lesson — tap warning signs, skip safe habits." },
+    threats:{ label:"Threat Library", line:"<b>" + THREATS.length + " threat guides</b> — educational content, not a live attack feed.",
+      ask:"What are the most common cyber threats in Nepal right now?",
+      example:"Example: OTP fraud calls. No officer ever asks for an OTP — hang up and call the official number." },
+    simulations:{ label:"Safety Tools", line:"Practise here: <b>simulated</b> scams, phishing, assessment — plus the Decision Challenge below.",
+      ask:"How do I spot a phishing message?",
+      example:"Example: “Your account closes in 1 hour — log in here.” Urgency + link = phishing pattern." },
+    quiz:{ label:"Quiz Center", line:"10 questions from <b>" + QUIZ_BANK.length + "</b>, explanation after every answer.",
+      ask:"Quiz me on cybersecurity safety",
+      example:"Warm-up: a prize that needs a fee first is always a scam — real prizes never charge to receive." },
+    scanner:{ label:"File & Link Scanner", line:"<b>Mode A is private on-device.</b> VirusTotal is opt-in and only hash/URL leaves your device.",
+      ask:"How does the file scanner work and is it private?",
+      example:"Example: “photo.jpg.exe” — double extension hiding a program. Scan before opening, every time." },
+    safety:{ label:"Digital Safety", line:"Checklist, golden rules and <b>emergency help</b> for Nepal, including Cyber Bureau reporting.",
+      ask:"What should I do if I was scammed and sent money?",
+      example:"Example: sent money to a scammer? Call your bank/wallet first — minutes matter for freezing." },
+    dashboard:{ label:"Dashboard", line:"Your <b>real progress on this device</b> — XP, rings, streak calendar and badges.",
+      ask:"How is my learning progress and what should I do next?",
+      example:"Example goal: finish one category ring, then beat your Decision Challenge best." },
+    about:{ label:"About", line:"Free education, <b>no accounts, no data collection</b> — built for Nepal.",
+      ask:"Is CyberShield free and private?",
+      example:"Example: your XP and settings never leave this browser." },
+    credits:{ label:"Credits", line:"Built with vanilla HTML/CSS/JS on GitHub Pages. <b>Created by Los Noches.</b>",
+      ask:"What technology is CyberShield built with?",
+      example:"Example: lessons are data arrays rendered by code — adding one needs no new page." }
+  };
+  return map[r.view] || map.home;
+}
+function chipBar(){
+  var bar = document.createElement("div");
+  bar.className = "csx-gchips";
+  bar.innerHTML =
+    '<button type="button" class="csx-gchip" data-gchip="ask">💬 Ask about this</button>' +
+    '<button type="button" class="csx-gchip" data-gchip="quiz">🧠 Quiz me</button>' +
+    '<button type="button" class="csx-gchip" data-gchip="example">🎭 Show example</button>';
+  $$("[data-gchip]", bar).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ctx = guardianContext(), kind = btn.getAttribute("data-gchip");
+      if(kind === "ask"){
+        /* Built-in brain answers safety topics; BYOK Groq/Gemini answers
+           general questions when the visitor enabled AI answers. */
+        if(typeof Guardian !== "undefined" && Guardian.openVoicePanel) Guardian.openVoicePanel();
+        setTimeout(function(){
+          if(typeof VoiceAssistant !== "undefined" && VoiceAssistant.ask) VoiceAssistant.ask(ctx.ask);
+        }, 380);
+      } else if(kind === "quiz"){
+        if(ctx.lesson){
+          if(typeof Guardian !== "undefined" && Guardian.closeSurfaces) Guardian.closeSurfaces();
+          var kc = $("#knowledgeCheck");
+          if(kc) kc.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block:"center" });
+          if(typeof Guardian !== "undefined" && Guardian.attackReact) Guardian.attackReact("curious","point");
+        } else go("quiz");
+      } else {
+        if(typeof Guardian !== "undefined" && Guardian.say) Guardian.say(ctx.example);
+      }
+    });
+  });
+  return bar;
+}
+function enhanceGuardian(){
+  var menu = $("#guardianMenu"), bubble = $("#guardianBubble");
+  if(menu && !$("#csxGctx")){
+    var ctxLine = document.createElement("p");
+    ctxLine.id = "csxGctx"; ctxLine.className = "csx-gctx";
+    var sub = $(".g-sub", menu);
+    if(sub && sub.nextSibling) menu.insertBefore(ctxLine, sub.nextSibling);
+    else menu.appendChild(ctxLine);
+    ctxLine.parentNode.insertBefore(chipBar(), ctxLine.nextSibling);
+  }
+  if(bubble && !$(".csx-gchips", bubble)) bubble.appendChild(chipBar());
+  var line = $("#csxGctx");
+  if(line){
+    var ctxHtml = guardianContext().line;
+    if(line.dataset.sig !== ctxHtml){ line.dataset.sig = ctxHtml; line.innerHTML = ctxHtml; }
+  }
+}
+var lastWave = 0, clickCycle = 0, rapidClicks = [];
+function bindGuardianMotion(){
+  var btn = $("#guardianBtn"), stage = $("#guardianStage");
+  if(!btn || btn.dataset.csxMotion) return;
+  btn.dataset.csxMotion = "1";
+  btn.addEventListener("pointerenter", function(e){
+    if(e.pointerType !== "mouse" || calm()) return;
+    var now = Date.now();
+    if(now - lastWave < 6000) return;
+    lastWave = now;
+    if(typeof Guardian !== "undefined" && Guardian.attackReact) Guardian.attackReact("happy","wave");
+  });
+  btn.addEventListener("click", function(){
+    clickCycle++;
+    var now = Date.now();
+    rapidClicks = rapidClicks.filter(function(t){ return now - t < 1500; });
+    rapidClicks.push(now);
+    if(typeof Guardian === "undefined" || !Guardian.attackReact) return;
+    if(rapidClicks.length >= 3){ Guardian.attackReact("surprised","surprised"); return; }
+    var reactions = [["happy","wave"],["excited","thumbsup"],["curious","introduce"],
+                     ["thinking","think"],["celebratory","celebrate"]];
+    var r = reactions[clickCycle % reactions.length];
+    Guardian.attackReact(r[0], r[1]);
+  });
+  /* Lean gently toward the cursor (transform only, rAF-throttled). */
+  var ticking = false, leanTimer = null;
+  document.addEventListener("pointermove", function(e){
+    if(calm() || e.pointerType !== "mouse" || ticking || !stage) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var r = stage.getBoundingClientRect();
+      var dx = e.clientX - (r.left + r.width/2);
+      var dy = e.clientY - (r.top + r.height/2);
+      var dist = Math.hypot(dx, dy);
+      if(dist < 420){
+        var lean = Math.max(-5, Math.min(5, dx / 60));
+        var lift = Math.max(-3, Math.min(3, dy / 90));
+        stage.style.transform = "rotate(" + lean.toFixed(2) + "deg) translateY(" + lift.toFixed(1) + "px)";
+        clearTimeout(leanTimer);
+        leanTimer = setTimeout(function(){ stage.style.transform = ""; }, 1400);
+      } else stage.style.transform = "";
+    });
+  }, { passive:true });
+}
+
+/* ---------- orchestration: debounced observer (perf) ---------- */
+var scheduled = false;
+function enhance(){
+  scheduled = false;
+  recordActivity();
+  var r = route();
+  if(r.view === "learn") enhanceLearn();
+  else if(r.view === "lesson"){ enhanceLesson(); enhanceLessonRows(document); }
+  else if(r.view === "dashboard") enhanceDashboard();
+  else if(r.view === "simulations") enhanceSimulations();
+  enhanceGuardian();
+  bindGuardianMotion();
+  if(typeof observeReveals === "function") observeReveals();
+}
+function schedule(){
+  if(scheduled) return; scheduled = true;
+  requestAnimationFrame(enhance);
+}
+var app = $("#app");
+if(app && "MutationObserver" in window){
+  new MutationObserver(schedule).observe(app, { childList:true, subtree:true });
+}
+window.addEventListener("hashchange", schedule);
+schedule();
+})();
+</script>
+
 </body>
 </html>
