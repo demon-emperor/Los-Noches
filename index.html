@@ -1032,11 +1032,204 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
   .reveal{opacity:1;transform:none;transition:none}
   .view.active,.feedback,.faq-item.open .faq-body{animation:none!important}
 }
+
+/* ============================================================
+   Polish layer: depth, slide motion, micro-interactions
+   (transform/opacity only; pauses for calm / low-power)
+   ============================================================ */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--shadow-card:0 14px 38px rgba(1,6,24,.45)}
+html{scroll-padding-top:84px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:3px;z-index:200;pointer-events:none;
+  background:linear-gradient(90deg,#2563eb,#38bdf8,#34d399);transform-origin:0 50%;
+  transform:scaleX(var(--scrollp,0));opacity:.9}
+::selection{background:rgba(56,189,248,.38);color:#fff}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:8px;
+  box-shadow:0 0 0 5px rgba(56,189,248,.16)}
+
+/* nav glass + sliding active state */
+nav{background:linear-gradient(180deg,rgba(4,10,28,.94),rgba(2,6,23,.86));
+  backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);
+  box-shadow:0 10px 34px rgba(1,6,24,.45)}
+.nav-links a{border-radius:999px;transition:color .2s,background .25s,transform .16s}
+.nav-links a:hover{background:rgba(56,189,248,.09)}
+.nav-links a:active{transform:scale(.96)}
+.nav-links a.active{background:rgba(37,99,235,.20);color:#fff}
+.xp-chip{transition:transform .18s,border-color .18s,background .18s}
+.xp-chip:hover{border-color:rgba(251,191,36,.65);background:rgba(251,191,36,.10);transform:translateY(-1px)}
+.xp-chip.xp-pop{animation:xpPop .55s var(--ease-out)}
+@keyframes xpPop{0%{transform:scale(1)}35%{transform:scale(1.16);box-shadow:0 0 22px rgba(251,191,36,.55)}100%{transform:scale(1)}}
+#routeShimmer{position:fixed;top:0;left:0;height:3px;width:42%;z-index:201;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,#7dd3fc,#fff,transparent);transform:translateX(-110%)}
+#routeShimmer.go{animation:routeShimmer .55s ease-out both}
+@keyframes routeShimmer{0%{opacity:0;transform:translateX(-110%)}18%{opacity:1}100%{opacity:0;transform:translateX(340%)}}
+
+/* hero depth + headline shine + orbiting rings */
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(620px 380px at 78% 42%,rgba(56,189,248,.16),transparent 65%),
+             radial-gradient(520px 340px at 12% 18%,rgba(37,99,235,.14),transparent 65%)}
+.hero h1 .grad{background:linear-gradient(92deg,#3b82f6,#38bdf8 38%,#bae6fd 52%,#38bdf8 66%,#2563eb);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+  animation:headlineShine 6.5s ease-in-out infinite}
+@keyframes headlineShine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.globe-stage::before,.globe-stage::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.globe-stage::before{inset:2%;border:1px dashed rgba(125,211,252,.34);animation:spin 46s linear infinite}
+.globe-stage::after{inset:-4%;border:1px solid rgba(37,99,235,.20);border-top-color:rgba(125,211,252,.65);
+  animation:spinRev 30s linear infinite}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+html.atk-open .globe-stage::before,html.atk-open .globe-stage::after,
+html.low-power .globe-stage::before,html.low-power .globe-stage::after{animation:none}
+
+/* section ornaments */
+section{position:relative}
+section+section::before{content:"";position:absolute;top:-1px;left:50%;width:min(560px,72vw);height:1px;
+  transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(56,189,248,.55),transparent)}
+.kicker{display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#2563eb,#38bdf8);box-shadow:0 0 10px rgba(56,189,248,.7)}
+.sec-head h2{text-wrap:balance}
+
+/* cards / buttons / chips micro-interactions */
+.card{box-shadow:var(--shadow-card);overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 32%,rgba(125,211,252,.13) 50%,transparent 68%);
+  transform:translateX(-70%);transition:transform .65s var(--ease-out),opacity .3s}
+.card:hover{transform:translateY(-5px);border-color:rgba(56,189,248,.62);
+  box-shadow:0 22px 48px rgba(1,6,24,.55),0 0 0 1px rgba(56,189,248,.16),0 0 34px rgba(56,189,248,.10)}
+.card:hover::after{opacity:1;transform:translateX(70%)}
+.card .icon{transition:transform .3s var(--ease-out),box-shadow .3s}
+.card:hover .icon,.mini-row:hover .icon{transform:translateY(-3px) rotate(-5deg) scale(1.07);
+  box-shadow:0 10px 24px rgba(56,189,248,.28)}
+.mini-row{transition:transform .22s var(--ease-out),border-color .22s}
+.mini-row:hover{transform:translateX(5px);border-color:rgba(56,189,248,.5)}
+.btn{position:relative;overflow:hidden;transition:transform .16s var(--ease-out),box-shadow .2s,background .16s,border-color .16s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active,.chip:active,.g-act:active,.va-chip:active{transform:scale(.965)}
+.btn-primary{background:linear-gradient(92deg,#2563eb,#0284c7);box-shadow:0 12px 32px rgba(37,99,235,.42)}
+.btn-primary:hover{background:linear-gradient(92deg,#1d4ed8,#0369a1);box-shadow:0 16px 38px rgba(37,99,235,.5)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.38);
+  transform:translate(-50%,-50%) scale(0);animation:ripple .55s ease-out both}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.chip{transition:transform .16s var(--ease-out),background .2s,color .2s,border-color .2s}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{box-shadow:0 8px 22px rgba(37,99,235,.35)}
+.lesson-row{transition:transform .2s var(--ease-out),border-color .2s,box-shadow .2s}
+.lesson-row:hover{transform:translateX(5px);box-shadow:var(--shadow-card)}
+.cat-card:active,.lesson-row:active{transform:scale(.99)}
+.text-link{transition:color .18s,transform .18s}
+.text-link:hover{transform:translateX(3px)}
+
+/* tabs: sliding pill indicator (JS positions it) */
+.tabs{position:relative}
+.tabs .chip{position:relative;z-index:1}
+.tab-indicator{position:absolute;z-index:0;border-radius:999px;pointer-events:none;
+  background:linear-gradient(92deg,#2563eb,#0284c7);box-shadow:0 10px 26px rgba(37,99,235,.45);
+  transition:transform .38s var(--ease-out),width .38s var(--ease-out),height .38s var(--ease-out),opacity .2s}
+.tabs.has-ind .chip.on{background:transparent;border-color:transparent;box-shadow:none;color:#fff}
+
+/* slide transitions: views, tab panels, learn body */
+.view.active{animation:none}
+.view.slide-from-right{animation:slideFromRight .46s var(--ease-out) both}
+.view.slide-from-left{animation:slideFromLeft .46s var(--ease-out) both}
+.view.slide-fade{animation:slideFade .4s var(--ease-out) both}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+@keyframes slideFade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.panel-in{animation:panelIn .42s var(--ease-out) both}
+@keyframes panelIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.body-in{animation:panelIn .42s var(--ease-out) both}
+.feedback.show{animation:panelIn .38s var(--ease-out) both}
+
+/* scroll reveal: staggered slide-up (JS sets --d) */
+html.js-anim .reveal{opacity:0;transform:translateY(28px) scale(.992);
+  transition:opacity .65s ease,transform .65s var(--ease-out);transition-delay:var(--d,0s)}
+html.js-anim .reveal.in{opacity:1;transform:none}
+html.low-power .reveal{opacity:1!important;transform:none!important;transition:none!important}
+
+/* accordion smooth height, modal + panels slide, chat slide-in */
+.faq-body{display:block;max-height:0;overflow:hidden;opacity:0;padding-bottom:0;visibility:hidden;
+  transition:max-height .42s var(--ease-out),opacity .3s ease,padding .3s ease,visibility .42s}
+.faq-item.open .faq-body{max-height:760px;opacity:1;padding-bottom:22px;visibility:visible;animation:none}
+.modal{animation:modalSlide .42s var(--ease-out) both}
+@keyframes modalSlide{from{opacity:0;transform:translateY(44px) scale(.97)}to{opacity:1;transform:none}}
+.g-panel.show{animation:panelSlide .36s var(--ease-out) both}
+@keyframes panelSlide{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+#guardianBubble.show{animation:bubbleSlide .38s var(--ease-out) both}
+@keyframes bubbleSlide{from{opacity:0;transform:translate(18px,16px) scale(.96)}to{opacity:1;transform:none}}
+.atk-msg.them{animation:msgFromLeft .3s var(--ease-out) both}
+.atk-msg.me{animation:msgFromRight .3s var(--ease-out) both}
+@keyframes msgFromLeft{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes msgFromRight{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.toast{animation:toastSlide .42s var(--ease-out) both}
+@keyframes toastSlide{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+
+/* richer footer + empty states + skeleton shimmer */
+footer{background:linear-gradient(180deg,rgba(4,10,28,.92),rgba(1,4,15,.97));position:relative}
+footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,.7),rgba(52,211,153,.5),transparent)}
+.foot a{transition:color .18s,transform .18s}
+.foot a:hover{transform:translateX(4px)}
+.empty{position:relative;background:linear-gradient(180deg,rgba(10,24,48,.55),rgba(7,19,38,.35))}
+.empty::before{content:"🛡️";display:block;font-size:34px;margin-bottom:10px;
+  filter:drop-shadow(0 8px 20px rgba(56,189,248,.45))}
+.skeleton{border-radius:16px;min-height:120px;border:1px solid var(--line);
+  background:linear-gradient(100deg,rgba(10,24,48,.7) 40%,rgba(56,189,248,.16) 50%,rgba(10,24,48,.7) 60%);
+  background-size:220% 100%;animation:shimmer 1.3s ease-in-out infinite}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+
+/* Guardian topic prop + accent + scroll lean */
+#guardianProp{position:absolute;top:-8px;right:4px;z-index:6;pointer-events:none;
+  display:flex;align-items:center;gap:6px;max-width:150px;white-space:nowrap;
+  background:linear-gradient(140deg,rgba(8,20,44,.96),rgba(4,12,30,.96));
+  border:1px solid var(--topic,#38bdf8);color:#e0f2fe;border-radius:999px;
+  padding:5px 11px 5px 8px;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--topic,#38bdf8) 45%,transparent);
+  opacity:0;transform:translateY(8px) scale(.85)}
+#guardianProp .gp-icon{font-size:16px;line-height:1}
+#guardianProp.show{opacity:1;transform:none;transition:opacity .3s,transform .38s var(--ease-out)}
+#guardianProp.pop{animation:propPop .5s var(--ease-out)}
+@keyframes propPop{0%{transform:translateY(10px) scale(.8) rotate(-5deg)}55%{transform:translateY(-4px) scale(1.1) rotate(3deg)}100%{transform:none}}
+#guardianRoot[data-topic] #guardianSvg{filter:drop-shadow(0 10px 28px color-mix(in srgb,var(--topic,#38bdf8) 55%,transparent))}
+#guardianRoot[data-topic] .g-name{border-color:var(--topic,#38bdf8);color:#e0f2fe}
+#guardianRoot.g-min #guardianProp{display:none}
+#guardianStage{transition:transform .32s var(--ease-out)}
+#guardianRoot.g-lean-down #guardianStage{transform:rotate(3.5deg) translateY(4px)}
+#guardianRoot.g-lean-up #guardianStage{transform:rotate(-3.5deg) translateY(-4px)}
+.topic-flash{animation:topicFlash .9s ease-out}
+@keyframes topicFlash{0%{box-shadow:0 0 0 0 rgba(56,189,248,.55)}100%{box-shadow:0 0 0 18px rgba(56,189,248,0)}}
+.g-vol-row{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
+.g-vol-row input[type=range]{flex:1;accent-color:var(--cyan);min-height:36px}
+.g-vol-row output{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);min-width:38px;text-align:right}
+#guardianSettings .g-toggle{padding:7px 0}
+#guardianSettings .g-seg{margin-bottom:10px}
+#gSkinSeg button{font-size:11.5px;padding:9px 3px}
+@media(max-width:640px){
+  #guardianProp{right:0;top:-6px;font-size:10px;padding:4px 8px 4px 6px;max-width:118px}
+  #guardianProp .gp-icon{font-size:13px}
+  .view.slide-from-right{animation-name:slideFromRightM}
+  .view.slide-from-left{animation-name:slideFromLeftM}
+}
+@keyframes slideFromRightM{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeftM{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  html.js-anim .reveal{opacity:1;transform:none;transition:none}
+  .view.slide-from-right,.view.slide-from-left,.view.slide-fade,.panel-in,.body-in,
+  .modal,.g-panel.show,#guardianBubble.show,.atk-msg.them,.atk-msg.me,.toast,
+  #guardianProp.pop,.hero h1 .grad,.globe-stage::before,.globe-stage::after,
+  #routeShimmer.go,.skeleton,.xp-chip.xp-pop{animation:none!important}
+  .faq-body{transition:none}
+  .tab-indicator{transition:none}
+  #guardianStage{transition:none}
+  body::before{display:none}
+}
+html.low-power .card::after,html.low-power .hero h1 .grad{animation:none}
+html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:hover,
+html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
 </style>
 </head>
 <body>
 <div class="bg-wash" aria-hidden="true"></div>
 <div class="bg-grid" aria-hidden="true"></div>
+<div id="routeShimmer" aria-hidden="true"></div>
 
 <nav aria-label="Main navigation">
   <div class="nav-in">
@@ -1255,6 +1448,11 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
       <button type="button" class="g-switch" id="gMuteSwitch" role="switch" aria-checked="false" aria-label="Mute automatic speech bubbles"></button></div>
     <div class="g-toggle"><span>Calm animation<small>Less movement, no particles</small></span>
       <button type="button" class="g-switch" id="gCalmSwitch" role="switch" aria-checked="false" aria-label="Calm animation"></button></div>
+    <div class="g-toggle"><span>Sound effects 🔊<small>Button clicks, success chimes, message dings</small></span>
+      <button type="button" class="g-switch" id="gSfxSwitch" role="switch" aria-checked="true" aria-label="Sound effects"></button></div>
+    <div class="g-vol-row"><span class="g-set-label" style="flex:none">SFX volume</span>
+      <input type="range" id="gSfxVolume" min="0" max="100" step="5" value="70" aria-label="Sound effects volume">
+      <output id="gSfxVolumeVal" for="gSfxVolume">70%</output></div>
     <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
     <button type="button" class="g-menu-btn" id="gResetPos">⌖<span style="color:var(--ink);font-size:14px;font-weight:700">Reset Guardian position<span>Move me back to the bottom-right corner</span></span></button>
@@ -1263,6 +1461,7 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
   </div>
 
   <div id="guardianStage">
+    <div id="guardianProp" aria-hidden="true"><span class="gp-icon">🛡️</span><span class="gp-label">Guardian</span></div>
     <canvas id="guardianParticles" aria-hidden="true"></canvas>
     <div id="guardianZzz" aria-hidden="true">z Z</div>
     <button type="button" id="guardianBtn" aria-label="Cyber Guardian — tap for menu, drag to move" aria-haspopup="dialog" aria-expanded="false" aria-controls="guardianMenu"></button>
@@ -1284,6 +1483,177 @@ var lowPower = reducedMotion || !!(navigator.connection && navigator.connection.
   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
   (navigator.deviceMemory && navigator.deviceMemory <= 4);
 if(lowPower) document.documentElement.classList.add("low-power");
+if(!reducedMotion && !lowPower) document.documentElement.classList.add("js-anim");
+
+/* ---------- SFX: synthesized WebAudio, no files, no autoplay ----------
+   The AudioContext is created/resumed only inside a real user gesture
+   (pointerdown/keydown/click), so nothing ever sounds before the
+   visitor first interacts. Master toggle + volume persist locally. */
+var Sfx = (function(){
+  var KEY = "cybershield_sfx_v1";
+  var prefs = { on:true, vol:0.7 };
+  try{
+    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+    if(saved.on !== undefined) prefs.on = !!saved.on;
+    if(typeof saved.vol === "number") prefs.vol = Math.max(0, Math.min(1, saved.vol));
+  }catch(e){}
+  var ctx = null, master = null, lastPlay = {}, lastHover = 0;
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(prefs)); }catch(e){} }
+  function unlock(){
+    if(!prefs.on) return false;
+    try{
+      if(!ctx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return false;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = prefs.vol;
+        master.connect(ctx.destination);
+      }
+      if(ctx.state === "suspended") ctx.resume();
+      return ctx.state === "running" || ctx.state === "interrupted";
+    }catch(e){ return false; }
+  }
+  function tone(freq, dur, type, gain, slideTo, delay){
+    if(!ctx || !master) return;
+    var t0 = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    if(slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.03);
+  }
+  var SOUNDS = {
+    click:   function(){ tone(840, .07, "sine", .10, 620); },
+    primary: function(){ tone(620, .09, "triangle", .14, 940); tone(1240, .08, "sine", .05, null, .035); },
+    nav:     function(){ tone(520, .08, "sine", .09, 700); },
+    card:    function(){ tone(720, .09, "triangle", .11, 540); },
+    tab:     function(){ tone(660, .07, "sine", .10, 880); },
+    hover:   function(){ tone(1250, .045, "sine", .018); },
+    toggleOn:function(){ tone(520, .08, "square", .045, 860); },
+    toggleOff:function(){ tone(860, .08, "square", .04, 480); },
+    success: function(){ [523,659,784].forEach(function(f,i){ tone(f,.16,"triangle",.13,null,i*.07); }); },
+    badge:   function(){ [659,784,988,1319].forEach(function(f,i){ tone(f,.2,"triangle",.12,null,i*.08); }); },
+    error:   function(){ tone(185, .22, "sawtooth", .07, 130); tone(140, .24, "square", .035, 105, .02); },
+    xp:      function(){ [1047,1319,1568].forEach(function(f,i){ tone(f,.13,"sine",.09,null,i*.055); }); },
+    pop:     function(){ tone(680, .11, "sine", .12, 1080); },
+    wave:    function(){ tone(440, .22, "sine", .05, 880); },
+    ding:    function(){ tone(988, .14, "sine", .13); tone(1319, .2, "sine", .11, null, .11); },
+    notify:  function(){ tone(784, .13, "triangle", .11); tone(1047, .18, "triangle", .11, null, .1); },
+    send:    function(){ tone(900, .07, "sine", .09, 1250); },
+    caught:  function(){ [392,330,262].forEach(function(f,i){ tone(f,.22,"triangle",.12,null,i*.13); }); }
+  };
+  function play(name){
+    if(!prefs.on || document.hidden || !SOUNDS[name]) return;
+    var now = Date.now();
+    var gap = name === "hover" ? 150 : name === "ding" ? 650 : name === "notify" ? 700 : 55;
+    if(lastPlay[name] && now - lastPlay[name] < gap) return;
+    if(!unlock()) return; /* still locked: stay silent, never force */
+    lastPlay[name] = now;
+    try{ SOUNDS[name](); }catch(e){}
+  }
+  function syncUi(){
+    var sw = document.getElementById("gSfxSwitch");
+    if(sw) sw.setAttribute("aria-checked", prefs.on ? "true" : "false");
+    var vol = document.getElementById("gSfxVolume");
+    if(vol) vol.value = Math.round(prefs.vol * 100);
+    var out = document.getElementById("gSfxVolumeVal");
+    if(out) out.textContent = Math.round(prefs.vol * 100) + "%";
+  }
+  /* Unlock on the first real gesture; also resume after tab switches. */
+  ["pointerdown","keydown","touchstart"].forEach(function(ev){
+    document.addEventListener(ev, function(){ unlock(); }, { passive:true });
+  });
+  /* Delegated click sounds — one listener for the whole app. */
+  document.addEventListener("click", function(e){
+    if(!prefs.on || !e.target.closest) return;
+    var t = e.target;
+    if(t.closest(".opt-btn, .choice-btns button")) return; /* success/error speaks instead */
+    var swEl = t.closest(".g-switch");
+    if(swEl){
+      if(swEl.id !== "gSfxSwitch")
+        play(swEl.getAttribute("aria-checked") === "true" ? "toggleOff" : "toggleOn");
+      return;
+    }
+    if(t.closest("#guardianBtn, #guardianRestore, .va-mic")){ play("pop"); return; }
+    if(t.closest(".atk-send")){ play("send"); return; }
+    if(t.closest("#attackSpawn")){ play("ding"); return; }
+    if(t.closest(".btn-primary, .va-send, .g-act.primary")){ play("primary"); return; }
+    if(t.closest(".tabs .chip, [data-tab]")){ play("tab"); return; }
+    if(t.closest(".cat-card, .lesson-row, a.card, .card-link")){ play("card"); return; }
+    if(t.closest("nav a, .mobile-menu a, .foot a, .text-link, .brand, .xp-chip, .help-cta")){ play("nav"); return; }
+    if(t.closest(".check-item")){ play("toggleOn"); return; }
+    if(t.closest("button, a.btn, .chip, .g-menu-btn, .va-chip")) play("click");
+  });
+  /* Subtle hover tick — fine pointers (desktop) only, after unlock. */
+  document.addEventListener("pointerover", function(e){
+    if(!prefs.on || !ctx || !window.matchMedia("(pointer:fine)").matches) return;
+    var now = Date.now();
+    if(now - lastHover < 160) return;
+    if(e.target.closest && e.target.closest(".btn, .chip, nav a, a.card, .cat-card")){
+      lastHover = now; play("hover");
+    }
+  }, { passive:true });
+  /* Button ripple (transform/opacity only, skipped when calm). */
+  document.addEventListener("pointerdown", function(e){
+    if(reducedMotion || lowPower || !e.target.closest) return;
+    var btn = e.target.closest(".btn, .g-act.primary");
+    if(!btn || btn.disabled) return;
+    var r = btn.getBoundingClientRect();
+    var s = document.createElement("span");
+    s.className = "ripple";
+    var size = Math.max(r.width, r.height) * 2.1;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = (e.clientX - r.left) + "px";
+    s.style.top = (e.clientY - r.top) + "px";
+    btn.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 580);
+  }, { passive:true });
+  /* Settings wiring (elements already exist: script runs at body end). */
+  var sw = document.getElementById("gSfxSwitch");
+  if(sw) sw.addEventListener("click", function(){
+    prefs.on = !prefs.on; save(); syncUi();
+    if(prefs.on){ unlock(); play("toggleOn"); }
+  });
+  var vol = document.getElementById("gSfxVolume");
+  if(vol){
+    vol.addEventListener("input", function(){
+      prefs.vol = Math.max(0, Math.min(1, (+vol.value) / 100));
+      if(master) master.gain.value = prefs.vol;
+      var out = document.getElementById("gSfxVolumeVal");
+      if(out) out.textContent = vol.value + "%";
+      save();
+    });
+    vol.addEventListener("change", function(){ if(prefs.on){ unlock(); play("click"); } });
+  }
+  syncUi();
+  return {
+    play:play, unlock:unlock,
+    isOn:function(){ return prefs.on; },
+    setOn:function(on){ prefs.on = !!on; save(); syncUi(); }
+  };
+})();
+
+/* Scroll progress hairline (rAF-throttled, transform only). */
+(function(){
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var max = document.documentElement.scrollHeight - innerHeight;
+    var p = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
+    document.documentElement.style.setProperty("--scrollp", p.toFixed(4));
+  }
+  addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, { passive:true });
+  addEventListener("resize", update, { passive:true });
+  update();
+})();
+
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -1331,16 +1701,35 @@ var ACHIEVEMENTS = [
   ["balanced","⚖️","Balanced Judgement","Survive a scam AND handle a real contact"]
 ];
 function awardXp(amount, reason){
+  var before = profile.xp;
   profile.xp += amount;
   saveProfile();
-  if(reason) toast("+"+amount+" XP", reason);
+  if(amount > 0){
+    Sfx.play("xp");
+    var chip = document.getElementById("xpChip");
+    if(chip){
+      chip.classList.remove("xp-pop"); void chip.offsetWidth; chip.classList.add("xp-pop");
+      if(!reducedMotion && !lowPower){
+        var start = null;
+        (function count(t){
+          if(!start) start = t;
+          var p = Math.min((t - start) / 650, 1);
+          chip.textContent = "⚡ " + Math.round(before + amount * (1 - Math.pow(1 - p, 3))) + " XP";
+          if(p < 1) requestAnimationFrame(count);
+          else chip.textContent = "⚡ " + profile.xp + " XP";
+        })(performance.now());
+      }
+    }
+  }
+  if(reason) toast("+"+amount+" XP", reason, true);
   checkAchievements();
 }
 function unlock(id){
   if(profile.achievements.indexOf(id) !== -1) return;
   profile.achievements.push(id); saveProfile();
   var a = ACHIEVEMENTS.filter(function(x){return x[0]===id;})[0];
-  if(a){ toast(a[1]+" Achievement unlocked: "+a[2], a[3]);
+  if(a){ toast(a[1]+" Achievement unlocked: "+a[2], a[3], true);
+    setTimeout(function(){ Sfx.play("badge"); }, 220);
     if(typeof Guardian !== "undefined") Guardian.onAchievement(a[2]); }
 }
 function checkAchievements(){
@@ -1353,7 +1742,8 @@ function checkAchievements(){
   if(profile.xp>=500) unlock("xp-500");
   if(profile.xp>=1500) unlock("xp-1500");
 }
-function toast(title, body){
+function toast(title, body, quiet){
+  if(!quiet) Sfx.play("notify");
   var zone = document.getElementById("toastZone");
   var el = document.createElement("div");
   el.className = "toast";
@@ -2318,7 +2708,17 @@ function render(){
     r.param = "";
   }
   var app = document.getElementById("app");
-  app.innerHTML = '<div class="view active">' + views[r.view](r.param) + '</div>';
+  /* Direction-aware slide: forward through the nav order slides in
+     from the right, going back from the left, same view fades up. */
+  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, safety:4, dashboard:5, about:6 };
+  var prevIdx = ORDER[lastRouteKey.split("/")[0]], nextIdx = ORDER[r.view];
+  var slideCls = (!lastRouteKey || prevIdx === undefined || prevIdx === nextIdx) ? "slide-fade"
+    : (nextIdx > prevIdx ? "slide-from-right" : "slide-from-left");
+  app.innerHTML = '<div class="view active ' + slideCls + '">' + views[r.view](r.param) + '</div>';
+  var shimmer = document.getElementById("routeShimmer");
+  if(shimmer && lastRouteKey && !reducedMotion){
+    shimmer.classList.remove("go"); void shimmer.offsetWidth; shimmer.classList.add("go");
+  }
   document.title = routeTitle(r);
   var navKey = {lesson:"learn", threats:"learn", quiz:"simulations", about:"safety"}[r.view] || r.view;
   document.querySelectorAll("[data-route]").forEach(function(a){
@@ -2329,7 +2729,7 @@ function render(){
   var routeKey = r.view + "/" + r.param;
   var sameSection = lastRouteKey.split("/")[0]===r.view &&
     (r.view==="simulations" || r.view==="learn");
-  if(!sameSection || !lastRouteKey) window.scrollTo(0,0);
+  if(!sameSection || !lastRouteKey) window.scrollTo({ top:0, left:0, behavior:"instant" });
   lastRouteKey = routeKey;
   afterRender(r);
   if(typeof Guardian !== "undefined") Guardian.onRoute(r);
@@ -2337,6 +2737,8 @@ function render(){
 function afterRender(r){
   observeReveals();
   attachTilt();
+  animateCounters();
+  if(typeof Guardian !== "undefined" && Guardian.observeTopics) Guardian.observeTopics();
   if(r.view==="home"){ startParticles(); initAccordions(); initHomeGuardian(); }
   if(r.view==="learn") initLearn(r.param);
   if(r.view==="lesson") initLesson(r.param);
@@ -2393,7 +2795,7 @@ function viewHome(){
     '<p class="sub">Learn to spot scams, protect your accounts and money, and use the internet with confidence — in simple steps anyone can follow.</p>'+
     '<div class="cta-row"><a class="btn btn-primary" href="#/learn">▶ Start Learning</a>'+
     '<a class="btn btn-ghost" href="#/simulations">Explore Safety Tools</a></div>'+
-    '<p class="hero-note"><b>'+ALL_LESSONS.length+' lessons</b> · <b>'+THREATS.length+' threats</b> explained · <b>'+QUIZ_BANK.length+' quiz questions</b> · free, no account</p></div>'+
+    '<p class="hero-note"><b><span data-count="'+ALL_LESSONS.length+'">0</span> lessons</b> · <b><span data-count="'+THREATS.length+'">0</span> threats</b> explained · <b><span data-count="'+QUIZ_BANK.length+'">0</span> quiz questions</b> · free, no account</p></div>'+
     '<div class="globe-stage"><div class="globe-glow" aria-hidden="true"></div>'+
       '<canvas id="particles" aria-hidden="true"></canvas>'+
       '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button></div>'+
@@ -2535,7 +2937,7 @@ function renderLearnBody(){
         cat.lessons.map(function(_,i){ return lessonRow(lessonById(cat.id+"-"+i)); }).join("")+
       '</div>';
     document.getElementById("backToCats").addEventListener("click", function(){
-      learnState.cat=""; go("learn"); renderLearnBody(); observeReveals();
+      learnState.cat=""; go("learn"); renderLearnBody(); observeReveals(); slideLearnBody();
     });
     return;
   }
@@ -2552,10 +2954,17 @@ function renderLearnBody(){
   body.querySelectorAll("[data-cat]").forEach(function(btn){
     btn.addEventListener("click", function(){
       learnState.cat = btn.getAttribute("data-cat"); learnState.query = "";
-      go("learn/" + learnState.cat); renderLearnBody(); observeReveals();
+      go("learn/" + learnState.cat); renderLearnBody(); observeReveals(); slideLearnBody();
     });
   });
   observeReveals();
+}
+function slideLearnBody(){
+  var body = document.getElementById("learnBody");
+  if(body && !reducedMotion){
+    body.classList.remove("body-in"); void body.offsetWidth; body.classList.add("body-in");
+  }
+  if(typeof Guardian !== "undefined" && Guardian.observeTopics) Guardian.observeTopics();
 }
 function lessonRow(l){
   var done = profile.completed.indexOf(l.id) !== -1;
@@ -2779,6 +3188,7 @@ function openThreat(idx){
 }
 var modalReturnFocus = null;
 function openModal(html){
+  Sfx.play("pop");
   var back = document.getElementById("modalBack");
   modalReturnFocus = document.activeElement;
   var box = document.getElementById("modalBox");
@@ -2968,6 +3378,25 @@ function viewSimulations(){
     }).join("") +'</div>'+
     '<div id="simPanel" role="tabpanel" aria-labelledby="simTab-'+simState.tab+'"></div></div></section>';
 }
+function moveTabIndicator(){
+  var tabs = document.querySelector(".tabs");
+  if(!tabs) return;
+  var on = tabs.querySelector(".chip.on");
+  var ind = tabs.querySelector(".tab-indicator");
+  if(!ind){
+    ind = document.createElement("span");
+    ind.className = "tab-indicator"; ind.setAttribute("aria-hidden", "true");
+    tabs.insertBefore(ind, tabs.firstChild);
+  }
+  if(!on){ ind.style.opacity = "0"; return; }
+  tabs.classList.add("has-ind");
+  ind.style.width = on.offsetWidth + "px";
+  ind.style.height = on.offsetHeight + "px";
+  ind.style.opacity = "1";
+  ind.style.transform = "translate(" + on.offsetLeft + "px," + on.offsetTop + "px)";
+  ind.style.left = "0"; ind.style.top = "0";
+}
+window.addEventListener("resize", function(){ moveTabIndicator(); }, { passive:true });
 function initSimulations(){
   var tabBtns = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
   function selectTab(btn, focus){
@@ -2983,7 +3412,8 @@ function initSimulations(){
     document.title = routeTitle({ view:"simulations", param:simState.tab });
     if(location.hash !== "#/simulations/" + simState.tab)
       history.replaceState(null, "", "#/simulations/" + simState.tab);
-    renderSimPanel();
+    moveTabIndicator();
+    renderSimPanel(true);
     if(focus) btn.focus();
   }
   tabBtns.forEach(function(btn, idx){
@@ -2998,9 +3428,13 @@ function initSimulations(){
     });
   });
   renderSimPanel();
+  requestAnimationFrame(moveTabIndicator);
 }
-function renderSimPanel(){
+function renderSimPanel(animate){
   var panel = document.getElementById("simPanel");
+  if(panel && animate && !reducedMotion){
+    panel.classList.remove("panel-in"); void panel.offsetWidth; panel.classList.add("panel-in");
+  }
   if(simState.tab==="attack") panel.innerHTML = ScamAttack.tabHtml(), ScamAttack.initTab();
   else if(simState.tab==="phishing") panel.innerHTML = phishingHtml(), initPhishing();
   else if(simState.tab==="scam") panel.innerHTML = scamHtml(), initScam();
@@ -3886,9 +4320,20 @@ var revealObserver = new IntersectionObserver(function(entries){
   entries.forEach(function(e){
     if(e.isIntersecting){ e.target.classList.add("in"); revealObserver.unobserve(e.target); }
   });
-},{threshold:.1});
+},{threshold:.08, rootMargin:"0px 0px -36px 0px"});
 function observeReveals(){
-  document.querySelectorAll(".reveal:not(.in)").forEach(function(el){ revealObserver.observe(el); });
+  /* Stagger siblings inside grids/rows so cards cascade in. */
+  document.querySelectorAll(".grid, .journey, .mini-rows, .badge-grid, .dash-grid").forEach(function(parent){
+    Array.prototype.forEach.call(parent.children, function(child, i){
+      if(child.classList && child.classList.contains("reveal") && !child.style.getPropertyValue("--d"))
+        child.style.setProperty("--d", Math.min(i, 7) * 0.07 + "s");
+    });
+  });
+  document.querySelectorAll(".reveal:not(.in)").forEach(function(el){
+    var r = el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0) el.classList.add("in");
+    else revealObserver.observe(el);
+  });
 }
 function attachTilt(){
   return; /* clean redesign: subtle CSS hover lift only, no 3D tilt */
@@ -3906,8 +4351,10 @@ function attachTilt(){
 }
 function animateCounters(){
   document.querySelectorAll("[data-count]").forEach(function(el){
+    if(el.dataset.counted) return;
+    el.dataset.counted = "1";
     var target = +el.getAttribute("data-count");
-    if(reducedMotion){ el.textContent = target; return; }
+    if(reducedMotion || lowPower){ el.textContent = target; return; }
     var start = null;
     function tick(t){
       if(!start) start = t;
@@ -4515,6 +4962,7 @@ var Dialogue = (function(){
       e.actions.appendChild(btn);
     });
     var seq = ++saySeq;
+    if(!e.bubble.classList.contains("show")) Sfx.play(opts.gesture === "wave" ? "wave" : "pop");
     e.bubble.classList.add("show");
     placeGuardianSurface(e.bubble);
     document.getElementById("guardianSr").textContent = "Cyber Guardian says: " + text;
@@ -4596,6 +5044,219 @@ var TAB_LINES = {
   password: ["Test strength and generate strong passwords here. Everything runs in your browser — never type a real account password into any training tool, including this one.", "warning", "warning"],
   daily:    ["One challenge a day keeps your instincts sharp and your streak alive. You have got this.", "excited", "thumbsup"]
 };
+/* ---------- TopicAwareness: Guardian catches what you scroll to / click ----------
+   Scroll: IntersectionObserver on sections, debounced so fast scrolling
+   never spams — only the topic you settle on reacts. Click: instant.
+   Reaction = topic prop badge + accent colour + expression + gesture +
+   pointing at the section, plus a short line (desktop, cooldown-limited,
+   quiet/muted/calm respected). Works identically on all three skins. */
+var TOPICS = {
+  home:      { icon:"🛡️", label:"Guardian",    color:"#38bdf8", expr:"happy",    gesture:"wave",
+               line:"Home base. Pick a tool, a topic, or tap me — I will follow along." },
+  tools:     { icon:"🧰", label:"Safety Tools",color:"#38bdf8", expr:"curious",  gesture:"introduce",
+               line:"Safety tools — practise here where mistakes cost nothing." },
+  phishing:  { icon:"🎣", label:"Phishing",    color:"#fb923c", expr:"warning",  gesture:"warning",
+               line:"Phishing zone 🎣 Check the sender, the domain, and the urgency — never the link." },
+  passwords: { icon:"🔑", label:"Passwords",   color:"#34d399", expr:"curious",  gesture:"thumbsup",
+               line:"Password territory 🔑 Long passphrase, unique everywhere, 2FA on top." },
+  privacy:   { icon:"👁️", label:"Privacy",     color:"#a78bfa", expr:"thinking", gesture:"think",
+               line:"Privacy check 👁️ What you share is what they can use. Share on purpose." },
+  scams:     { icon:"⚠️", label:"Scams",       color:"#fb7185", expr:"warning",  gesture:"warning",
+               line:"Scam watch ⚠️ Surprise + pressure + secrecy = stop and verify." },
+  quiz:      { icon:"🧠", label:"Quiz",        color:"#fbbf24", expr:"excited",  gesture:"celebrate",
+               line:"Quiz time 🧠 Wrong answers teach the most — go on, try one." },
+  dashboard: { icon:"🏆", label:"Dashboard",   color:"#fbbf24", expr:"celebratory", gesture:"celebrate",
+               line:"Your progress 🏆 XP, badges and streaks — look how far the shield has come." },
+  lessons:   { icon:"📚", label:"Lessons",     color:"#38bdf8", expr:"curious",  gesture:"introduce",
+               line:"Lessons 📚 Short, simple, one trick at a time. Pick a topic and I will react to it." },
+  threats:   { icon:"🦠", label:"Threats",     color:"#fb7185", expr:"warning",  gesture:"point",
+               line:"Threat library 🦠 Know the attack, and it loses its power." },
+  safety:    { icon:"🛟", label:"Stay Safe",   color:"#34d399", expr:"happy",    gesture:"introduce",
+               line:"Safety corner 🛟 Checklist, golden rules and emergency steps, all here." },
+  voice:     { icon:"🎙️", label:"Voice",       color:"#22d3ee", expr:"excited",  gesture:"wave",
+               line:"Voice mode 🎙️ Ask me anything — safety, site commands, even the weather." },
+  ai:        { icon:"🤖", label:"AI & Fakes",  color:"#a78bfa", expr:"thinking", gesture:"think",
+               line:"AI & deepfakes 🤖 A cloned voice can sound like family. Verify on a known number." },
+  finance:   { icon:"💸", label:"Money Safety",color:"#fbbf24", expr:"warning",  gesture:"warning",
+               line:"Money safety 💸 Receiving money never needs a PIN, OTP or QR scan." },
+  social:    { icon:"💬", label:"Social Media",color:"#38bdf8", expr:"curious",  gesture:"introduce",
+               line:"Social media 💬 Post like a stranger is reading — because one might be." },
+  browsing:  { icon:"🌐", label:"Safe Browsing",color:"#22d3ee", expr:"curious", gesture:"point",
+               line:"Safe browsing 🌐 Official apps and domains, typed by you — not tapped from messages." },
+  crime:     { icon:"⚖️", label:"Cybercrime",  color:"#fb7185", expr:"thinking", gesture:"think",
+               line:"Cybercrime ⚖️ Digital crime is real crime — and reporting routes exist." },
+  assessment:{ icon:"🛡️", label:"Assessment",  color:"#34d399", expr:"neutral",  gesture:"introduce",
+               line:"Safety assessment 🛡️ Fourteen honest questions, one personal score." },
+  daily:     { icon:"🔥", label:"Daily",       color:"#fb923c", expr:"excited",  gesture:"thumbsup",
+               line:"Daily challenge 🔥 One a day keeps the instincts — and the streak — alive." }
+};
+var CAT_TOPIC = { threats:"threats", privacy:"privacy", passwords:"passwords", browsing:"browsing",
+                  social:"social", finance:"finance", crime:"crime", ai:"ai" };
+var TAB_TOPIC = { attack:"scams", phishing:"phishing", scam:"scams", assessment:"assessment",
+                  password:"passwords", daily:"daily" };
+var VIEW_TOPIC = { home:"home", learn:"lessons", lesson:"lessons", threats:"threats",
+                   simulations:"tools", quiz:"quiz", safety:"safety", dashboard:"dashboard", about:"safety" };
+var topicState = { current:"", pending:"", timer:null, lastSpoke:0, spoken:{} };
+function inferTopicFromText(text){
+  var s = " " + String(text || "").toLowerCase() + " ";
+  if(/phishing/.test(s)) return "phishing";
+  if(/password|2fa|two-factor|account security/.test(s)) return "passwords";
+  if(/privacy|digital identity|footprint/.test(s)) return "privacy";
+  if(/deepfake|ai &|artificial|cloned voice/.test(s)) return "ai";
+  if(/scam attack|scam|fraud/.test(s)) return "scams";
+  if(/quiz/.test(s)) return "quiz";
+  if(/dashboard|badge|xp|streak|progress/.test(s)) return "dashboard";
+  if(/voice|talk to guardian|microphone/.test(s)) return "voice";
+  if(/money|finance|wallet|banking|qr code/.test(s)) return "finance";
+  if(/social media/.test(s)) return "social";
+  if(/wi-fi|browsing|internet practices|browser/.test(s)) return "browsing";
+  if(/cybercrime|report|police|law/.test(s)) return "crime";
+  if(/malware|threat|virus|ransomware/.test(s)) return "threats";
+  if(/assessment|checklist|emergency|golden rules|get help/.test(s)) return "safety";
+  if(/daily challenge/.test(s)) return "daily";
+  if(/lesson|learn|topics that protect/.test(s)) return "lessons";
+  if(/safety tools|simulator|practise|practice/.test(s)) return "tools";
+  if(/guardian|guide|tour/.test(s)) return "voice";
+  return "";
+}
+function setTopic(key, opts){
+  opts = opts || {};
+  var def = TOPICS[key];
+  if(!def || settings.hidden) return;
+  var changed = topicState.current !== key;
+  topicState.current = key;
+  var root = document.getElementById("guardianRoot");
+  root.dataset.topic = key;
+  root.style.setProperty("--topic", def.color);
+  var prop = document.getElementById("guardianProp");
+  if(prop){
+    prop.querySelector(".gp-icon").textContent = def.icon;
+    prop.querySelector(".gp-label").textContent = def.label;
+    prop.classList.add("show");
+    if(changed && !isCalm()){
+      prop.classList.remove("pop"); void prop.offsetWidth; prop.classList.add("pop");
+    }
+  }
+  if(!changed && opts.source === "scroll") return;
+  wake();
+  setExpression(def.expr, isCalm() ? 2200 : 3400);
+  if(opts.el && document.contains(opts.el)){
+    var r = opts.el.getBoundingClientRect();
+    if(r.bottom > 0 && r.top < innerHeight){
+      if(isCalm()) lookAtPoint(r.left + r.width/2, r.top + Math.min(r.height/2, 140), 1800);
+      else pointToward(opts.el, 1900);
+      if(opts.source === "click" && !isCalm()){
+        opts.el.classList.remove("topic-flash"); void opts.el.offsetWidth;
+        opts.el.classList.add("topic-flash");
+      }
+    } else playGesture(def.gesture, 2000);
+  } else playGesture(def.gesture, 2000);
+  if(changed && !isCalm() && opts.source === "click") bodyBounce();
+  /* Speech: click = short line (8s cooldown); scroll = once per topic
+     per session (15s cooldown); route = silent (route lines speak).
+     Dialogue auto-rules still block quiet/muted/mobile/user-busy. */
+  var now = Date.now(), speak = false;
+  if(opts.source === "click" && now - topicState.lastSpoke > 8000) speak = true;
+  if(opts.source === "scroll" && !topicState.spoken[key] && now - topicState.lastSpoke > 15000) speak = true;
+  if(speak && settings.mode !== "quiet" && !guide.active && !Dialogue.isUserBusy()){
+    if(Dialogue.say(def.line, { auto:true, expression:def.expr, gesture:def.gesture })){
+      topicState.lastSpoke = now; topicState.spoken[key] = true;
+    }
+  }
+}
+function queueScrollTopic(key, el){
+  if(!key || key === topicState.current && !topicState.pending) return;
+  topicState.pending = key;
+  clearTimeout(topicState.timer);
+  /* Dwell: only react once scrolling settles on this topic. */
+  topicState.timer = setTimeout(function(){
+    var k = topicState.pending; topicState.pending = "";
+    if(k) setTopic(k, { source:"scroll", el:el });
+  }, 620);
+}
+var topicObserver = null;
+function observeTopics(){
+  if(!("IntersectionObserver" in window)) return;
+  if(topicObserver) topicObserver.disconnect();
+  var route = parseRoute();
+  var els = document.querySelectorAll("#app .hero, #app .page-head, #app section");
+  els.forEach(function(el){
+    var key = "";
+    if(route.view === "learn") key = (typeof learnState !== "undefined" && learnState.cat)
+      ? (CAT_TOPIC[learnState.cat] || "lessons") : "lessons";
+    else if(route.view === "lesson") key = CAT_TOPIC[String(route.param).split("-")[0]] || "lessons";
+    else if(route.view === "simulations") key = TAB_TOPIC[route.param] || "tools";
+    else{
+      var kicker = el.querySelector(".kicker"), head = el.querySelector("h1, h2");
+      key = inferTopicFromText((kicker ? kicker.textContent + " " : "") +
+            (head ? head.textContent : "")) || VIEW_TOPIC[route.view] || "home";
+      var headText = ((kicker ? kicker.textContent : "") + " " +
+        (head ? head.textContent : "")).toLowerCase();
+      if(/why it matters|scammers trick/.test(headText)) key = "scams";
+      if(/questions|good questions/.test(headText)) key = "safety";
+      if(el.classList.contains("hero")) key = "home";
+    }
+    el.dataset.gtopic = key;
+  });
+  topicObserver = new IntersectionObserver(function(entries){
+    if(document.documentElement.classList.contains("atk-open")) return;
+    entries.forEach(function(e){
+      if(e.isIntersecting) queueScrollTopic(e.target.dataset.gtopic, e.target);
+    });
+  }, { rootMargin:"-40% 0px -46% 0px", threshold:0 });
+  els.forEach(function(el){ topicObserver.observe(el); });
+}
+function topicFromClick(e){
+  var t = e.target;
+  if(!t.closest) return null;
+  var el = t.closest("[data-cat],[data-open-cat],[data-open-tab],[data-tab],[data-lesson]," +
+                     "a.card,.cat-card,.lesson-row,.attack-banner,.guardian-strip,nav a,.mobile-menu a," +
+                     ".g-menu-btn,.btn,.text-link,.chip,.voice-nav-btn");
+  if(el && el.id === "completeLesson") return { key:"lessons", el:el };
+  if(el && el.classList.contains("voice-nav-btn")) return { key:"voice", el:el };
+  if(!el) return null;
+  var key = "";
+  if(el.dataset.cat) key = CAT_TOPIC[el.dataset.cat] || "lessons";
+  else if(el.dataset.openCat) key = CAT_TOPIC[el.dataset.openCat] || "lessons";
+  else if(el.dataset.openTab) key = TAB_TOPIC[el.dataset.openTab] || "tools";
+  else if(el.dataset.tab) key = TAB_TOPIC[el.dataset.tab] || "tools";
+  else if(el.dataset.lesson) key = CAT_TOPIC[String(el.dataset.lesson).split("-")[0]] || "lessons";
+  else if(el.classList.contains("attack-banner")) key = "scams";
+  else if(el.classList.contains("guardian-strip")) key = "voice";
+  else{
+    var href = el.getAttribute && el.getAttribute("href");
+    if(href && href.indexOf("#/") === 0){
+      var parts = href.slice(2).split("/");
+      if(parts[0] === "learn" && parts[1]) key = CAT_TOPIC[parts[1]] || "lessons";
+      else if(parts[0] === "simulations" && parts[1]) key = TAB_TOPIC[parts[1]] || "tools";
+      else if(parts[0] === "lesson" && parts[1]) key = CAT_TOPIC[parts[1].split("-")[0]] || "lessons";
+      else key = VIEW_TOPIC[parts[0]] || "";
+    }
+    if(!key) key = inferTopicFromText(el.textContent.slice(0, 160));
+  }
+  return key ? { key:key, el:el } : null;
+}
+/* Scroll lean: Guardian tilts with scroll direction, then settles. */
+(function(){
+  var lastY = scrollY, clearTimer = null, ticking = false;
+  addEventListener("scroll", function(){
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var root = document.getElementById("guardianRoot");
+      if(!root || isCalm() || settings.hidden || settings.minimized) return;
+      var dy = scrollY - lastY; lastY = scrollY;
+      if(Math.abs(dy) < 6) return;
+      root.classList.toggle("g-lean-down", dy > 0);
+      root.classList.toggle("g-lean-up", dy < 0);
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(function(){
+        root.classList.remove("g-lean-down", "g-lean-up");
+      }, 340);
+    });
+  }, { passive:true });
+})();
+
 function dashboardLine(){
   var name = (typeof profile !== "undefined" && profile.name) ? profile.name : "Cyber Learner";
   var done = profile.completed.length, total = ALL_LESSONS.length;
@@ -4609,6 +5270,11 @@ function dashboardLine(){
 function onRoute(route){
   context.view = route.view;
   wake();
+  var routeTopic = route.view === "learn" && route.param ? (CAT_TOPIC[route.param] || "lessons")
+    : route.view === "lesson" ? (CAT_TOPIC[String(route.param).split("-")[0]] || "lessons")
+    : route.view === "simulations" ? (TAB_TOPIC[route.param] || "tools")
+    : (VIEW_TOPIC[route.view] || "home");
+  setTopic(routeTopic, { source:"route", el:document.querySelector("#app h1") });
   if(Dialogue.isOpen() && !guide.active) Dialogue.hide(); /* never carry a bubble over the next view */
   placeOpenGuardianSurfaces();
   if(settings.mode === "guide" && guide.active) return; /* tour drives dialogue */
@@ -4635,6 +5301,8 @@ function onRoute(route){
 }
 function onSimTab(tab){
   context.view = "simulations:" + tab;
+  setTopic(TAB_TOPIC[tab] || "tools", { source:"route",
+    el:document.getElementById("simPanel") });
   if(!context.welcomed || context.seenTabs[tab]) return;
   context.seenTabs[tab] = true;
   var line = TAB_LINES[tab];
@@ -4659,6 +5327,7 @@ function reactAnswer(correct, kind){
     (now - context.lastReactLine > 7000 ||
      (Dialogue.isOpen() && context.lastReactCorrect !== correct));
   context.lastReactCorrect = correct;
+  Sfx.play(correct ? "success" : "error");
   if(correct){
     setExpression("happy", 2200); playGesture("thumbsup", 1900); bodyBounce();
     if(speakLine){ context.lastReactLine = now;
@@ -4674,6 +5343,7 @@ function reactAnswer(correct, kind){
 }
 function celebrate(text){
   wake();
+  Sfx.play("success");
   setExpression("celebratory", 3600); playGesture("celebrate", 2600);
   bodyBounce("celebrate"); burstParticles();
   Dialogue.say(text, { auto:true, expression:"celebratory", gesture:"celebrate" });
@@ -4733,6 +5403,8 @@ function closePanels(returnFocus){
     lastPanelFocus.focus();
 }
 function openPanel(id){
+  Sfx.play("pop");
+  if(id === "guardianVoice") setTopic("voice", { source:"route" });
   Dialogue.hide(); closePanels(false);
   lastPanelFocus = document.activeElement;
   var panel = document.getElementById(id);
@@ -4835,7 +5507,11 @@ function bindEvents(){
       root.classList.remove("g-dim");
   });
   document.addEventListener("click", function(e){
-    if(settings.hidden || root.contains(e.target)) return;
+    if(settings.hidden) return;
+    /* Catch the topic instantly, even inside Guardian's own panels. */
+    var caught = topicFromClick(e);
+    if(caught && !guide.active) setTopic(caught.key, { source:"click", el:caught.el });
+    if(root.contains(e.target)) return;
     var t = e.target.closest ? e.target.closest("a.btn, button") : null;
     var now = Date.now();
     if(t && now > clickCooldown && settings.mode !== "quiet"){
@@ -5020,6 +5696,7 @@ function init(){
   clampGuardianPosition(true);
   document.getElementById("guardianRestore").classList.toggle("show", settings.hidden);
   setExpression("neutral");
+  setTopic(VIEW_TOPIC[parseRoute().view] || "home", { source:"route" });
   bindEvents();
   requestAnimationFrame(animationFrame);
   welcomeFlow();
@@ -5036,6 +5713,9 @@ return {
   init:init,
   onRoute:onRoute,
   onSimTab:onSimTab,
+  observeTopics:observeTopics,
+  setTopic:setTopic,
+  currentTopic:function(){ return topicState.current; },
   reactAnswer:reactAnswer,
   onLessonComplete:function(title){
     celebrate("Excellent work! You've completed another cybersecurity lesson: " + title + ". +15 XP — your shield grows stronger.");
@@ -7750,6 +8430,7 @@ function pushMsg(who, text, extraHtml){
     '<span class="atk-time">' + nowTime() +
     (who === "me" ? '<span class="atk-ticks">✓✓</span>' : '') + '</span>';
   c.appendChild(d); scrollChat();
+  if(who === "them") Sfx.play("ding"); /* realistic incoming-message ding, throttled */
   return d;
 }
 function markRead(){
@@ -8316,6 +8997,7 @@ function endAttack(outcome, cause){
   var survived = outcome === "survived";
   var handled = outcome === "handled";
   var success = survived || handled;
+  Sfx.play(success ? "success" : outcome === "missed" ? "error" : "caught");
   var score;
   if(isReal){
     score = (handled ? 55 : outcome === "missed" ? 30 : outcome === "caught" ? 5 : 25) +
@@ -8611,6 +9293,7 @@ function showSpawn(){
     '<span class="sp-when">now</span></span>' +
     '<span class="sp-text">' + esc(preview) + '</span></span></span>';
   sp.classList.add("show");
+  Sfx.play("notify");
   if(navigator.vibrate) navigator.vibrate([70,40,70]);
   sp.onclick = openPendingSpawn;
   /* ignored or not, the chat opens by itself moments later — no prompt */
