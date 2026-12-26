@@ -1224,9 +1224,181 @@ footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;
 html.low-power .card::after,html.low-power .hero h1 .grad{animation:none}
 html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:hover,
 html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
+
+/* ============ CyberShield intro (video -> words -> reveal) ============ */
+#csIntro{position:fixed;inset:0;z-index:400;background:#03040c;display:none;overflow:hidden}
+#csIntro.show{display:block}
+#csIntroVideo{position:absolute;inset:0;width:100%;height:100%;height:100dvh;object-fit:cover;background:#03040c}
+.cs-intro-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,12,.38),transparent 30%,transparent 62%,rgba(3,4,12,.72))}
+.cs-intro-words{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(820px 480px at 50% 42%,rgba(37,99,235,.28),transparent 65%),radial-gradient(620px 380px at 82% 88%,rgba(52,211,153,.14),transparent 62%),#03040c}
+#csIntro.words .cs-intro-words{display:grid}
+#csIntro.words #csIntroVideo{visibility:hidden}
+.cs-intro-words .iw{display:block;opacity:0;transform:translateY(34px)}
+#csIntro.words .iw{animation:iwIn .7s var(--ease-out,cubic-bezier(.22,1,.36,1)) both}
+#csIntro.words .iw1{animation-delay:.05s}#csIntro.words .iw2{animation-delay:.65s}#csIntro.words .iw3{animation-delay:1.3s}
+@keyframes iwIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+.iw1{font-family:"Sora",system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;
+  font-size:clamp(42px,9vw,92px);background:linear-gradient(92deg,var(--cyan),var(--blue) 48%,#818cf8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 14px 42px rgba(56,189,248,.35))}
+.iw2{font-family:"Sora",system-ui,sans-serif;font-weight:700;color:#fff;font-size:clamp(22px,4.6vw,40px);margin-top:18px;letter-spacing:.01em}
+.iw3{color:var(--muted);font-size:clamp(15px,2.6vw,20px);margin-top:14px;font-weight:600}
+.cs-intro-controls{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;
+  justify-content:flex-end;flex-wrap:wrap;
+  padding:16px 18px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.cs-intro-btn{min-height:48px;padding:12px 20px;border-radius:999px;border:1px solid rgba(125,211,252,.55);
+  background:rgba(4,12,30,.72);color:#e0f2fe;font-weight:800;font-size:14.5px;backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);transition:background .2s,transform .16s}
+.cs-intro-btn:hover{background:rgba(14,42,84,.88)}
+.cs-intro-btn:active{transform:scale(.96)}
+.cs-intro-btn.skip{background:linear-gradient(92deg,#2563eb,#0284c7);color:#fff;border-color:transparent;
+  box-shadow:0 12px 34px rgba(37,99,235,.45)}
+.cs-intro-hint{margin-right:auto;color:rgba(224,242,254,.75);font-size:12.5px;font-weight:600}
+.cs-intro-progress{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(125,211,252,.18);z-index:4}
+.cs-intro-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#38bdf8,#34d399);
+  transition:width .25s linear}
+html.intro-open,html.intro-open body{overflow:hidden}
+html.intro-open #guardianRoot,html.intro-open #guardianRestore{display:none!important}
+html.intro-reveal main,html.intro-reveal nav{animation:introReveal .65s var(--ease-out,cubic-bezier(.22,1,.36,1)) both}
+@keyframes introReveal{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@media(max-width:640px){
+  .cs-intro-controls{justify-content:space-between;padding-left:14px;padding-right:14px}
+  .cs-intro-hint{display:none}
+  .cs-intro-btn{flex:1;padding:12px 10px}
+}
+/* Guardian never traps footer/CTAs; tabs wrap instead of clipping */
+footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:640px){footer{padding-bottom:calc(154px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+@media(max-height:520px){#guardianStage{width:84px;height:100px}#guardianRoot{width:84px}}
+.tabs{flex-wrap:wrap;max-width:100%}
+.tabs .chip{min-width:0;white-space:normal;text-align:center;line-height:1.3;overflow-wrap:break-word;justify-content:center}
+@media(max-width:720px){.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){
+  #csIntro.words .iw{animation:none;opacity:1;transform:none}
+  html.intro-reveal main,html.intro-reveal nav{animation:none}
+  .cs-intro-progress span{transition:none}
+}
 </style>
 </head>
 <body>
+<div id="csIntro" role="dialog" aria-modal="true" aria-label="CyberShield intro">
+  <video id="csIntroVideo" playsinline muted preload="metadata" aria-label="CyberShield intro video"></video>
+  <div class="cs-intro-shade" aria-hidden="true"></div>
+  <div class="cs-intro-words" id="csIntroWords" aria-hidden="true">
+    <div>
+      <span class="iw iw1">CyberShield</span>
+      <span class="iw iw2">Learn. Detect. Protect.</span>
+      <span class="iw iw3">Your digital world. Your shield.</span>
+    </div>
+  </div>
+  <div class="cs-intro-controls">
+    <span class="cs-intro-hint">Press Esc to skip</span>
+    <button type="button" class="cs-intro-btn" id="csIntroSound" aria-pressed="false" aria-label="Turn intro sound on">🔇 Sound off</button>
+    <button type="button" class="cs-intro-btn skip" id="csIntroSkip">Skip intro ⏭</button>
+  </div>
+  <div class="cs-intro-progress" aria-hidden="true"><span id="csIntroBar"></span></div>
+</div>
+<script>
+/* CyberShield intro: once per session, never blocks deep/emergency links.
+   Video lives beside the page as intro.mp4 on GitHub Pages and under
+   intro.mp4 in the Muse artifact; try the asset path first, then
+   the sibling file, then fall back to the words. Never traps the user. */
+(function(){
+  "use strict";
+  var overlay=document.getElementById("csIntro"), video=document.getElementById("csIntroVideo"),
+      bar=document.getElementById("csIntroBar"), skipBtn=document.getElementById("csIntroSkip"),
+      soundBtn=document.getElementById("csIntroSound");
+  if(!overlay||!video) return;
+  var SOURCES=["intro.mp4","intro.mp4"], srcIdx=0, phase="idle", timers=[];
+  function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+  function reduced(){ try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;} }
+  function seen(){ try{return sessionStorage.getItem("cs-intro-seen")==="1";}catch(e){return false;} }
+  function markSeen(){ try{sessionStorage.setItem("cs-intro-seen","1");}catch(e){} }
+  function deepLink(){
+    var h=(location.hash||"").toLowerCase();
+    if(!h||h==="#"||h==="#/"||h==="#/home") return false;
+    return true; /* any other route (incl. #/safety emergency/help) bypasses */
+  }
+  function setBar(pct){ bar.style.width=Math.max(0,Math.min(100,pct))+"%"; }
+  function finish(){
+    if(phase==="idle") return;
+    phase="idle"; clearTimers();
+    try{video.pause(); video.removeAttribute("src"); video.load();}catch(e){}
+    overlay.classList.remove("show","words");
+    document.documentElement.classList.remove("intro-open");
+    document.documentElement.classList.add("intro-reveal");
+    setTimeout(function(){document.documentElement.classList.remove("intro-reveal");},750);
+    var main=document.getElementById("app");
+    if(main){ main.setAttribute("tabindex","-1"); try{main.focus({preventScroll:true});}catch(e){} }
+  }
+  function showWords(){
+    if(phase==="words"||phase==="idle") return;
+    phase="words"; clearTimers();
+    try{video.pause();}catch(e){}
+    overlay.classList.add("words"); setBar(100);
+    skipBtn.textContent="Enter site →";
+    soundBtn.style.display="none";
+    later(finish, reduced()?1400:2500);
+  }
+  function trySource(){
+    if(srcIdx>=SOURCES.length){ showWords(); return; }
+    video.src=SOURCES[srcIdx]; video.load();
+    var p=video.play();
+    if(p&&p.catch) p.catch(function(){ /* muted autoplay should pass; if not, words */ if(phase==="video"&&video.paused) later(function(){ if(phase==="video"&&video.paused&&video.currentTime===0) showWords(); },600); });
+  }
+  function start(){
+    if(phase!=="idle") return;
+    markSeen();
+    overlay.classList.add("show"); overlay.classList.remove("words");
+    document.documentElement.classList.add("intro-open");
+    skipBtn.textContent="Skip intro ⏭"; soundBtn.style.display="";
+    video.muted=true; soundBtn.textContent="🔇 Sound off";
+    soundBtn.setAttribute("aria-pressed","false"); soundBtn.setAttribute("aria-label","Turn intro sound on");
+    setBar(0);
+    try{skipBtn.focus({preventScroll:true});}catch(e){}
+    if(reduced()){ phase="video"; showWords(); return; }
+    phase="video"; srcIdx=0; trySource();
+    later(function(){ if(phase==="video"&&video.readyState<2) showWords(); },5000); /* slow load */
+    later(function(){ if(phase==="video") showWords(); },18000); /* hard cap, never trap */
+  }
+  video.addEventListener("timeupdate",function(){
+    if(phase==="video"&&video.duration>0) setBar(video.currentTime/video.duration*100);
+  });
+  video.addEventListener("ended",showWords);
+  video.addEventListener("error",function(){
+    if(phase!=="video") return;
+    srcIdx++; trySource();
+  },true);
+  skipBtn.addEventListener("click",function(){ if(phase==="video") showWords(); else finish(); });
+  soundBtn.addEventListener("click",function(){
+    video.muted=!video.muted;
+    soundBtn.textContent=video.muted?"🔇 Sound off":"🔊 Sound on";
+    soundBtn.setAttribute("aria-pressed",video.muted?"false":"true");
+    soundBtn.setAttribute("aria-label",video.muted?"Turn intro sound on":"Turn intro sound off");
+    if(!video.muted&&video.paused&&phase==="video"){ var p=video.play(); if(p&&p.catch)p.catch(function(){}); }
+  });
+  overlay.addEventListener("click",function(e){
+    if(phase==="words"&&!e.target.closest("button")) finish();
+  });
+  document.addEventListener("keydown",function(e){
+    if(phase==="idle") return;
+    if(e.key==="Escape"){ e.preventDefault(); if(phase==="video") showWords(); else finish(); }
+  },true);
+  window.CyberShieldIntro={ replay:start, _phase:function(){return phase;} };
+  document.addEventListener("DOMContentLoaded",function(){
+    document.querySelectorAll("[data-replay-intro]").forEach(function(b){
+      b.addEventListener("click",function(){
+        document.querySelectorAll(".g-panel.show").forEach(function(x){x.classList.remove("show");});
+        var bub=document.getElementById("guardianBubble"); if(bub) bub.classList.remove("show");
+        start();
+      });
+    });
+  });
+  if(!deepLink()&&!seen()) start();
+})();
+</script>
 <div class="bg-wash" aria-hidden="true"></div>
 <div class="bg-grid" aria-hidden="true"></div>
 <div id="routeShimmer" aria-hidden="true"></div>
@@ -1309,6 +1481,7 @@ html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
     <button type="button" class="g-menu-btn" id="gMenuAsk">💬<span style="color:var(--ink);font-size:14px;font-weight:700">Ask the Guardian<span>Phishing, passwords, scams &amp; more</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuAttack">⚔️<span style="color:var(--ink);font-size:14px;font-weight:700">Scam Attack<span>Live simulation — scam or real? You decide</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuSettings">⚙️<span style="color:var(--ink);font-size:14px;font-weight:700">Settings<span>Character, mode, quiet &amp; hide</span></span></button>
+    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the CyberShield intro again</span></span></button>
     <button type="button" class="g-menu-btn" id="gMenuMin">➖<span style="color:var(--ink);font-size:14px;font-weight:700">Minimize<span>Shrink to a small companion</span></span></button>
   </div>
 
@@ -1455,6 +1628,7 @@ html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
       <output id="gSfxVolumeVal" for="gSfxVolume">70%</output></div>
     <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
+    <button type="button" class="g-menu-btn" data-replay-intro>🎬<span style="color:var(--ink);font-size:14px;font-weight:700">Replay intro<span>Watch the CyberShield intro again</span></span></button>
     <button type="button" class="g-menu-btn" id="gResetPos">⌖<span style="color:var(--ink);font-size:14px;font-weight:700">Reset Guardian position<span>Move me back to the bottom-right corner</span></span></button>
     <div class="g-toggle"><span>Hide Guardian<small>Use the shield button to bring me back</small></span>
       <button type="button" class="g-switch" id="gHideSwitch" role="switch" aria-checked="false" aria-label="Hide Cyber Guardian"></button></div>
@@ -5647,6 +5821,7 @@ function bindEvents(){
 }
 
 function welcomeFlow(){
+  if(document.documentElement.classList.contains("intro-open")){ setTimeout(welcomeFlow,600); return; }
   if(settings.hidden || settings.minimized || settings.mode === "quiet" || settings.muted){
     context.welcomed = true; return;
   }
@@ -5702,6 +5877,7 @@ function init(){
   welcomeFlow();
   /* Occasional rotating tip while the visitor reads (Active mode only). */
   setInterval(function(){
+    if(document.documentElement.classList.contains("intro-open")) return;
     if(!canInterrupt() || Dialogue.isOpen() || document.hidden || anim.sleeping) return;
     if(Date.now() - cursor.lastMove < 25000) return;
     Dialogue.say(randomTip(), { auto:true, expression:"curious", gesture:"introduce" });
@@ -9353,7 +9529,7 @@ function init(){
        open, and not while auto-spawn is off. That way the next ambush
        always needs a fresh random 40–60s of active use after cooldown. */
     var a = atkProfile();
-    var counting = a.auto && !a.never && a.snoozeUntil <= Date.now() &&
+    var counting = !document.documentElement.classList.contains("intro-open") && a.auto && !a.never && a.snoozeUntil <= Date.now() &&
       cooldownRemainingMs() <= 0 && !S &&
       !(el("attackOverlay") && el("attackOverlay").classList.contains("show")) &&
       !(el("attackSpawn") && el("attackSpawn").classList.contains("show"));
