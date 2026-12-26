@@ -1287,8 +1287,14 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 #hackerCursor{position:fixed;left:0;top:0;width:46px;height:54px;z-index:10000;
   pointer-events:none;opacity:0;will-change:transform;contain:layout style}
 #hackerCursor.is-visible{opacity:1}
-.hc-inner{position:relative;width:100%;height:100%;transform-origin:5px 3px;will-change:transform;
-  filter:drop-shadow(0 0 6px rgba(0,255,65,.55)) drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+/* no filter/drop-shadow here: it repaints on every move. Glow is baked
+   into the SVG strokes instead, so moving is pure compositing. */
+.hc-inner{position:relative;width:100%;height:100%;transform-origin:5px 3px;will-change:transform}
+.hc-eye{animation:hcEye 1.7s ease-in-out infinite}
+@keyframes hcEye{0%,100%{opacity:1}50%{opacity:.4}}
+.hc-energy{stroke-dasharray:16 120;opacity:0;transition:opacity .15s ease}
+#hackerCursor.is-moving .hc-energy{opacity:.95;animation:hcEnergy .55s linear infinite}
+@keyframes hcEnergy{from{stroke-dashoffset:136}to{stroke-dashoffset:0}}
 .hc-inner svg{display:block;overflow:visible}
 .hc-arrow{transition:opacity .12s ease}
 .hc-ibeam{position:absolute;left:-13px;top:-15px;opacity:0;transform:scale(.7);
@@ -1305,7 +1311,8 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 #hackerCursor.is-dragging .hc-grab{opacity:1;animation:hcGrabSpin 2.6s linear infinite}
 #hackerCursor.is-dragging .hc-ring{opacity:0;animation:none}
 @keyframes hcGrabSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-#hackerCursor.is-disabled .hc-inner{filter:grayscale(.85) brightness(.55) drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+#hackerCursor.is-disabled .hc-inner{opacity:.55}
+#hackerCursor.is-disabled .hc-eye{animation:none;opacity:.25}
 #hackerCursor.is-disabled .hc-slash{opacity:1}
 #hackerCursor.is-disabled .hc-ring{opacity:0;animation:none}
 .hc-ghost{opacity:0;transition:opacity .05s linear}
@@ -1313,17 +1320,22 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 #hackerCursor.is-glitching .hc-ghost-c{opacity:.8;transform:translate(-2.6px,1px)}
 #hackerCursor.is-glitching .hc-arrow{animation:hcJitter .14s steps(2) 1}
 @keyframes hcJitter{0%{transform:translateX(0)}33%{transform:translateX(-2px)}66%{transform:translateX(2px)}100%{transform:translateX(0)}}
-.hc-trail,.hc-burst-p{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;opacity:0;
-  width:5px;height:5px;background:#00ff41;box-shadow:0 0 8px rgba(0,255,65,.9);will-change:transform,opacity}
-.hc-trail.line{width:16px;height:2px}
-.hc-trail.line::after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;
-  border-radius:50%;border:1.5px solid #00ff41;background:transparent;box-shadow:0 0 7px rgba(0,255,65,.8)}
-.hc-trail.cyan,.hc-burst-p.cyan{background:#00e5ff;box-shadow:0 0 8px rgba(0,229,255,.9)}
+/* pooled particles: transform/opacity only, no will-change (that would
+   pin ~40 extra layers), no animated shadows/filters */
+.hc-spark,.hc-burst-p{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;opacity:0;
+  width:4px;height:4px;background:#39ff6a}
+.hc-spark.big{width:6px;height:6px}
+.hc-spark.white{background:#eaffea}
+.hc-spark.cyan,.hc-burst-p.cyan{background:#00e5ff}
+.hc-glyph{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;opacity:0;
+  font:700 12px/1 ui-monospace,Menlo,Consolas,monospace;color:#00ff41;
+  text-shadow:0 0 7px rgba(0,255,65,.85)}
+.hc-glyph.cyan{color:#00e5ff;text-shadow:0 0 7px rgba(0,229,255,.85)}
 .hc-burst-ring{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:0;
   width:16px;height:16px;border-radius:50%;border:2px solid #00ff41;
-  box-shadow:0 0 16px rgba(0,255,65,.8),inset 0 0 10px rgba(0,255,65,.4);will-change:transform,opacity}
+  box-shadow:0 0 16px rgba(0,255,65,.8),inset 0 0 10px rgba(0,255,65,.4)}
 @media(prefers-reduced-motion:reduce){
-  #hackerCursor,.hc-trail,.hc-burst-p,.hc-burst-ring{display:none!important}
+  #hackerCursor,.hc-spark,.hc-glyph,.hc-burst-p,.hc-burst-ring{display:none!important}
 }
 </style>
 </head>
@@ -1672,7 +1684,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     <div class="g-vol-row"><span class="g-set-label" style="flex:none">SFX volume</span>
       <input type="range" id="gSfxVolume" min="0" max="100" step="5" value="70" aria-label="Sound effects volume">
       <output id="gSfxVolumeVal" for="gSfxVolume">70%</output></div>
-    <div class="g-toggle"><span>Hacker cursor 🖱️<small>Neon-green hacker pointer with circuit trail (desktop mouse only)</small></span>
+    <div class="g-toggle"><span>Hacker cursor 🖱️<small>Neon-green hacker pointer with spark + code trail (desktop mouse only)</small></span>
       <button type="button" class="g-switch" id="gCursorSwitch" role="switch" aria-checked="true" aria-label="Hacker cursor"></button></div>
     <div class="g-toggle"><span>Scam Attack auto-spawn<small>An unknown contact may message you within 40–60 seconds of active use — with no warning. After an attack, auto-spawn rests for at least 10 minutes (manual launch always works)</small></span>
       <button type="button" class="g-switch" id="gAttackSwitch" role="switch" aria-checked="true" aria-label="Scam Attack auto-spawn"></button></div>
@@ -9630,7 +9642,10 @@ render();
 <script>
 /* =====================================================================
    Hacker cursor — black arrow, neon-green outline, hooded hacker with
-   glowing eyes, circuit trail + glitch. Desktop mouse only
+   glowing eyes, spark + code-glyph trail, glitch. The tip tracks the
+   pointer 1:1 in the same frame (set in pointermove, never lerped);
+   only tilt/stretch ease, around the tip, so the hotspot stays exact.
+   Desktop mouse only
    (hover:hover + pointer:fine); touch and reduced-motion keep the
    native cursor untouched. pointer-events:none throughout, so clicks
    (including intro controls) are never blocked. Toggle lives in
@@ -9661,13 +9676,14 @@ render();
         '</defs>' +
         '<path class="hc-ghost hc-ghost-r" d="' + ARROW + '" fill="none" stroke="#ff2d78" stroke-width="2" stroke-linejoin="round"/>' +
         '<path class="hc-ghost hc-ghost-c" d="' + ARROW + '" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="' + ARROW + '" fill="none" stroke="rgba(0,255,65,.26)" stroke-width="5.5" stroke-linejoin="round"/>' +
         '<path d="' + ARROW + '" fill="url(#hcFill)" stroke="#00ff41" stroke-width="2.4" stroke-linejoin="round"/>' +
         '<g clip-path="url(#hcClip)">' +
           /* hooded hacker */
           '<path d="M7.5 26.5 C6.7 18 9 12.6 12.9 12.6 C16.8 12.6 19 18 18.4 26.5 L15.9 24 C15.3 20.2 14.3 17.9 12.9 17.9 C11.5 17.9 10.4 20.2 9.9 24 Z" fill="#020604" stroke="#00ff41" stroke-width="1.4" stroke-linejoin="round"/>' +
           '<ellipse cx="12.9" cy="20.6" rx="3.7" ry="4.1" fill="#000"/>' +
-          '<path d="M9.5 20.4 L12.1 21.2 L9.7 21.9 Z" fill="#00ff41"/>' +
-          '<path d="M16.3 20.4 L13.7 21.2 L16.1 21.9 Z" fill="#00ff41"/>' +
+          '<path class="hc-eye" d="M9.5 20.4 L12.1 21.2 L9.7 21.9 Z" fill="#00ff41"/>' +
+          '<path class="hc-eye" d="M16.3 20.4 L13.7 21.2 L16.1 21.9 Z" fill="#00ff41"/>' +
           /* circuit traces + glitch bars */
           '<polyline points="9.5,33 9.5,39.5 15,39.5" fill="none" stroke="#00ff41" stroke-width="1" opacity=".85"/>' +
           '<circle cx="15" cy="39.5" r="1.4" fill="none" stroke="#00ff41" stroke-width="1"/>' +
@@ -9677,13 +9693,13 @@ render();
           '<rect x="21" y="24.6" width="8" height="1.7" fill="#00ff41" opacity=".35"/>' +
           '<rect x="8" y="8.6" width="6" height="1.5" fill="#00ff41" opacity=".4"/>' +
         '</g>' +
-        '<path d="' + ARROW + '" fill="none" stroke="#39ff6a" stroke-width="1" stroke-linejoin="round" opacity=".9"/>' +
+        '<path class="hc-energy" d="' + ARROW + '" fill="none" stroke="#baffd0" stroke-width="1.6" stroke-linejoin="round"/>' +
       '</svg>' +
       /* I-beam hacker version for text fields */
       '<svg class="hc-ibeam" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">' +
         '<path d="M11 4 H25 V8 H20 V28 H25 V32 H11 V28 H16 V8 H11 Z" fill="#04070a" stroke="#00ff41" stroke-width="2" stroke-linejoin="round"/>' +
-        '<path d="M13.4 16.6 L16.4 17.4 L13.6 18.1 Z" fill="#00ff41"/>' +
-        '<path d="M22.6 16.6 L19.6 17.4 L22.4 18.1 Z" fill="#00ff41"/>' +
+        '<path class="hc-eye" d="M13.4 16.6 L16.4 17.4 L13.6 18.1 Z" fill="#00ff41"/>' +
+        '<path class="hc-eye" d="M22.6 16.6 L19.6 17.4 L22.4 18.1 Z" fill="#00ff41"/>' +
         '<circle cx="18" cy="24" r="1.3" fill="#00ff41"/>' +
       '</svg>' +
       /* grabbing brackets while dragging */
@@ -9710,18 +9726,31 @@ render();
     }
     return pool;
   }
-  var trailPool = makePool("hc-trail", lowPower ? 12 : 24);
+  var sparkPool = makePool("hc-spark", lowPower ? 14 : 28);
+  var glyphPool = makePool("hc-glyph", lowPower ? 7 : 14);
   var burstPool = makePool("hc-burst-p", 16);
   var ringPool = makePool("hc-burst-ring", 3);
-  var trailIdx = 0, burstIdx = 0, ringIdx = 0;
+  var sparkIdx = 0, glyphIdx = 0, burstIdx = 0, ringIdx = 0;
+  var GLYPHS = "01{}<>/;#$";
 
   var active = false, raf = 0, seen = false;
-  var tx = innerWidth / 2, ty = innerHeight / 3;   /* target (real pointer) */
-  var x = tx, y = ty;                              /* rendered (lerped) */
-  var vx = 0, tilt = 0, scale = 1, state = "default";
+  var tx = innerWidth / 2, ty = innerHeight / 3;   /* real pointer == tip, always */
+  var x = tx, y = ty;
+  var vx = 0, vy = 0, speed = 0;                   /* px per ms, smoothed */
+  var tilt = 0, scale = 1, stretch = 0, state = "default";
   var down = false, downX = 0, downY = 0, dragging = false, nativeDrag = false;
-  var stateDirty = true, lastSpawnX = -999, lastSpawnY = -999, spawnFlip = false;
+  var stateDirty = true, lastDetect = 0;
+  var lastPX = -999, lastPY = -999, lastEventT = 0, lastMoveT = 0;
+  var sparkAcc = 0, glyphAcc = 0, lastGlyphT = 0;
   var nextGlitch = 0, glitchUntil = 0;
+  /* adaptive quality: 0 full, 1 reduced, 2 minimal spawn rates */
+  var quality = lowPower ? 1 : 0, frameEMA = 16.7, lastFrameT = 0, frameCount = 0;
+  var SPARK_GATE = [14, 22, 34], GLYPH_GATE = [85, 130, 200];
+
+  /* -5,-3 so the SVG arrow tip (5,3) sits exactly on the pointer */
+  function place(){
+    root.style.transform = "translate3d(" + (tx - 5) + "px," + (ty - 3) + "px,0)";
+  }
 
   var TEXT_SEL = 'textarea,[contenteditable="true"],input:not([type]),' +
     'input[type="text"],input[type="search"],input[type="password"],input[type="email"],' +
@@ -9737,8 +9766,9 @@ render();
     var top = null, disabled = false;
     for(var i = 0; i < stack.length && i < 8; i++){
       var el = stack[i];
-      if(el === root || el.classList.contains("hc-trail") ||
-         el.classList.contains("hc-burst-p") || el.classList.contains("hc-burst-ring")) continue;
+      if(el === root || el.classList.contains("hc-spark") ||
+         el.classList.contains("hc-glyph") || el.classList.contains("hc-burst-p") ||
+         el.classList.contains("hc-burst-ring")) continue;
       if(!top) top = el;
       if(el.matches && el.matches(":disabled,[aria-disabled='true']")){ disabled = true; break; }
     }
@@ -9757,18 +9787,41 @@ render();
     }
   }
 
-  function spawnTrail(px, py){
-    var d = trailPool[trailIdx++ % trailPool.length];
-    spawnFlip = !spawnFlip;
-    d.className = "hc-trail" + (spawnFlip ? " line" : "") + (Math.random() < .18 ? " cyan" : "");
-    var rot = Math.atan2(vx, 10) * 40 + (Math.random() * 40 - 20);
-    var driftX = -vx * 1.6 + (Math.random() * 14 - 7);
-    var driftY = 12 + Math.random() * 16;
+  function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
+
+  function spawnSpark(px, py){
+    var d = sparkPool[sparkIdx++ % sparkPool.length];
+    var r = Math.random();
+    d.className = "hc-spark" + (r < .16 ? " cyan" : r < .3 ? " white" : "") +
+      (Math.random() < .3 ? " big" : "");
+    var sx = px + 6 + Math.random() * 10, sy = py + 10 + Math.random() * 14;
+    var driftX = clamp(-vx * 18, -34, 34) + (Math.random() * 22 - 11);
+    var driftY = clamp(-vy * 14, -26, 26) + 10 + Math.random() * 18;
     if(d.animate){
       d.animate([
-        { transform: "translate(" + (px + 8) + "px," + (py + 14) + "px) rotate(" + rot + "deg) scale(1)", opacity: .95 },
-        { transform: "translate(" + (px + 8 + driftX) + "px," + (py + 14 + driftY) + "px) rotate(" + (rot + 50) + "deg) scale(.25)", opacity: 0 }
-      ], { duration: 420 + Math.random() * 180, easing: "cubic-bezier(.22,1,.36,1)" });
+        { transform: "translate(" + sx + "px," + sy + "px) rotate(45deg) scale(1)", opacity: .95, offset: 0 },
+        { opacity: .85, offset: .55 },
+        { transform: "translate(" + (sx + driftX) + "px," + (sy + driftY) +
+            "px) rotate(" + (110 + Math.random() * 80) + "deg) scale(.15)", opacity: 0, offset: 1 }
+      ], { duration: 360 + Math.random() * 220, easing: "cubic-bezier(.22,1,.36,1)" });
+    }
+  }
+
+  function spawnGlyph(px, py){
+    var d = glyphPool[glyphIdx++ % glyphPool.length];
+    d.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    d.className = "hc-glyph" + (Math.random() < .2 ? " cyan" : "");
+    var sx = px + (Math.random() * 36 - 8), sy = py + 14 + Math.random() * 10;
+    var driftX = clamp(-vx * 8, -18, 18) + (Math.random() * 16 - 8);
+    var driftY = 18 + Math.random() * 22;   /* matrix-style fall */
+    var sc = .75 + Math.random() * .55, rot = Math.random() * 28 - 14;
+    if(d.animate){
+      d.animate([
+        { transform: "translate(" + sx + "px," + sy + "px) rotate(" + rot + "deg) scale(" + sc + ")", opacity: 0, offset: 0 },
+        { opacity: .95, offset: .18 },
+        { transform: "translate(" + (sx + driftX) + "px," + (sy + driftY) +
+            "px) rotate(" + (rot + Math.random() * 24 - 12) + "deg) scale(" + sc + ")", opacity: 0, offset: 1 }
+      ], { duration: 620 + Math.random() * 320, easing: "cubic-bezier(.22,1,.36,1)" });
     }
   }
 
@@ -9800,64 +9853,115 @@ render();
   function frame(now){
     raf = 0;
     if(!active || document.hidden) return;
-    var dx = tx - x, dy = ty - y;
-    x += dx * .38; y += dy * .38;
-    if(Math.abs(dx) < .1 && Math.abs(dy) < .1){ x = tx; y = ty; }
-    vx += (dx * .16 - vx) * .35;
-    var targetTilt = Math.max(-14, Math.min(14, vx * 1.5));
-    tilt += (targetTilt - tilt) * .18;
+    /* adaptive quality from real frame times while moving */
+    if(lastFrameT){
+      var fdt = now - lastFrameT;
+      if(fdt < 100){
+        frameEMA = frameEMA * .92 + fdt * .08;
+        if(++frameCount >= 40){
+          frameCount = 0;
+          if(frameEMA > 21 && quality < 2) quality++;
+          else if(frameEMA < 17.5 && quality > (lowPower ? 1 : 0)) quality--;
+        }
+      }
+    }
+    lastFrameT = now;
+    if(now - lastMoveT > 50){ vx *= .8; vy *= .8; speed = Math.hypot(vx, vy); }
+    var targetTilt = clamp(vx * 16, -14, 14);
+    tilt += (targetTilt - tilt) * .28;
     var targetScale = down ? .86 :
       state === "hover" ? 1.18 : state === "dragging" ? .96 :
       state === "disabled" ? .95 : 1;
-    scale += (targetScale - scale) * .22;
-    /* -5,-3 so the SVG arrow tip (5,3) sits exactly on the pointer */
-    root.style.transform = "translate3d(" + (x - 5) + "px," + (y - 3) + "px,0)";
-    inner.style.transform = "rotate(" + tilt.toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
-    if(stateDirty) detect();
-    /* circuit trail, distance-gated so slow moves stay clean */
-    var sdx = x - lastSpawnX, sdy = y - lastSpawnY;
-    var gate = lowPower ? 30 : 17;
-    if(seen && sdx * sdx + sdy * sdy > gate * gate){
-      lastSpawnX = x; lastSpawnY = y; spawnTrail(x, y);
-    }
-    /* occasional glitch flicker, more likely at speed */
+    scale += (targetScale - scale) * .3;
+    var targetStretch = Math.min(speed * .045, .09);
+    stretch += (targetStretch - stretch) * .3;
+    /* tilt/stretch pivot on the tip (transform-origin 5px 3px), so the
+       hotspot never moves even while the arrow leans and stretches */
+    inner.style.transform = "rotate(" + tilt.toFixed(2) + "deg) scale(" +
+      (scale * (1 - stretch * .45)).toFixed(3) + "," +
+      (scale * (1 + stretch)).toFixed(3) + ")";
+    /* elementsFromPoint is the priciest call here: throttle to ~14Hz,
+       the tip itself never waits on it */
+    if(stateDirty && now - lastDetect >= 70){ lastDetect = now; detect(); }
+    /* glitch flicker only at real speed */
     if(now > glitchUntil && root.classList.contains("is-glitching"))
       root.classList.remove("is-glitching");
-    if(seen && now > nextGlitch){
-      nextGlitch = now + 2400 + Math.random() * 3200;
-      if(Math.abs(vx) > 1.2 || Math.random() < .45){
-        glitchUntil = now + 130;
+    if(seen && speed > 1.4 && now > nextGlitch){
+      nextGlitch = now + 900 + Math.random() * 1600;
+      if(Math.random() < .5){
+        glitchUntil = now + 120;
         root.classList.add("is-glitching");
       }
     }
-    var settled = x === tx && y === ty && Math.abs(tilt) < .05 &&
-      Math.abs(scale - targetScale) < .005 && now > glitchUntil;
-    if(!settled || stateDirty) schedule();
+    if(now - lastMoveT > 150) root.classList.remove("is-moving");
+    var settled = Math.abs(tilt - targetTilt) < .05 &&
+      Math.abs(scale - targetScale) < .005 && stretch < .004 &&
+      now > glitchUntil && !stateDirty && now - lastMoveT > 150;
+    if(!settled) schedule();
+    else { vx = vy = speed = 0; lastFrameT = 0; }
   }
   function schedule(){ if(active && !raf && !document.hidden) raf = requestAnimationFrame(frame); }
 
   function onMove(e){
     if(!active || e.pointerType === "touch") return;
-    if(!seen){ seen = true; x = tx = e.clientX; y = ty = e.clientY; root.classList.add("is-visible"); }
-    tx = e.clientX; ty = e.clientY; stateDirty = true;
+    var px = e.clientX, py = e.clientY, now = performance.now();
+    if(!seen){
+      seen = true; tx = x = px; ty = y = py;
+      lastPX = px; lastPY = py; lastEventT = now; lastMoveT = now;
+      root.classList.add("is-visible"); place();
+      stateDirty = true; schedule(); return;
+    }
+    var segX = px - lastPX, segY = py - lastPY;
+    var dist = Math.hypot(segX, segY);
+    var dt = now - lastEventT;
+    if(dt > 80){ vx = vy = 0; }              /* pause: no stale velocity */
+    else if(dt > 0){
+      vx += (segX / dt - vx) * .45;
+      vy += (segY / dt - vy) * .45;
+    }
+    speed = Math.hypot(vx, vy);
+    /* tip follows 1:1, same frame — no lerp, no rAF wait */
+    tx = x = px; ty = y = py; place();
+    root.classList.add("is-moving"); lastMoveT = now;
+    /* sparks along the travelled segment, distance-gated, capped/event */
+    sparkAcc += dist;
+    var gate = SPARK_GATE[quality], spawned = 0;
+    while(sparkAcc >= gate && spawned < 4){
+      sparkAcc -= gate; spawned++;
+      var f = dist > 0 ? 1 - (sparkAcc / dist) : 1;
+      spawnSpark(lastPX + segX * clamp(f, 0, 1), lastPY + segY * clamp(f, 0, 1));
+    }
+    if(spawned === 4) sparkAcc = Math.min(sparkAcc, gate);
+    /* code glyphs: rarer, only at speed, time-throttled */
+    glyphAcc += dist;
+    if(glyphAcc >= GLYPH_GATE[quality] && speed > .3 && now - lastGlyphT > 90){
+      glyphAcc = 0; lastGlyphT = now; spawnGlyph(px, py);
+    } else if(glyphAcc > GLYPH_GATE[quality] * 2) glyphAcc = GLYPH_GATE[quality];
     if(down && !dragging){
       var ddx = tx - downX, ddy = ty - downY;
       if(ddx * ddx + ddy * ddy > 36) dragging = true;
     }
+    lastPX = px; lastPY = py; lastEventT = now;
+    stateDirty = true;
     schedule();
   }
   function onDown(e){
     if(!active || e.pointerType === "touch" || (e.button !== undefined && e.button !== 0)) return;
-    tx = e.clientX; ty = e.clientY; down = true; dragging = false;
+    tx = x = e.clientX; ty = y = e.clientY; down = true; dragging = false;
     downX = tx; downY = ty; stateDirty = true;
-    if(!seen){ seen = true; x = tx; y = ty; root.classList.add("is-visible"); }
+    lastPX = tx; lastPY = ty; lastEventT = performance.now();
+    if(!seen){ seen = true; root.classList.add("is-visible"); }
+    place();
     burst(tx, ty); schedule();
   }
   function onUp(){
     if(!active) return;
     down = false; dragging = false; stateDirty = true; schedule();
   }
-  function hide(){ root.classList.remove("is-visible"); seen = false; down = false; dragging = false; }
+  function hide(){
+    root.classList.remove("is-visible"); root.classList.remove("is-moving");
+    seen = false; down = false; dragging = false; vx = vy = speed = 0;
+  }
 
   document.addEventListener("pointermove", onMove, { passive: true });
   document.addEventListener("pointerdown", onDown, { passive: true });
@@ -9870,7 +9974,7 @@ render();
   window.addEventListener("blur", hide);
   document.addEventListener("visibilitychange", function(){
     if(document.hidden){ if(raf) cancelAnimationFrame(raf); raf = 0; }
-    else if(active && seen){ x = tx; y = ty; schedule(); } /* resume in place, no jump-trail */
+    else if(active && seen){ place(); lastFrameT = 0; schedule(); } /* resume in place */
   });
 
   var toggle = document.getElementById("gCursorSwitch");
@@ -9883,7 +9987,7 @@ render();
       hide();
       if(raf) cancelAnimationFrame(raf);
       raf = 0;
-      trailPool.concat(burstPool, ringPool).forEach(function(d){
+      sparkPool.concat(glyphPool, burstPool, ringPool).forEach(function(d){
         if(d.getAnimations) d.getAnimations().forEach(function(a){ a.cancel(); });
         d.style.opacity = "0";
       });
@@ -9909,6 +10013,9 @@ render();
     _state: function(){
       return { active: active, pref: pref, state: state, seen: seen,
         x: Math.round(x), y: Math.round(y), dragging: dragging,
+        speed: Math.round(speed * 100) / 100, quality: quality,
+        sparkPool: sparkPool.length, glyphPool: glyphPool.length,
+        transform: root.style.transform,
         nativeHidden: document.documentElement.classList.contains("hacker-cursor") };
     }
   };
