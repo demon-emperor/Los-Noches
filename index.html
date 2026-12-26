@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Yatra+One&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* ============ CyberShield design system ============ */
 :root{
@@ -1732,6 +1732,190 @@ section[id],header[id]{scroll-margin-top:86px}
   html{scroll-behavior:auto}
   .skip-link{transition:none}
 }
+
+/* ============================================================
+   NEO-HIMALAYAN CYBER SHRINE — signature design layer
+   Nepal geometry (mandala rings, prayer flags, mountain ridge,
+   shrine arches, Devanagari accents) x CyberPop x hacker neon.
+   Cheap paint only: gradients, clip-path, transform/opacity.
+   ============================================================ */
+:root{
+  --flag-blue:#3b82f6; --flag-white:#f4f7ff; --flag-red:#f0435a;
+  --flag-green:#2fbf71; --flag-yellow:#f5c518;
+  --neon:#39ff88; --gold:#f0b429; --crimson:#e63b4e;
+  --flag-grad:linear-gradient(90deg,var(--flag-blue) 0 20%,var(--flag-white) 20% 40%,var(--flag-red) 40% 60%,var(--flag-green) 60% 80%,var(--flag-yellow) 80% 100%);
+  --shrine-grad:linear-gradient(92deg,#7dd3fc 0%,var(--neon) 52%,var(--gold) 110%);
+}
+::selection{background:var(--neon);color:#04150b}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 5px rgba(57,255,136,.18)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#020617}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--flag-blue),#0ea5e9 45%,var(--flag-green));border-radius:8px;border:2px solid #020617}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#60a5fa,var(--neon))}
+html{scrollbar-color:#0ea5e9 #020617}
+#routeShimmer{background:var(--flag-grad);height:4px;box-shadow:0 0 14px rgba(57,255,136,.55)}
+
+/* prayer-flag strip riding under the sticky nav */
+nav{border-bottom:none}
+nav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--flag-blue) 0 56px,var(--flag-white) 56px 112px,var(--flag-red) 112px 168px,var(--flag-green) 168px 224px,var(--flag-yellow) 224px 280px);
+  opacity:.92;box-shadow:0 3px 14px rgba(2,8,30,.55)}
+.brand small{color:var(--gold)}
+.logo-shield{filter:drop-shadow(0 0 10px rgba(240,180,41,.5)) drop-shadow(0 0 16px rgba(34,211,238,.35))}
+.nav-links a::after{background:var(--flag-grad);height:3px}
+.xp-chip{border-color:rgba(240,180,41,.45);color:var(--gold);background:linear-gradient(160deg,rgba(240,180,41,.14),rgba(22,33,64,.85))}
+.help-cta{background:linear-gradient(92deg,var(--crimson),#f97316)!important}
+
+/* ---- hero: rotating mandala + mountain ridge horizon ---- */
+.hero{padding-bottom:118px}
+.hero::before{content:"";position:absolute;top:-190px;right:-170px;width:640px;height:640px;border-radius:50%;
+  pointer-events:none;opacity:.5;
+  background:
+    repeating-conic-gradient(from 0deg,rgba(125,211,252,.5) 0deg 1.6deg,transparent 1.6deg 10deg),
+    repeating-conic-gradient(from 5deg,rgba(240,180,41,.4) 0deg 1.2deg,transparent 1.2deg 15deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 41%,#000 42% 58%,transparent 59% 66%,#000 67% 72%,transparent 73%);
+          mask-image:radial-gradient(circle,transparent 0 41%,#000 42% 58%,transparent 59% 66%,#000 67% 72%,transparent 73%);
+  animation:mandalaSpin 110s linear infinite}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:104px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,42,84,.55),rgba(3,6,18,.96) 78%);
+  clip-path:polygon(0 78%,6% 58%,11% 70%,17% 38%,22% 62%,28% 30%,33% 55%,39% 20%,44% 48%,50% 34%,56% 58%,61% 24%,67% 52%,73% 36%,79% 62%,85% 28%,90% 54%,95% 42%,100% 64%,100% 100%,0 100%)}
+@keyframes mandalaSpin{to{transform:rotate(360deg)}}
+.hero .wrap{position:relative;z-index:1}
+.hero h1 .grad{background:var(--shrine-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dev-accent{display:inline-block;margin-left:14px;font-family:"Yatra One",serif;font-size:17px;letter-spacing:.04em;
+  color:var(--gold);opacity:.92;vertical-align:middle;text-shadow:0 0 18px rgba(240,180,41,.35)}
+.pill{border-color:rgba(240,180,41,.4)}
+.pill .dot{background:var(--neon);box-shadow:0 0 10px var(--neon)}
+.hero-stats{border:1px solid rgba(240,180,41,.28);border-radius:18px 18px 18px 6px;
+  background:linear-gradient(160deg,rgba(13,32,68,.72),rgba(7,19,38,.72))}
+.hstat b{color:#fff}
+.hstat:nth-child(1) b{color:#7dd3fc}.hstat:nth-child(2) b{color:var(--neon)}
+.hstat:nth-child(3) b{color:var(--gold)}.hstat:nth-child(4) b{color:#fda4af}
+.hero-trust .tick{color:var(--neon)}
+
+/* mandala ring behind the globe */
+.globe-stage::before{inset:-1%;border:none;opacity:.85;
+  background:repeating-conic-gradient(from 0deg,rgba(57,255,136,.75) 0deg 2deg,transparent 2deg 12deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 47.5%,#000 48% 50%,transparent 50.5%);
+          mask-image:radial-gradient(circle,transparent 0 47.5%,#000 48% 50%,transparent 50.5%);
+  animation:mandalaSpin 70s linear infinite}
+.globe-stage::after{inset:-6.5%;border:1px solid rgba(240,180,41,.35);border-top-color:var(--gold);
+  border-right-color:rgba(57,255,136,.6);animation:spin 34s linear infinite reverse}
+
+/* ---- chapter section headers: 01 · Learn, mandala-dot ornament ---- */
+body{counter-reset:chapter}
+.sec-head{counter-increment:chapter;position:relative}
+.sec-head .kicker{display:inline-flex;align-items:center;gap:10px;color:var(--gold)}
+.sec-head .kicker::before{content:counter(chapter,decimal-leading-zero);
+  font-family:"Yatra One",serif;font-size:19px;letter-spacing:.02em;line-height:1;
+  color:#04150b;background:linear-gradient(150deg,var(--gold),#f5c518);
+  width:auto;height:auto;min-width:38px;text-align:center;overflow:visible;flex:none;
+  padding:6px 11px 4px;border-radius:999px 999px 999px 4px;box-shadow:0 4px 16px rgba(240,180,41,.35)}
+.sec-head .kicker::after{content:"";width:54px;height:2px;border-radius:2px;background:var(--flag-grad);opacity:.9}
+.sec-head h2{letter-spacing:-.015em}
+.page-head .kicker{color:var(--gold)}
+.page-head::after{background:var(--flag-grad);width:110px;height:4px;box-shadow:0 0 16px rgba(57,255,136,.4)}
+section.alt{background:
+  radial-gradient(rgba(125,211,252,.07) 1.2px,transparent 1.3px) 0 0/26px 26px,
+  linear-gradient(180deg,rgba(10,16,38,.65),rgba(5,8,22,.2))}
+
+/* ---- shrine cards: asymmetric corner, arch icon, diamond stud ---- */
+.card,.cred-card,.lesson-block,.tool,.scan-box{border-radius:22px 22px 22px 7px}
+.card::after{content:"";position:absolute;top:14px;right:14px;width:9px;height:9px;pointer-events:none;
+  background:linear-gradient(135deg,var(--gold),var(--crimson));transform:rotate(45deg);opacity:.55;
+  transition:opacity .25s,transform .35s var(--ease-out,ease)}
+.card:hover::after{opacity:1;transform:rotate(225deg) scale(1.15)}
+.card:hover{border-color:rgba(57,255,136,.45);box-shadow:0 0 0 1px rgba(57,255,136,.18),0 16px 44px rgba(2,8,30,.6),0 0 34px rgba(57,255,136,.07)}
+.icon{position:relative;border-radius:999px 999px 14px 14px}
+.icon::after{content:"";position:absolute;inset:-6px;border-radius:999px 999px 18px 18px;pointer-events:none;
+  border:1.5px dashed rgba(240,180,41,.0);transition:border-color .25s}
+.card:hover .icon::after,.road-step:hover .icon::after{border-color:rgba(240,180,41,.65);animation:mandalaSpin 7s linear infinite}
+.road-step{border-radius:22px 22px 22px 7px}
+.road-step .n{border-radius:999px 999px 12px 12px;background:linear-gradient(160deg,var(--gold),var(--crimson));color:#fff;
+  font-family:"Yatra One",serif;font-size:19px;box-shadow:0 0 20px rgba(240,67,90,.4)}
+.attack-banner,.guardian-strip{border-radius:64px 22px 22px 7px!important}
+.cta-band{border-radius:110px 110px 26px 10px;border-color:rgba(240,180,41,.4);
+  background:radial-gradient(640px 240px at 50% -40px,rgba(240,180,41,.2),transparent 70%),
+             linear-gradient(120deg,rgba(34,211,238,.16),rgba(57,255,136,.1) 55%,rgba(139,92,246,.2))}
+.next-step{border-radius:54px 22px 22px 7px;border-color:rgba(240,180,41,.35)}
+.faq-item,.mini-row,.check-item,.lesson-row{border-radius:16px 16px 16px 6px}
+.modal{border-radius:44px 22px 22px 10px;border-color:rgba(240,180,41,.4)}
+
+/* ---- buttons: pill + shield notch + prayer-flag edge ---- */
+.btn{border-radius:999px 999px 999px 16px}
+.btn-primary{background:linear-gradient(92deg,#2563eb,#0284c7 55%,#059669);color:#fff;
+  box-shadow:0 12px 32px rgba(2,132,199,.42),inset 0 -3px 0 rgba(245,197,24,.85)}
+.btn-primary:hover{background:linear-gradient(92deg,#1d4ed8,#0369a1 55%,#047857);
+  box-shadow:0 16px 40px rgba(5,150,105,.45),inset 0 -3px 0 var(--gold)}
+.btn-ghost{border-radius:999px 999px 999px 16px}
+.btn-ghost:hover{border-color:rgba(57,255,136,.6);color:#d9ffe9}
+.chip.on{background:linear-gradient(92deg,rgba(57,255,136,.2),rgba(240,180,41,.18));border-color:var(--neon)}
+.small-btn{border-radius:999px 999px 999px 12px}
+.g-act{border-radius:999px 999px 999px 12px}
+.g-act.primary{background:linear-gradient(92deg,#059669,#0284c7);color:#fff}
+
+/* ---- dashboard: mandala progress ring + medallion badges ---- */
+.ring-wrap::before{content:"";position:absolute;inset:-13px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(240,180,41,.8) 0deg 2.4deg,transparent 2.4deg 14deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 48%,#000 48.5% 50%,transparent 50.5%);
+          mask-image:radial-gradient(circle,transparent 0 48%,#000 48.5% 50%,transparent 50.5%);
+  animation:mandalaSpin 46s linear infinite}
+.badge{border-radius:44px 18px 18px 7px}
+.badge .medal{border-radius:999px 999px 16px 16px;border:2px solid rgba(240,180,41,.6);
+  box-shadow:0 0 0 4px rgba(240,180,41,.12),inset 0 2px 6px rgba(255,255,255,.2),0 10px 24px rgba(1,6,24,.4)}
+.badge.earned{border-color:rgba(240,180,41,.55);box-shadow:0 14px 34px rgba(1,6,24,.45),0 0 30px rgba(240,180,41,.16)}
+.dash-grid .card::before{background:var(--flag-grad);height:4px}
+.bar i{background:linear-gradient(90deg,var(--flag-blue),#38bdf8 45%,var(--neon))}
+.score-panel{border-radius:64px 22px 22px 7px;border-color:rgba(240,180,41,.4)}
+
+/* scanner shrine touches */
+.scan-drop{border-radius:64px 22px 22px 10px;border-color:rgba(57,255,136,.5)}
+.scan-drop.drag{border-color:var(--neon)}
+.scan-head{border-radius:44px 20px 20px 8px}
+.scan-progress .sp-bar i{background:linear-gradient(90deg,var(--flag-blue),#38bdf8,var(--neon),var(--gold))}
+
+/* ---- footer: ridge silhouette + mandala watermark ---- */
+footer{position:relative;overflow:hidden;border-top:none;padding-top:96px}
+footer::before{content:"";position:absolute;top:0;left:0;right:0;height:64px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(14,42,84,.7),rgba(3,4,12,.9));
+  clip-path:polygon(0 0,100% 0,100% 34%,94% 66%,88% 40%,82% 78%,76% 48%,70% 84%,64% 44%,58% 72%,52% 38%,46% 80%,40% 50%,34% 86%,28% 46%,22% 74%,16% 42%,10% 70%,5% 52%,0 76%)}
+footer::after{content:"";position:absolute;right:-150px;bottom:-190px;width:430px;height:430px;border-radius:50%;
+  pointer-events:none;opacity:.16;
+  background:repeating-conic-gradient(from 0deg,rgba(240,180,41,.9) 0deg 1.6deg,transparent 1.6deg 10deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 40%,#000 41% 62%,transparent 63%);
+          mask-image:radial-gradient(circle,transparent 0 40%,#000 41% 62%,transparent 63%);
+  animation:mandalaSpin 130s linear infinite}
+footer .wrap{position:relative;z-index:1}
+.foot .foot-h{color:var(--gold)}
+.foot a:hover{color:var(--neon)}
+.foot-created{position:relative;padding-top:34px}
+.foot-created::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:min(420px,80%);height:5px;border-radius:3px;background:var(--flag-grad);opacity:.95}
+.foot-created .fc-name{font-family:"Yatra One",serif;font-weight:400;letter-spacing:.01em;
+  background:linear-gradient(92deg,var(--gold),#f5c518 40%,var(--neon));-webkit-background-clip:text;background-clip:text;color:transparent}
+.created-by{border-radius:80px 24px 24px 10px;border-color:rgba(240,180,41,.45)}
+.created-by .cb-name{font-family:"Yatra One",serif;font-weight:400}
+#backTop{border-radius:999px 999px 14px 14px;border-color:rgba(240,180,41,.55);color:var(--gold)}
+.toast{border-radius:26px 16px 16px 6px}
+.toast::before{background:var(--flag-grad);width:5px}
+
+@media(max-width:720px){
+  .hero{padding-bottom:92px}
+  .hero::before{width:420px;height:420px;top:-150px;right:-190px;opacity:.38}
+  .hero::after{height:72px}
+  .dev-accent{display:block;margin:12px 0 0;font-size:16px}
+  .cta-band{border-radius:64px 64px 24px 10px}
+  .attack-banner,.guardian-strip{border-radius:40px 20px 20px 7px!important}
+  footer{padding-top:84px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero::before,.globe-stage::before,.globe-stage::after,.ring-wrap::before,footer::after,
+  .card:hover .icon::after{animation:none!important}
+}
+html.low-power .hero::before,html.low-power .globe-stage::before,html.low-power .ring-wrap::before,
+html.low-power footer::after{animation:none}
+html.intro-open .hero::before,html.intro-open footer::after{animation-play-state:paused}
+
 </style>
 </head>
 <body>
@@ -3557,6 +3741,7 @@ function viewHome(){
   /* ===== BEGINNING: hero ===== */
   '<header class="hero" id="home-hero"><div class="wrap hero-grid">'+
     '<div><span class="pill"><span class="dot"></span> CYBERSECURITY MADE SIMPLE</span>'+
+    '<span class="dev-accent" aria-hidden="true">सुरक्षा · शान्ति · शक्ति</span>'+
     '<h1><span class="line word">Your Digital World.</span>'+
     '<span class="line word grad" style="animation-delay:.14s">Your Responsibility.</span></h1>'+
     '<p class="sub">Learn to spot scams, protect your accounts and money, and use the internet with confidence — in simple steps anyone can follow.</p>'+
