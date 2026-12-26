@@ -1226,22 +1226,15 @@ html.low-power .card:hover,html.low-power .btn:hover,html.low-power .lesson-row:
 html.low-power .mini-row:hover,html.low-power .chip:hover{transform:none}
 
 /* ============ CyberShield intro (video -> words -> reveal) ============
-   True fullscreen on every aspect ratio: the overlay fills the dynamic
-   viewport and the video uses object-fit:contain, so the WHOLE 16:9 frame
-   is always visible, never cropped. The letterbox area is filled by a
-   static blurred poster frame behind the video (blurred once, cached by
-   the compositor), so bars look intentional on ultrawide/portrait screens.
-   Nothing is filtered or backdrop-blurred OVER the video — that forced a
+   The video fills the whole screen edge to edge (object-fit:cover),
+   cropping the 16:9 frame to the viewport's aspect ratio. Nothing is
+   filtered or backdrop-blurred over the video — that forced a
    full-screen repaint every frame and made playback feel laggy. */
-#csIntro{position:fixed;inset:0;z-index:400;background:#03040c;display:none;overflow:hidden;
-  width:100vw;width:100dvw;height:100vh;height:100dvh}
+#csIntro{position:fixed;inset:0;z-index:400;background:#03040c;display:none;overflow:hidden}
 #csIntro.show{display:block}
-.cs-intro-backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  transform:scale(1.18) translateZ(0);filter:blur(42px) brightness(.5) saturate(1.25);
-  pointer-events:none}
-#csIntroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-  background:transparent;transform:translateZ(0)}
-#csIntro.words #csIntroVideo,#csIntro.words .cs-intro-backdrop{visibility:hidden}
+#csIntroVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  background:#03040c;transform:translateZ(0)}
+#csIntro.words #csIntroVideo{visibility:hidden}
 .cs-intro-loading{position:absolute;inset:0;z-index:2;display:none;place-items:center;
   pointer-events:none;text-align:center}
 #csIntro.loading .cs-intro-loading,#csIntro.buffering .cs-intro-loading{display:grid}
@@ -1377,7 +1370,6 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 </head>
 <body>
 <div id="csIntro" role="dialog" aria-modal="true" aria-label="CyberShield intro">
-  <img class="cs-intro-backdrop" id="csIntroBackdrop" src="intro-poster.jpg" alt="" aria-hidden="true">
   <video id="csIntroVideo" playsinline muted preload="auto" poster="intro-poster.jpg" aria-label="CyberShield intro video"></video>
   <div class="cs-intro-loading" aria-hidden="true"><div><div class="spin"></div><p id="csIntroLoadText">Loading intro…</p></div></div>
   <div class="cs-intro-words" id="csIntroWords" aria-hidden="true">
@@ -1407,7 +1399,6 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
   var overlay=document.getElementById("csIntro"), video=document.getElementById("csIntroVideo"),
       bar=document.getElementById("csIntroBar"), skipBtn=document.getElementById("csIntroSkip"),
       soundBtn=document.getElementById("csIntroSound"),
-      backdrop=document.getElementById("csIntroBackdrop"),
       loadText=document.getElementById("csIntroLoadText");
   if(!overlay||!video) return;
   var SOURCES=["intro.mp4","intro.mp4"],
@@ -1491,7 +1482,6 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
   function trySource(){
     if(srcIdx>=SOURCES.length){ showWords(); return; }
     video.poster=POSTERS[srcIdx];
-    if(backdrop) backdrop.src=POSTERS[srcIdx];
     video.src=SOURCES[srcIdx]; video.load();
     maybePlay();
   }
@@ -1546,11 +1536,6 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     if(phase!=="video"||started) return;
     srcIdx++; trySource();
   },true);
-  if(backdrop) backdrop.addEventListener("error",function(){
-    /* poster missing beside the page too: gradient background remains */
-    if(backdrop.getAttribute("src")===POSTERS[0]) backdrop.src=POSTERS[1];
-    else backdrop.style.display="none";
-  });
   skipBtn.addEventListener("click",function(){ if(phase==="video") showWords(); else finish(); });
   soundBtn.addEventListener("click",function(){
     video.muted=!video.muted; soundUi();
