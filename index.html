@@ -5102,14 +5102,22 @@ return {
    - model-not-found (fast 404) may walk up to 6 candidates, but a
      timeout retries only ONCE with the next-fastest model — never
      a stack of sequential long timeouts,
+   - a busy/overloaded model (HTTP 503/500, or a 429 whose message
+     says overloaded/try-again rather than quota exhausted) hops
+     to the next-fastest model after 1s, then 2s backoff, up to 3
+     models total, before any built-in fallback; the busy model
+     is skipped for 10 minutes (cooldown in localStorage) and the
+     model that finally answers becomes the cached one,
    - surface the provider's exact error message instead of guessing.
    Used by the Guardian and the Scam Attack AI attacker so both
    behave identically.
    ===================================================================== */
 var AiModels = (function(){
 "use strict";
-var CACHE_V = 3; /* bump when candidate selection changes: old cached
-                    models (retired 2.0, slow thinking Flash) never reused */
+var CACHE_V = 4; /* bump when candidate selection changes: old cached
+                    models (retired 2.0, slow thinking Flash, and the
+                    full gemini-3.8-flash cached before strict
+                    Flash-Lite-first ranking) are never reused */
 var listCache = {}; /* provider+key-tail -> ranked candidates */
 function cacheId(provider, key){
   return CACHE_V + ":" + provider + ":" + String(key || "").slice(-6);
@@ -5149,22 +5157,26 @@ function geminiScore(name){
   var version = v ? parseFloat(v[1])
     : (name === "gemini-flash-latest" ? 3.7
        : (name.indexOf("latest") !== -1 ? 3.5 : 0));
-  var s = 100 - version * 8; /* newer generation preferred, any era */
-  /* Speed first for voice/chat: Flash-Lite (fastest, minimal
-     thinking) before full Flash before Pro. A lite model one
-     generation older still beats a newer thinking Flash. */
-  if(name.indexOf("flash") !== -1 && name.indexOf("lite") !== -1) s -= 45;
-  else if(name.indexOf("flash") !== -1) s -= 20;
-  if(name.indexOf("pro") !== -1) s += 25;
+  /* Strict tiers, speed first for voice/chat: ANY *-lite variant
+     before ANY full Flash before other models before Pro — a lite
+     model generations older still beats a newer thinking Flash
+     (the full gemini-3.8-flash is what 503'd under high demand
+     while lite models sat unused). Newest generation wins only
+     within a tier. */
+  var tier = name.indexOf("lite") !== -1 ? 0
+    : (name.indexOf("flash") !== -1 ? 1
+    : (name.indexOf("pro") !== -1 ? 3 : 2));
+  var s = tier * 1000 + (100 - version * 8);
   if(/preview|exp/.test(name)) s += 28;
   if(/-\d{3}$/.test(name) || /-\d{2}-\d{4}/.test(name)) s += 15;
   /* Not plain text chat: keep only as a last resort. */
-  if(/image|live|audio|robotics|computer-use|deep-research|transcribe|native/.test(name)) s += 220;
+  if(/image|live|audio|robotics|computer-use|deep-research|transcribe|native/.test(name)) s += 5000;
   /* Retired / deprecated / eligibility-gated names: the list may
-     still show them while generateContent 404s, so try them last. */
-  if(/^gemini-(1\.5|2\.0)-/.test(name)) s += 400;
+     still show them while generateContent 404s, so try them last
+     within their tier. */
+  if(/^gemini-(1\.5|2\.0)-/.test(name)) s += 600;
   if(["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash",
-      "gemini-3.7-flash", "gemini-4-argon"].indexOf(name) !== -1) s += 300;
+      "gemini-3.7-flash", "gemini-4-argon"].indexOf(name) !== -1) s += 500;
   if(name === "gemini-2.5-flash-lite") s += 120; /* prior-users only */
   return s;
 }
@@ -5287,6 +5299,52 @@ function isModelMissing(r){
   }
   return false;
 }
+/* Busy/overloaded model, worth hopping to the next-fastest model:
+   HTTP 503/500 always; a 429 only when the provider's own words
+   say overloaded / high demand / try again — a quota-exhausted
+   429 must NOT model-hop (every model shares the same quota, so
+   hopping just burns the wait). */
+function isTransient(r){
+  if(!r) return false;
+  if(r.status === 503 || r.status === 500) return true;
+  if(r.status !== 429) return false;
+  var msg = (providerMessage(r.body) + " " + providerReason(r.body)).toLowerCase();
+  if(/quota|exhausted|billing|daily limit|resource_exhausted/.test(msg)) return false;
+  return /overload|high demand|capacity|temporarily|unavailable|try again|busy/.test(msg);
+}
+/* A model that just 503'd is skipped for 10 minutes (persisted,
+   so a reload doesn't walk straight back into the busy model).
+   Stored as {"provider:model": expiryEpochMs}; expired entries
+   are pruned on read. */
+var COOLDOWN_KEY = "cybershield_ai_model_cooldown_v1";
+var COOLDOWN_MS = 10 * 60 * 1000;
+function readCooldowns(){
+  try{
+    var raw = JSON.parse(localStorage.getItem(COOLDOWN_KEY) || "{}");
+    var now = Date.now(), out = {}, changed = false;
+    Object.keys(raw || {}).forEach(function(k){
+      if(raw[k] > now) out[k] = raw[k]; else changed = true;
+    });
+    if(changed) localStorage.setItem(COOLDOWN_KEY, JSON.stringify(out));
+    return out;
+  }catch(e){ return {}; }
+}
+function markCooldown(provider, model){
+  try{
+    var all = readCooldowns();
+    all[provider + ":" + model] = Date.now() + COOLDOWN_MS;
+    localStorage.setItem(COOLDOWN_KEY, JSON.stringify(all));
+  }catch(e){}
+}
+function isCooling(provider, model){
+  return !!readCooldowns()[provider + ":" + model];
+}
+function clearCooldowns(){
+  try{ localStorage.removeItem(COOLDOWN_KEY); }catch(e){}
+}
+function wait(ms){
+  return new Promise(function(resolve){ setTimeout(resolve, ms); });
+}
 /* Fast generation config: small output cap (~600) and thinking
    OFF (thinkingBudget 0) on 2.5+/latest Flash-Lite/Flash — a
    thinking model generating up to 1536 tokens is what blew the
@@ -5316,18 +5374,39 @@ function isTimeout(err){ return !!err && err.name === "AbortError"; }
 /* attempt(candidate) -> Promise<{ok,status,body,text}>; network
    errors throw. Resolves that result plus {model, apiVersion,
    tried:[names], listErrors:[...]}. Retries the next candidate
-   (max 6 generation tries total) only on model-not-found;
-   auth/quota/other errors stop immediately with the provider's
-   exact message in body. cached may be {name,apiVersion} or a
-   plain name string; onStale() fires when the cached model 404s
-   so the caller can erase it from storage. */
-function run(provider, key, cached, attempt, onModel, onStale){
-  var tried = [], triedKeys = {}, timeouts = 0;
+   on model-not-found (max 6 generation tries total), on an empty
+   answer, and on a busy/overloaded model (503/500/overload-429:
+   1s then 2s backoff, max 3 busy models total, busy model put
+   on a 10-minute cooldown). Auth/quota/other errors stop
+   immediately with the provider's exact message in body.
+   cached may be {name,apiVersion} or a plain name string;
+   onStale() fires when the cached model 404s or is busy so the
+   caller can erase it from storage; opts.onRetry({model,status})
+   fires before each busy-model hop so the UI can say so, and
+   opts.backoff overrides the [1000,2000] waits (tests). */
+function run(provider, key, cached, attempt, onModel, onStale, opts){
+  opts = opts || {};
+  var backoffs = opts.backoff || [1000, 2000];
+  var tried = [], triedKeys = {}, timeouts = 0, busyFailures = 0;
+  function notifyRetry(candidate, r){
+    if(opts.onRetry) try{
+      opts.onRetry({ model:candidate.name, status:r ? r.status : 503 });
+    }catch(e){}
+  }
+  function backoffWait(){
+    /* After the 1st busy model wait 1s, after the 2nd wait 2s. */
+    return wait(backoffs[Math.min(busyFailures - 1, backoffs.length - 1)] || 0);
+  }
   function tryList(list){
     var budget = 6 - tried.length;
-    var queue = (list || []).filter(function(c){
+    var untried = (list || []).filter(function(c){
       return c && c.name && !triedKeys[c.name + "@" + (c.apiVersion || "")];
-    }).slice(0, Math.max(0, budget));
+    });
+    /* Skip models on busy-cooldown while any alternative exists;
+       if every candidate is cooling, try them anyway rather than
+       failing without a single attempt. */
+    var fresh = untried.filter(function(c){ return !isCooling(provider, c.name); });
+    var queue = (fresh.length ? fresh : untried).slice(0, Math.max(0, budget));
     function next(i){
       if(i >= queue.length) return Promise.resolve(null);
       var candidate = queue[i];
@@ -5339,6 +5418,19 @@ function run(provider, key, cached, attempt, onModel, onStale){
         r.tried = tried.slice();
         if(r.ok && r.text){
           if(onModel) try{ onModel(candidate.name, candidate.apiVersion || ""); }catch(e){}
+          return r;
+        }
+        if(isTransient(r)){
+          /* Busy model: cool it down, then hop to the next-fastest
+             after a short backoff — up to 3 busy models total
+             before giving up. If this queue runs out first, the
+             caller (cached/discovery path) supplies more models. */
+          busyFailures++;
+          markCooldown(provider, candidate.name);
+          if(busyFailures < 3 && i + 1 < queue.length){
+            notifyRetry(candidate, r);
+            return backoffWait().then(function(){ return next(i + 1); });
+          }
           return r;
         }
         /* Empty answer (thinking ate the cap) or model-not-found:
@@ -5366,6 +5458,19 @@ function run(provider, key, cached, attempt, onModel, onStale){
     return discover(provider, key).then(function(d){
       if(d.candidates.length)
         return tryList(d.candidates).then(function(r){
+          if(r && isTransient(r) && busyFailures < 3){
+            /* Every discovered model tried was busy (or cooling)
+               but the busy budget remains: one more hop onto the
+               fast default names not already tried. */
+            notifyRetry({ name:r.model }, r);
+            return backoffWait().then(function(){
+              return tryList(defaults(provider));
+            }).then(function(r2){
+              var out = r2 || r;
+              out.listErrors = d.errors;
+              return out;
+            });
+          }
           if(r) r.listErrors = d.errors;
           return r;
         });
@@ -5392,14 +5497,29 @@ function run(provider, key, cached, attempt, onModel, onStale){
         ? { name:cached, apiVersion:provider === "gemini" ? "v1beta" : "" }
         : cached);
   if(cachedCandidate && cachedCandidate.name){
+    if(isCooling(provider, cachedCandidate.name)){
+      /* Saved model 503'd within the last 10 minutes: don't walk
+         back into it — discover and use the next-fastest instead. */
+      notifyRetry(cachedCandidate, null);
+      return discoverAndTry();
+    }
     /* Cache hit: call the saved model directly — zero list calls.
-       Discovery runs only if it 404s (retired) or times out
-       (then one retry on the next-fastest discovered model). */
+       Discovery runs if it 404s (retired), answers empty, times
+       out, or is busy (503/500/overload-429: backoff, then hop). */
     return tryList([cachedCandidate]).then(function(r){
-      if(r && (r.ok || !isModelMissing(r))) return r;
+      if(r && r.ok && r.text) return r;
+      if(r && !isModelMissing(r) && !isTransient(r) && !(r.ok && !r.text))
+        return r; /* auth/quota/other: exact error, no hopping */
       if(onStale) try{ onStale(); }catch(e){}
       delete listCache[cacheId(provider, key)];
-      return discoverAndTry().then(function(r2){ return r2 || r; });
+      var hop = function(){
+        return discoverAndTry().then(function(r2){ return r2 || r; });
+      };
+      if(r && isTransient(r)){
+        notifyRetry(cachedCandidate, r);
+        return backoffWait().then(hop);
+      }
+      return hop();
     }, function(err){
       if(isTimeout(err) && timeouts < 2) return discoverAndTry();
       throw err;
@@ -5410,9 +5530,10 @@ function run(provider, key, cached, attempt, onModel, onStale){
 return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
          providerMessage:providerMessage, providerReason:providerReason,
          geminiGenConfig:geminiGenConfig, withThinkingRetry:withThinkingRetry,
-         isTimeout:isTimeout,
+         isTimeout:isTimeout, isTransient:isTransient,
          _rankGemini:rankGemini, _rankGroq:rankGroq, _defaults:defaults,
-         _geminiScore:geminiScore };
+         _geminiScore:geminiScore, _markCooldown:markCooldown,
+         _isCooling:isCooling, _clearCooldowns:clearCooldowns };
 })();
 /* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
@@ -5997,7 +6118,8 @@ function aiErrorText(status, provider, model, tried, r){
   var reasonNote = reason ? " (" + reason + ")" : "";
   var modelNote = model ? " (model: " + model +
     (r && r.apiVersion ? ", API " + r.apiVersion : "") + ")" : "";
-  var triedNote = (tried && tried.length > 1)
+  var triedNote = (tried && tried.length &&
+                   (tried.length > 1 || status === 500 || status === 503))
     ? " Models tried: " + tried.join(", ") + "." : "";
   var listNote = (r && (r.listFailed || status === 404)) ? aiListNote(r) : "";
   if(reason === "API_KEY_INVALID" || /api key not valid/i.test(msg))
@@ -6013,6 +6135,9 @@ function aiErrorText(status, provider, model, tried, r){
   if(status === 429)
     return provider + " says the free rate limit / quota is reached (HTTP 429)" + modelNote + "." + exact +
       " Wait a bit and try again." + triedNote;
+  if(status === 500 || status === 503)
+    return provider + "'s models are busy right now (HTTP " + status + ")" + reasonNote + modelNote + "." + exact +
+      triedNote + " Your key is fine — wait a minute and ask again; the busy models are skipped automatically for 10 minutes.";
   if(status === 404)
     return provider + " could not find a usable model for this key (HTTP 404)" + modelNote + "." +
       exact + triedNote + listNote +
@@ -6057,7 +6182,7 @@ function aiFetch(url, opts){
     throw err;
   });
 }
-function aiGenerate(provider, key, system, turns, maxTokens){
+function aiGenerate(provider, key, system, turns, maxTokens, onRetry){
   /* turns: [{role:"user"|"assistant", text}] — one real generation.
      Cached working model is called directly (zero list calls);
      otherwise the fastest model this key can use is discovered
@@ -6104,7 +6229,8 @@ function aiGenerate(provider, key, system, turns, maxTokens){
   }
   return AiModels.run(provider, key, cachedAiModel(provider), attempt,
     function(model, apiVersion){ rememberAiModel(provider, model, apiVersion); },
-    function(){ clearAiModel(); });
+    function(){ clearAiModel(); },
+    { onRetry:onRetry });
 }
 function aiAsk(question){
   var provider = prefs.aiProvider, key = prefs.aiKey;
@@ -6114,7 +6240,9 @@ function aiAsk(question){
   var slowNote = setTimeout(function(){
     setStatus("Guardian is still thinking… (" + label + " is slow right now, waiting up to 45s)");
   }, 10000);
-  return aiGenerate(provider, key, AI_SYSTEM, turns, 600).then(function(r){
+  return aiGenerate(provider, key, AI_SYSTEM, turns, 600, function(){
+    setStatus("Guardian is thinking… (model busy, trying another)");
+  }).then(function(r){
     clearTimeout(slowNote);
     if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried, r));
     if(!r.text) throw new Error(label + " returned an empty answer (model: " + r.model + ").");
@@ -6152,7 +6280,9 @@ function aiTest(){
      sends one real generation, auto-selecting a model this key can
      use, and only then claims the key works. */
   aiGenerate(provider, key, "You are a connection test. Reply with exactly: OK",
-             [{ role:"user", text:"Reply with exactly: OK" }], 256)
+             [{ role:"user", text:"Reply with exactly: OK" }], 256, function(){
+               status.textContent = "That model is busy — trying another model…";
+             })
   .then(function(r){
     if(r.ok && r.text){
       status.className = "ok";
@@ -7927,8 +8057,9 @@ function aiFetchRaw(provider, key, messages){
       saved.aiModelApiVersion = ""; saved.aiModelCacheV = 0;
       localStorage.setItem("cybershield_voice_v1", JSON.stringify(saved));
     }catch(e){}
-  }).then(function(r){
+  }, { onRetry:function(){ setSub("typing…"); } }).then(function(r){
     if(!r.ok) throw new Error("AI request failed (" + r.status + ", model " + r.model +
+      (r.tried && r.tried.length > 1 ? ", models tried: " + r.tried.join(", ") : "") +
       (AiModels.providerMessage(r.body) ? ": " + AiModels.providerMessage(r.body) : "") + ")");
     return r.text;
   });
