@@ -2596,14 +2596,12 @@ html.low-power .reveal{opacity:1!important;transform:none!important}
       <span class="voice-nav-label">Voice</span>
     </button>
     <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your XP — open dashboard">⚡ 0 XP</a>
-    <a class="help-cta" href="#/premium" aria-label="CyberShield Premium">👑<span>Premium</span></a>
-    <button type="button" id="railSettings" aria-label="Settings">⚙️<span>Settings</span></button>
+    <a class="help-cta" href="#/learn" aria-label="Get started with CyberShield lessons">Get Started →</a>
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
   </div>
   <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"></div>
 </nav>
 
-<div id="topbar"><span id="crumbNow">Overview / <b>Live Monitoring</b></span><span class="top-pill hide-m">◎ Region: <b>Nepal</b></span><span class="top-pill" id="planPill">Plan: <b>Free</b></span><span class="top-pill hide-m">◷ Range: <b>Last 14 days</b></span></div>
 <main id="app" tabindex="-1" aria-label="Page content"></main>
 
 <footer>
@@ -4045,210 +4043,13 @@ var FAQS = [
 ["Can schools or families use CyberShield?","Yes. Lessons use simple English with Nepal-relevant examples, and the simulators and quizzes work well for classroom or family practice. Progress is per-device, so each learner can use their own phone or browser profile."]
 ];
 
-/* ---------- PREMIUM + MONITOR (module 11 core) ---------- */
-var PREMIUM_KEY = "cybershield_premium_v1";
-var PREMIUM_HASH = "c29d391788d853d2003ba0b6b0320ae132caedf93e9c4c47ef6ac8e05201e8f9";
-function isPremium(){ try{ return !!JSON.parse(localStorage.getItem(PREMIUM_KEY) || "null"); }catch(e){ return false; } }
-function scanLimitMB(){ return isPremium() ? 200 : 10; }
-function scanLimitBytes(){ return scanLimitMB() * 1024 * 1024; }
-var PRO_LESSONS = [
-["soc-basics","SOC Basics: How Security Teams Watch","SOC",12,"A Security Operations Center (SOC) is the team that watches alerts from firewalls, endpoints and identity systems, then triages what is real. Analysts work in tiers: Tier 1 triages and escalates, Tier 2 investigates deeper, Tier 3 hunts threats and builds detections.","Alerts are only useful with context: asset owner, user, time, and what normal looks like. Good SOC work is mostly disciplined note-taking — timeline, evidence, decision — so the next analyst can continue without guessing.","Triage = severity × confidence × asset importance|Never close an alert you cannot explain|Document every action with timestamps","A Tier 1 analyst sees 200 failed logins then one success for an admin account at 3 AM. First move?","Close it — one success means the user remembered|Escalate as possible brute-force success and check the session|Wait until morning|Reset every password in the company",1,"Failed-then-success is a classic brute-force pattern. Escalate with evidence and verify the session before assuming it was the user."],
-["incident-response","Incident Response Playbook","SOC",14,"Incident response follows a loop: prepare, detect, analyse, contain, eradicate, recover, and learn. Containment (isolate the device, disable the account) comes before perfect understanding — stop the bleeding first.","Preserve evidence before wiping anything: screenshots, logs, timestamps, hashes. Communicate early and honestly; hiding an incident always makes it worse.","Contain before you fully understand|Preserve evidence, then eradicate|Write the post-incident review while memory is fresh","A laptop shows ransomware encrypting files right now. First action?","Pay quickly|Disconnect it from the network and call IT/security|Restart it repeatedly|Delete the encrypted files",1,"Isolation stops spread to shared drives. Then preserve evidence and start the response playbook."],
-["network-security","Network Security Fundamentals","Network",13,"Networks are defended in layers: firewalls filter traffic, segmentation limits how far an attacker can move, and monitoring spots what slips through. Every open port is a door — close what you do not use.","The CIA triad guides decisions: confidentiality, integrity, availability. Encryption (TLS, VPN) protects data in transit; patching removes known holes attackers scan for automatically.","Segment guest, office and server networks|Default-deny firewall rules|Patch internet-facing systems first","Why segment a guest Wi-Fi from office computers?","Faster internet|An infected guest device cannot reach office systems|Cheaper routers|Better signal",1,"Segmentation contains breaches. One compromised device should never mean the whole network."],
-["ethical-hacking","Ethical Hacking Basics (Legal & Safe)","Offensive",14,"Ethical hacking is authorised testing: written permission, defined scope, and reporting so flaws get fixed. Without permission, the same actions are a crime — in Nepal and everywhere else.","Testers follow phases: reconnaissance, scanning, exploitation, post-exploitation, reporting. Practise only on your own lab, CTF platforms, or systems you own.","Written authorisation before any test|Scope defines what is off-limits|Report findings, never exploit them","A friend asks you to 'hack' their ex's account to check messages. You…","Do it carefully|Refuse — no authorisation, it is illegal|Charge a fee first|Ask for the password instead",1,"No authorisation = unauthorised access, whatever the motive. Offer help securing their own accounts instead."],
-["malware-analysis","Malware Analysis for Beginners","Analysis",13,"Analysts study malware in isolated virtual machines, never on their main system. Static analysis reads the file (hashes, strings, imports); dynamic analysis runs it and watches behaviour.","Indicators of compromise (IOCs) — hashes, domains, IPs — are shared so others can block the same threat. Our scanner's checks (magic bytes, entropy, macros) are the first step of static analysis.","Isolated VM, snapshots, no shared folders|Hash first, run last|Share IOCs, not live samples","Safest place to open a suspicious attachment for study?","Your main laptop|An isolated virtual machine with no personal data|A friend's phone|The office server",1,"Isolation means even if it detonates, nothing real is harmed and you can roll back the snapshot."],
-["phishing-advanced","Advanced Phishing & BEC","Social Eng.",12,"Business Email Compromise (BEC) impersonates executives or vendors to redirect payments. Attackers study org charts, invoice timing and writing style, sometimes hijacking real mailboxes so messages pass every technical check.","Defence is process, not just filters: callback verification for bank-detail changes, dual approval for large payments, and DMARC/SPF/DKIM so your domain cannot be spoofed easily.","Verify payment changes by known phone number|Dual approval above a set amount|DMARC stops domain spoofing","Vendor emails new bank details for a big invoice, marked urgent. You…","Pay to avoid delay|Call the vendor on the number you already have|Reply to the same email asking if real|Pay half as a test",1,"Replying to the same thread may reach the attacker. Independent callback is the control that stops BEC."],
-["cloud-security","Cloud Security Essentials","Cloud",12,"Cloud breaches usually come from misconfiguration, not broken encryption: public storage buckets, over-powerful access keys, and accounts without MFA. The shared-responsibility model means the provider secures the cloud; you secure what you put in it.","Least privilege everywhere: each user and service gets only the access it needs, reviewed regularly. Turn on logging before you need it — you cannot investigate what you did not record.","MFA on every cloud account|No public buckets by default|Rotate and scope access keys","A storage bucket with customer files is set to public. Biggest risk?","Slower downloads|Anyone on the internet can read the data|Higher bill only|Nothing, if files are small",1,"Public means public — scanners find open buckets within hours. Fix permissions and check access logs."],
-["web-security","Web App Security: OWASP Top Risks","Web",14,"Most web attacks exploit a short list: broken access control, injection (SQL/command), cross-site scripting (XSS), and weak authentication. The OWASP Top 10 is the standard checklist developers and testers share.","Fixes are known: parameterised queries stop injection, output encoding stops XSS, and checking permissions on the server — never only hiding buttons in the UI.","Never trust user input|Authorise on the server, every request|Keep frameworks patched","A search box that runs user text directly in a database query risks…","XSS only|SQL injection|Faster results|Better SEO",1,"Unsanitised input in queries is SQL injection. Parameterised queries make input data, never code."],
-["osint","OSINT: Open-Source Intelligence","Intel",11,"OSINT gathers information from public sources: social posts, job ads, leaked-data checkers, domain records. Attackers use it to craft convincing phishing; defenders use it to see their own exposure.","Audit yourself: search your name, email and photos; tighten privacy settings; remember that 'harmless' posts reveal workplace, routine, family and travel dates.","Google yourself like an attacker|Job ads reveal internal tools|Photos leak location and routine","Why do attackers read a company's job postings?","For salary data|They reveal internal software worth targeting|To apply|They do not",1,"Postings list the exact stack — a shopping list for known vulnerabilities and believable lures."],
-["forensics","Digital Forensics First Steps","Forensics",12,"Forensics preserves evidence so it stands up later: photograph the screen, note times, avoid changing the device, and work only on copies (images) verified by hashes.","Order of volatility matters — RAM and network connections vanish first, disk data lasts longest. For ordinary users: stop, screenshot, disconnect, and call professionals or the Cyber Bureau.","Do not 'clean up' before imaging|Hash copies to prove integrity|Chain of custody: who held what, when","After a hack, why not immediately reinstall everything?","Reinstalling is slow|It destroys evidence needed to find the entry point|It costs money|Updates take long",1,"Wiping first erases how they got in — so they can walk back in the same way. Preserve, then rebuild."],
-["grc","Risk, Policy & Compliance Basics","GRC",11,"Security programmes run on risk decisions: what assets matter, what threatens them, and what controls cost versus what breaches cost. Policies turn those decisions into rules people can actually follow.","Frameworks (ISO 27001, NIST CSF) give structure: identify, protect, detect, respond, recover. Even a small shop can apply the same thinking at its scale.","Protect crown-jewel assets first|Policy people can follow beats perfect policy ignored|Review risk when the business changes","A small shop can afford one control. Best first pick?","Fancy firewall|MFA + backups of billing data|New logo|Bigger office",1,"MFA blocks most account takeovers and backups defeat ransomware — highest risk reduction per rupee."],
-["career","Cybersecurity Career Roadmap","Career",10,"Paths branch: SOC analyst, penetration tester, GRC analyst, security engineer. Entry routes include IT helpdesk, networking basics (CompTIA Network+/Security+ level), home labs, CTFs and documented projects like this site.","Employers hire proof of curiosity: a lab notebook, CTF write-ups, a scanner you built, lessons you taught. Certifications open doors; demonstrated skill keeps them open.","Networking + Linux fundamentals first|Build and document projects|Practise legally: labs and CTFs","Strongest first step toward a SOC job?","Buy expensive tools|Learn networking/Linux and practise in a home lab|Memorise hacker movies|Skip IT basics",1,"SOC work is networks, logs and operating systems. Fundamentals plus documented practice beat gear every time."]
-];
-var PRO_DECISIONS = [
-{title:"PRO · BEC payment redirect",scene:"Finance gets an email from the CEO's real mailbox (hijacked) asking to urgently pay a new vendor and keep it confidential. The invoice looks perfect.",choices:["Pay — it came from the real mailbox","Verify by calling the CEO on a known number; follow dual-approval policy","Reply in-thread to confirm"],answer:1,why:"Hijacked mailboxes pass technical checks. Independent verification + dual approval is the control designed for exactly this."},
-{title:"PRO · Ransomware on a server",scene:"A file server is encrypting shares. Backups exist but the backup console uses the same admin password as the domain.",choices:["Restore immediately from backups","Isolate the server, protect backups first, then follow the IR playbook","Pay and restore later"],answer:1,why:"Attackers target backups with stolen admin creds. Isolate, secure backup access, preserve evidence, then recover."},
-{title:"PRO · Public cloud bucket",scene:"You find your company's customer-export bucket is publicly readable. Logs show unknown IPs downloaded files last week.",choices:["Make it private and say nothing","Make it private, preserve logs, escalate as a data incident","Delete the bucket and logs"],answer:1,why:"Downloads by unknown IPs = potential breach. Fix exposure, keep evidence, and follow notification duties."},
-{title:"PRO · Suspicious login success",scene:"SIEM: 300 failed VPN logins for 'admin', then a success from another country at 3 AM, followed by new mailbox forwarding rules.",choices:["Close as user error","Treat as compromise: disable session, reset creds, hunt for persistence","Wait for more alerts"],answer:1,why:"Brute-force success + forwarding rules = active compromise with persistence. Contain and hunt now."}
-];
-function proDone(){ return Array.isArray(profile.proCompleted) ? profile.proCompleted : []; }
-function proStripHtml(){
-  var done = proDone().length;
-  return '<div class="pro-strip"><div><b>👑 Professional track</b><span>' +
-    (isPremium() ? done + '/' + PRO_LESSONS.length + ' pro lessons done — SOC, IR, network, careers.'
-                 : PRO_LESSONS.length + ' advanced lessons: SOC, incident response, ethical hacking, careers.') +
-    '</span></div><a class="btn ' + (isPremium() ? 'btn-primary' : 'btn-ghost') + '" href="#/premium">' +
-    (isPremium() ? 'Open pro track →' : '🔒 Unlock with Premium') + '</a></div>';
-}
-function viewPremium(param){
-  var prem = isPremium(), done = proDone();
-  var lesson = PRO_LESSONS.filter(function(l){ return l[0] === param; })[0];
-  if(lesson && prem){
-    var isDone = done.indexOf(lesson[0]) !== -1;
-    return '<div class="wrap page-head">' + crumb("Premium · " + esc(lesson[1])) +
-      '<span class="kicker">👑 Pro · ' + esc(lesson[2]) + ' · ' + lesson[3] + ' min</span><h1>' + esc(lesson[1]) + '</h1></div>' +
-      '<section style="padding-top:24px"><div class="wrap" style="max-width:820px">' +
-      '<article class="card pro-reader"><p>' + esc(lesson[4]) + '</p><p style="margin-top:14px">' + esc(lesson[5]) + '</p>' +
-      '<h3 style="margin:22px 0 10px">Key points</h3><ul class="pro-keys">' +
-      lesson[6].split("|").map(function(k){ return '<li>' + esc(k) + '</li>'; }).join("") + '</ul>' +
-      '<h3 style="margin:22px 0 10px">Check</h3><p style="font-weight:700;color:var(--ink)">' + esc(lesson[7]) + '</p>' +
-      '<div id="proOpts">' + lesson[8].split("|").map(function(o,i){
-        return '<button type="button" class="opt-btn" data-pro-opt="' + i + '">' + esc(o) + '</button>'; }).join("") + '</div>' +
-      '<div class="feedback" id="proFb" aria-live="polite"><b id="proVerdict"></b><p id="proWhy"></p></div>' +
-      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">' +
-      (isDone ? '<span class="tag">✓ Completed</span>'
-              : '<button type="button" class="btn btn-primary" id="proComplete" data-pro="' + lesson[0] + '">✓ Mark complete (+30 XP)</button>') +
-      '<a class="btn btn-ghost" href="#/premium">← All pro lessons</a></div></article></div></section>';
-  }
-  var rows = [
-    ["Lessons", ALL_LESSONS.length + " core lessons", "Core + " + PRO_LESSONS.length + " professional lessons"],
-    ["File scan size", "Up to 10 MB", "Up to 200 MB"],
-    ["Batch scan", "1 file at a time", "Many files at once"],
-    ["Scan report", "Standard report + JSON", "+ Detailed text report export"],
-    ["Decision Challenge", "8 Nepal scenarios", "+ " + PRO_DECISIONS.length + " pro incident scenarios"],
-    ["Completion", "Badges & XP", "+ Certificate card (all pro lessons)"]
-  ];
-  var cert = prem && done.length >= PRO_LESSONS.length;
-  return '<div class="wrap page-head">' + crumb("Premium") +
-    '<span class="kicker">👑 CyberShield Premium</span>' +
-    '<h1>Learn like a <span class="grad">professional</span></h1>' +
-    '<p>' + (prem ? 'Premium is active on this device. 👑' : 'Pro lessons, 200 MB scans, batch scanning.') + '</p></div>' +
-    '<section style="padding-top:24px"><div class="wrap">' +
-    '<div class="plan-grid">' +
-    '<article class="card plan"><h3>Free</h3><p class="plan-price">Rs 0</p><ul>' +
-    rows.map(function(r){ return '<li><b>' + r[0] + ':</b> ' + r[1] + '</li>'; }).join("") + '</ul></article>' +
-    '<article class="card plan plan-pro"><h3>👑 Premium</h3><p class="plan-price">Ask owner</p><ul>' +
-    rows.map(function(r){ return '<li><b>' + r[0] + ':</b> ' + r[2] + '</li>'; }).join("") + '</ul>' +
-    (prem ? '<p class="tag" style="margin-top:14px">👑 Active on this device</p>' +
-            '<p style="margin-top:12px"><button type="button" class="btn btn-ghost" id="premRemove">Remove Premium from this device</button></p>'
-          : '<p class="small muted" style="margin-top:14px">Payment is handled manually by the owner (Los Noches) — message the owner to buy, and you receive an unlock code. No fake checkout, no card details here.</p>' +
-            '<form id="premForm" style="margin-top:14px"><label class="f-label" for="premCode">Unlock code</label>' +
-            '<div style="display:flex;gap:9px;flex-wrap:wrap"><input class="text-input" id="premCode" placeholder="Enter your code" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px">' +
-            '<button class="btn btn-primary" type="submit">Unlock 👑</button></div>' +
-            '<p class="small" id="premMsg" role="status" aria-live="polite" style="margin-top:9px"></p></form>') +
-    '</article></div>' +
-    (cert ? '<article class="cert" id="certCard"><span class="kicker">👑 Certificate of Completion</span>' +
-      '<h2>' + esc(profile.name || "Cyber Learner") + '</h2>' +
-      '<p>Completed all ' + PRO_LESSONS.length + ' CyberShield Professional lessons · ' + new Date().toISOString().slice(0,10) + '</p>' +
-      '<p class="small muted">Issued by CyberShield (Los Noches) · saved on this device</p>' +
-      '<button type="button" class="btn btn-ghost" id="certCopy" style="margin-top:14px">📋 Copy certificate text</button></article>' : '') +
-    '<h2 style="font-size:24px;margin:34px 0 6px">Professional track <span class="mono small muted">' + done.length + '/' + PRO_LESSONS.length + ' done</span></h2>' +
-    '<div class="pro-grid">' + PRO_LESSONS.map(function(l){
-      var d = done.indexOf(l[0]) !== -1;
-      return prem
-        ? '<a class="card pro-card" href="#/premium/' + l[0] + '"><span class="tag">' + esc(l[2]) + ' · ' + l[3] + ' min</span><h3>' + esc(l[1]) + '</h3><p>' + (d ? '✓ Completed' : 'Open lesson →') + '</p></a>'
-        : '<article class="card pro-card locked"><span class="tag">🔒 ' + esc(l[2]) + ' · ' + l[3] + ' min</span><h3>' + esc(l[1]) + '</h3><p>Premium lesson</p><a href="#/premium" class="text-link">Unlock with Premium ↑</a></article>';
-    }).join("") + '</div>' +
-    '<h2 style="font-size:24px;margin:34px 0 6px">Pro Decision Challenge</h2>' +
-    (prem ? '<div id="proDecision"></div>'
-          : '<p class="muted">🔒 ' + PRO_DECISIONS.length + ' incident-response scenarios for Premium members.</p>') +
-    '</div></section>';
-}
-function initPremium(param){
-  var form = document.getElementById("premForm");
-  if(form) form.addEventListener("submit", function(e){
-    e.preventDefault();
-    var code = document.getElementById("premCode").value.trim().toUpperCase();
-    var msg = document.getElementById("premMsg");
-    function fail(){ msg.textContent = "❌ That code is not valid. Check it, or message the owner for a code."; Sfx.play("error"); }
-    if(!window.crypto || !crypto.subtle){ fail(); return; }
-    crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)).then(function(buf){
-      var hex = Array.prototype.map.call(new Uint8Array(buf), function(b){
-        return ("0" + b.toString(16)).slice(-2); }).join("");
-      if(hex === PREMIUM_HASH){
-        try{ localStorage.setItem(PREMIUM_KEY, JSON.stringify({ since:new Date().toISOString() })); }catch(err){}
-        toast("👑 Premium unlocked", "Pro track + 200 MB scans active on this device.");
-        Sfx.play("badge"); syncPlanUi(); render();
-      } else fail();
-    }).catch(fail);
-  });
-  var rem = document.getElementById("premRemove");
-  if(rem) rem.addEventListener("click", function(){
-    try{ localStorage.removeItem(PREMIUM_KEY); }catch(e){}
-    toast("Premium removed", "Back to Free on this device."); syncPlanUi(); render();
-  });
-  var comp = document.getElementById("proComplete");
-  if(comp) comp.addEventListener("click", function(){
-    if(!Array.isArray(profile.proCompleted)) profile.proCompleted = [];
-    var id = comp.getAttribute("data-pro");
-    if(profile.proCompleted.indexOf(id) === -1){
-      profile.proCompleted.push(id); saveProfile();
-      awardXp(30, "Professional lesson complete 👑");
-    }
-    render();
-  });
-  var lesson = PRO_LESSONS.filter(function(l){ return l[0] === param; })[0];
-  if(lesson) document.querySelectorAll("[data-pro-opt]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var pick = +btn.getAttribute("data-pro-opt"), right = pick === lesson[9];
-      document.querySelectorAll("[data-pro-opt]").forEach(function(b,i){
-        b.disabled = true;
-        if(i === lesson[9]) b.classList.add("right"); else if(i === pick) b.classList.add("wrong");
-      });
-      var fb = document.getElementById("proFb");
-      fb.className = "feedback show " + (right ? "right" : "wrong");
-      document.getElementById("proVerdict").textContent = right ? "✅ Correct." : "⚠️ Not quite.";
-      document.getElementById("proWhy").textContent = lesson[10];
-      Sfx.play(right ? "success" : "error");
-    });
-  });
-  var host = document.getElementById("proDecision");
-  if(host){
-    var st = { i:0, score:0, answered:false };
-    (function draw(){
-      if(st.i >= PRO_DECISIONS.length){
-        host.innerHTML = '<article class="card"><h3>🏁 ' + st.score + '/' + PRO_DECISIONS.length + ' pro decisions safe</h3>' +
-          '<p style="margin-top:8px">Incident judgement is a professional skill — keep practising.</p></article>';
-        return;
-      }
-      var d = PRO_DECISIONS[st.i]; st.answered = false;
-      host.innerHTML = '<article class="card"><span class="kicker">Scenario ' + (st.i+1) + '/' + PRO_DECISIONS.length + ' · Score ' + st.score + '</span>' +
-        '<h3 style="margin:8px 0">' + esc(d.title) + '</h3><p>' + esc(d.scene) + '</p><div style="margin-top:14px">' +
-        d.choices.map(function(c,i){ return '<button type="button" class="opt-btn" data-pro-dec="' + i + '">' + esc(c) + '</button>'; }).join("") +
-        '</div><div class="feedback" id="proDecFb" aria-live="polite"><b id="proDecVerdict"></b><p id="proDecWhy"></p></div>' +
-        '<div id="proDecNext" style="margin-top:14px"></div></article>';
-      host.querySelectorAll("[data-pro-dec]").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          if(st.answered) return; st.answered = true;
-          var pick = +btn.getAttribute("data-pro-dec"), right = pick === d.answer;
-          if(right) st.score++;
-          host.querySelectorAll("[data-pro-dec]").forEach(function(b,i){
-            b.disabled = true;
-            if(i === d.answer) b.classList.add("right"); else if(i === pick) b.classList.add("wrong");
-          });
-          var fb = document.getElementById("proDecFb");
-          fb.className = "feedback show " + (right ? "right" : "wrong");
-          document.getElementById("proDecVerdict").textContent = right ? "✅ Safe decision." : "⚠️ Risky.";
-          document.getElementById("proDecWhy").textContent = d.why;
-          document.getElementById("proDecNext").innerHTML =
-            '<button type="button" class="btn btn-primary" id="proDecNextBtn">' +
-            (st.i === PRO_DECISIONS.length-1 ? "See result →" : "Next scenario →") + '</button>';
-          document.getElementById("proDecNextBtn").addEventListener("click", function(){ st.i++; draw(); });
-        });
-      });
-    })();
-  }
-  var certCopy = document.getElementById("certCopy");
-  if(certCopy) certCopy.addEventListener("click", function(){
-    var text = "CyberShield Professional Certificate — " + (profile.name || "Cyber Learner") +
-      " completed all " + PRO_LESSONS.length + " professional lessons (" + new Date().toISOString().slice(0,10) + "). Issued by CyberShield (Los Noches).";
-    if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ toast("Certificate copied", "Paste it anywhere."); });
-  });
-}
-function syncPlanUi(){
-  var pill = document.getElementById("planPill");
-  if(pill) pill.innerHTML = isPremium() ? "👑 Plan: <b>Premium</b>" : "Plan: <b>Free</b>";
-  var cta = document.querySelector(".help-cta");
-  if(cta) cta.innerHTML = isPremium() ? "👑<span>Premium</span>" : "👑<span>Premium</span>";
-}
-
 /* ---------- 3. Navigation + router ---------- */
 /* Desktop: five calm links. Mobile menu keeps every destination. */
-var NAV = [["home","Home","▦"],["learn","Learn","◎"],["simulations","Practice","⚠"],
-           ["scanner","Scanner","▣"],["safety","Tools","⚒"],["dashboard","Dashboard","◈"],["premium","Premium","👑"]];
+var NAV = [["home","Home"],["learn","Learn"],["simulations","Practice"],
+           ["scanner","Scanner"],["safety","Tools"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
            ["simulations","Practice — Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
-           ["dashboard","Dashboard"],["premium","👑 Premium"],["about","About & FAQ"],["credits","Built With & Credits"]];
+           ["dashboard","Dashboard"],["about","About & FAQ"],["credits","Built With & Credits"]];
 document.getElementById("skipLink").addEventListener("click", function(e){
   e.preventDefault();
   var m = document.getElementById("app");
@@ -4256,7 +4057,7 @@ document.getElementById("skipLink").addEventListener("click", function(e){
   window.scrollTo({ top:0, behavior:"instant" });
 });
 document.getElementById("navLinks").innerHTML = NAV.map(function(n){
-  return '<a href="#/'+n[0]+'" data-route="'+n[0]+'" aria-label="'+n[1]+'"><span class="rail-ico" aria-hidden="true">'+n[2]+'</span>'+n[1]+'</a>'; }).join("");
+  return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 document.getElementById("mobileMenu").innerHTML = NAV_MOBILE.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 var burger = document.getElementById("burger"), mobileMenu = document.getElementById("mobileMenu");
@@ -4302,7 +4103,7 @@ function routeTitle(r){
     return (c ? c.name + " lessons" : "Learn Center") + " · " + base; }
   if(r.view==="simulations") return "Safety Tools — " + (SIM_TAB_TITLES[r.param] || "Phishing Simulator") + " · " + base;
   return ({ threats:"Threat Library", safety:"Digital Safety & Emergency Help", quiz:"Quiz Center",
-            scanner:"File & Link Scanner", premium:"Premium — Professional Track",
+            scanner:"File & Link Scanner",
             dashboard:"My Dashboard", about:"About & FAQ", credits:"Built With & Credits" }[r.view] || base) + " · " + base;
 }
 window.addEventListener("hashchange", render);
@@ -4310,7 +4111,7 @@ window.addEventListener("hashchange", render);
 function render(){
   var r = parseRoute();
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
-                safety:viewSafety, simulations:viewSimulations, quiz:viewQuiz, scanner:viewScanner, premium:viewPremium,
+                safety:viewSafety, simulations:viewSimulations, quiz:viewQuiz, scanner:viewScanner,
                 dashboard:viewDashboard, about:viewAbout, credits:viewCredits };
   if(!views[r.view]){
     history.replaceState(null, "", "#/home");
@@ -4330,7 +4131,7 @@ function render(){
   var app = document.getElementById("app");
   /* Direction-aware slide: forward through the nav order slides in
      from the right, going back from the left, same view fades up. */
-  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:3, safety:4, dashboard:5, premium:6, about:7, credits:8 };
+  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:3, safety:4, dashboard:5, about:6, credits:7 };
   var prevIdx = ORDER[lastRouteKey.split("/")[0]], nextIdx = ORDER[r.view];
   var slideCls = (!lastRouteKey || prevIdx === undefined || prevIdx === nextIdx) ? "slide-fade"
     : (nextIdx > prevIdx ? "slide-from-right" : "slide-from-left");
@@ -4359,7 +4160,7 @@ function afterRender(r){
   attachTilt();
   animateCounters();
   if(typeof Guardian !== "undefined" && Guardian.observeTopics) Guardian.observeTopics();
-  if(r.view==="home"){ initMonitor(); }
+  if(r.view==="home"){ startParticles(); initAccordions(); initHomeGuardian(); }
   if(r.view==="learn") initLearn(r.param);
   if(r.view==="lesson") initLesson(r.param);
   if(r.view==="threats") initThreats();
@@ -4368,7 +4169,6 @@ function afterRender(r){
   if(r.view==="quiz") initQuizCenter(r.param);
   if(r.view==="scanner") initScanner();
   if(r.view==="dashboard") initDashboard();
-  if(r.view==="premium") initPremium(r.param);
   if(r.view==="about"){ initAccordions(); initFeedback(); }
 }
 
@@ -4428,147 +4228,301 @@ function worldMapSvg(id, cls){
               safety tools → quiz/dashboard → Guardian → threats → FAQ
    END        emergency help → final CTA (footer: credits + Created by) */
 function viewHome(){
-  var level = levelOf(profile.xp);
-  var done = profile.completed.length, total = ALL_LESSONS.length;
-  var pct = total ? Math.round(done/total*100) : 0;
-  var bestQuiz = profile.quizHistory.reduce(function(m,h){ return Math.max(m, Math.round(h.score/h.total*100)); }, 0);
-  var scans = [];
-  try{ scans = JSON.parse(localStorage.getItem("cybershield_scan_history_v1") || "[]"); }catch(e){}
-  var scanCount = profile.scanCount || scans.length;
-  var dailyDone = profile.lastDaily === todayKey();
-  var dq = DAILY_POOL[dailyIndex()];
-  var tipThreat = THREATS[(new Date().getDate()) % THREATS.length];
-  var critical = THREATS.filter(function(t){ return t[2] === "critical"; }).length;
-  var high = THREATS.filter(function(t){ return t[2] === "high"; }).length;
-  var days = [], active = profile.activityDays || [];
-  for(var i = 13; i >= 0; i--){
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var key = d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
-    days.push({ label:d.getDate(), on:active.indexOf(key) !== -1, today:i === 0 });
-  }
-  var events = [];
-  scans.slice(0,4).forEach(function(s){
-    events.push([String(s.date).slice(11,16) || "—", "Scan · " + s.label, s.verdict, s.score >= 50 ? "bad" : s.score > 0 ? "warn" : "ok"]);
-  });
-  profile.quizHistory.slice(0,3).forEach(function(h){
-    events.push([h.date || "—", "Quiz · " + h.level, h.score + "/" + h.total, h.score/h.total >= .8 ? "ok" : "warn"]);
-  });
-  if(profile.assessment) events.push([profile.assessment.date || "—", "Safety assessment", profile.assessment.pct + "%", profile.assessment.pct >= 70 ? "ok" : "warn"]);
-  if(done) events.push(["—", "Lessons completed", done + "/" + total, "ok"]);
-  if(!events.length) events.push(["—", "No activity yet — finish a lesson", "Start", "warn"]);
-  var stats = [
-    ["Lessons done", done + "<small>/" + total + "</small>", pct + "% complete"],
-    ["XP · Level " + level, profile.xp, (200 - (profile.xp % 200)) + " XP to next level"],
-    ["Quiz best", profile.quizHistory.length ? bestQuiz + "%" : "—", profile.quizHistory.length + " quizzes taken"],
-    ["Scans done", scanCount, "On-device · " + scanLimitMB() + " MB limit" + (isPremium() ? " 👑" : "")]
+  var steps = [
+    ["📚","Learn","Short, simple lessons on scams, passwords, privacy and AI fakes — with Nepal-relevant examples.","#/learn","","Start with a lesson"],
+    ["🎯","Practice","Judge scam messages, face a live Scam Attack contact and check your habits. Mistakes here cost nothing.","#/simulations","","Try a simulator"],
+    ["🛡️","Protect","Turn on 2FA, scan suspicious files and links, and use the checklist and emergency guides when it matters.","#/safety","","Open safety guides"]
   ];
-  return '<div class="mon">' +
-    '<div class="mon-main">' +
-      '<header class="mon-head"><div><h1>Cyber Threat Monitor</h1>' +
-      '<p>Every threat, every lesson, one unified view.</p></div>' +
-      '<div class="mon-actions"><a class="btn btn-primary" href="#/learn">▶ Start learning</a>' +
-      '<a class="btn btn-ghost" href="#/scanner">Scan a file</a></div></header>' +
-      '<div class="mon-globe-wrap"><canvas id="monGlobe" aria-label="Rotating wireframe globe" role="img"></canvas>' +
-      '<div class="mon-globe-tags"><span>● ' + total + ' lessons</span><span>● ' + THREATS.length + ' threats tracked</span>' +
-      '<span>● ' + (isPremium() ? "👑 Premium" : "Free plan") + '</span></div></div>' +
-      '<div class="mon-stats">' + stats.map(function(s){
-        return '<article class="mon-card stat"><span class="mon-label">' + s[0] + '</span>' +
-          '<b class="mon-num">' + s[1] + '</b><span class="mon-sub">' + s[2] + '</span></article>';
-      }).join("") + '</div>' +
-      '<div class="mon-bottom">' +
-        '<article class="mon-card"><div class="mon-card-head"><span class="mon-label">Learning activity</span>' +
-        '<span class="mono small muted">Last 14 days · real</span></div>' +
-        '<div class="mon-bars" role="img" aria-label="Activity on ' + days.filter(function(x){return x.on;}).length + ' of the last 14 days">' +
-        days.map(function(x){ return '<span class="mon-bar' + (x.on ? " on" : "") + (x.today ? " today" : "") +
-          '" style="height:' + (x.on ? 100 : 22) + '%" title="' + x.label + (x.on ? " · active" : "") + '"></span>'; }).join("") +
-        '</div><div class="mon-bar-labels"><span>' + days[0].label + '</span><span>today</span></div></article>' +
-        '<article class="mon-card"><div class="mon-card-head"><span class="mon-label">Your events log</span>' +
-        '<a class="text-link small" href="#/dashboard">Dashboard →</a></div>' +
-        '<table class="mon-log"><thead><tr><th>Time</th><th>Event</th><th>Status</th></tr></thead><tbody>' +
-        events.slice(0,6).map(function(e){
-          return '<tr><td class="mono">' + esc(e[0]) + '</td><td>' + esc(e[1]) + '</td>' +
-            '<td><span class="mon-pill ' + e[3] + '">' + esc(e[2]) + '</span></td></tr>';
-        }).join("") + '</tbody></table></article>' +
-      '</div>' +
-    '</div>' +
-    '<aside class="mon-side">' +
-      '<article class="mon-card ' + (dailyDone ? "ok-card" : "alert-card") + '">' +
-        '<div class="mon-card-head"><span class="mon-label">' + (dailyDone ? "✓ Daily challenge done" : "⚠ Daily challenge pending") + '</span>' +
-        '<span class="mono small muted">🔥 ' + profile.streak + 'd streak</span></div>' +
-        '<p class="mon-q">' + esc(dq[0]) + '</p>' +
-        '<a class="btn ' + (dailyDone ? "btn-ghost" : "btn-primary") + ' mon-btn" href="#/simulations" data-open-tab="daily">' +
-        (dailyDone ? "Review" : "Answer now") + '</a></article>' +
-      '<article class="mon-card"><div class="mon-card-head"><span class="mon-label">🛡 Scam tip of the day</span></div>' +
-        '<p class="mon-q"><b>' + esc(tipThreat[0]) + ':</b> ' + esc(tipThreat[7].split("|")[0]) + '.</p>' +
-        '<a class="text-link small" href="#/threats">Threat library →</a></article>' +
-      '<article class="mon-card"><div class="mon-card-head"><span class="mon-label">Progress storage</span>' +
-        '<span class="mono small muted">this device</span></div>' +
-        '<div class="mon-store-meta"><span>' + pct + '% lessons</span><span>' + (100-pct) + '% left</span></div>' +
-        '<div class="mon-store"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="mon-store-meta mono"><span>' + done + ' of ' + total + ' lessons</span><span>' + profile.xp + ' XP</span></div></article>' +
-      '<article class="mon-card"><div class="mon-card-head"><span class="mon-label">Threat distribution</span>' +
-        '<a class="text-link small" href="#/threats">View →</a></div>' +
-        worldMapSvg("monMap", "mon-map") +
-        '<div class="mon-threat-rows"><span>🔴 Critical <b>' + critical + '</b></span>' +
-        '<span>🟠 High <b>' + high + '</b></span><span>📚 Total <b>' + THREATS.length + '</b></span></div>' +
-        '<p class="small muted" style="margin-top:8px">Educational library counts — not live attacks.</p></article>' +
-      '<article class="mon-card pro-teaser"><div class="mon-card-head"><span class="mon-label">👑 Premium</span>' +
-        '<span class="mono small muted">' + (isPremium() ? "active" : "locked") + '</span></div>' +
-        '<p class="mon-q">' + (isPremium()
-          ? proDone().length + '/' + PRO_LESSONS.length + ' pro lessons · 200 MB scans'
-          : 'Pro lessons + 200 MB file scans') + '</p>' +
-        '<a class="btn btn-ghost mon-btn" href="#/premium">' + (isPremium() ? "Open pro track" : "See Premium") + ' →</a></article>' +
-    '</aside>' +
-  '</div>';
-}
-function initMonitor(){
-  var cv = document.getElementById("monGlobe");
-  if(!cv) return;
-  var ctx = cv.getContext("2d"), raf = 0, rot = 0;
-  var pts = [];
-  for(var i = 0; i < 420; i++){
-    var y = 1 - (i / 419) * 2, r = Math.sqrt(Math.max(0, 1 - y*y)), th = i * 2.39996;
-    pts.push([Math.cos(th)*r, y, Math.sin(th)*r]);
-  }
-  function draw(){
-    var box = cv.parentNode.getBoundingClientRect();
-    var size = Math.max(240, Math.min(box.width, 440));
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-    if(cv.width !== Math.round(size*dpr)){ cv.width = size*dpr; cv.height = size*dpr; }
-    cv.style.width = size + "px"; cv.style.height = size + "px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,size,size);
-    var cx = size/2, cy = size/2, R = size*0.44;
-    var glow = ctx.createRadialGradient(cx,cy,R*0.2,cx,cy,R*1.25);
-    glow.addColorStop(0,"rgba(34,211,238,.20)"); glow.addColorStop(1,"rgba(34,211,238,0)");
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx,cy,R*1.25,0,7); ctx.fill();
-    ctx.strokeStyle = "rgba(56,189,248,.55)"; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
-    ctx.strokeStyle = "rgba(56,189,248,.20)";
-    for(var k = -2; k <= 2; k++){
-      ctx.beginPath(); ctx.ellipse(cx, cy + k*R*0.34, R*Math.sqrt(1-(k*0.34)*(k*0.34)), R*0.16, 0, 0, 7); ctx.stroke();
-    }
-    var cos = Math.cos(rot), sin = Math.sin(rot);
-    pts.forEach(function(p){
-      var x = p[0]*cos - p[2]*sin, z = p[0]*sin + p[2]*cos;
-      if(z < -0.15) return;
-      var a = 0.25 + 0.75 * ((z + 1) / 2);
-      ctx.fillStyle = "rgba(103,232,249," + a.toFixed(2) + ")";
-      ctx.beginPath(); ctx.arc(cx + x*R, cy + p[1]*R, z > 0.6 ? 1.7 : 1.15, 0, 7); ctx.fill();
-    });
-    ctx.strokeStyle = "rgba(34,211,238,.35)";
-    ctx.beginPath(); ctx.ellipse(cx, cy, R*1.18, R*0.34, -0.32, 0, 7); ctx.stroke();
-  }
-  function loop(){
-    if(!document.body.contains(cv)) return;
-    if(!document.hidden && !lowPower && !reducedMotion){ rot += 0.0035; draw(); }
-    raf = requestAnimationFrame(loop);
-  }
-  draw();
-  if(!lowPower && !reducedMotion) raf = requestAnimationFrame(loop);
-  window.addEventListener("resize", draw, { passive:true });
-}
+  var practice = [
+    ["🎣","Phishing Simulator","Read real-style messages and decide: safe, or a scam? Instant feedback on every clue.","phishing","Spot the scam"],
+    ["🕵️","Scam Simulator","Work through scam stories step by step and choose the safe move at each turn.","scam","Play the story"],
+    ["🛡️","Safety Assessment","Answer a few habit questions and get your personal safety score with a fix-it plan.","assessment","Check my safety"]
+  ];
+  var scanCards = [
+    ["📄","Scan a file","Drop an APK, zip, PDF or program. Fingerprints, disguised types, macros and hidden content — checked on your device."],
+    ["🔗","Scan a link","Paste a suspicious link. Impersonation, typosquats, shorteners and random-path tricks, without opening it."],
+    ["🔒","Private by design","Your file is never uploaded. Add your own free VirusTotal key only if you want real vendor verdicts."]
+  ];
+  var tools = [
+    ["🔐","Password Checker","See how strong a password really is — checked privately on your device, never stored.","#/simulations","password","Check a password"],
+    ["✅","Safety Checklist","Tick off your protections and watch your shield score grow toward 100%.","#/safety","","Open the checklist"],
+    ["🔥","Daily Challenge","One quick safety task a day. Build a streak and earn XP in two minutes.","#/simulations","daily","Today’s challenge"]
+  ];
+  var level = levelOf(profile.xp);
+  var criticalThreats = THREATS.filter(function(t){ return t[2] === "critical"; }).length;
+  var highThreats = THREATS.filter(function(t){ return t[2] === "high"; }).length;
+  var financialThreats = THREATS.filter(function(t){ return t[1] === "Financial Fraud"; }).length;
+  var socialThreats = THREATS.filter(function(t){ return t[1] === "Social Engineering"; }).length;
+  return ''+
 
+  /* ===== BEGINNING: neon Guardian hero ===== */
+  '<header class="hero" id="home-hero"><div class="wrap hero-grid">' +
+    '<div class="hero-copy"><span class="pill hero-status"><span class="dot"></span> Free · No account needed</span>' +
+    '<span class="dev-accent" aria-hidden="true">सुरक्षा · शान्ति · शक्ति</span>' +
+    '<h1><span class="line word">Cybersecurity &amp;</span>' +
+    '<span class="line word hero-grad" style="animation-delay:.14s">Digital Safety</span></h1>' +
+    '<p class="sub">Your digital world. Your responsibility. Learn to spot scams, protect your accounts and money, and stay <strong>one step ahead</strong> of cyber threats.</p>' +
+    '<div class="cta-row"><a class="btn btn-primary" href="#/learn">Explore Security Tips →</a>' +
+    '<button type="button" class="btn btn-ghost" id="watchIntro">▶ Watch Intro</button></div>' +
+    '<div class="hero-stats" aria-label="What is inside CyberShield">'+
+      '<div class="hstat"><b><span data-count="'+ALL_LESSONS.length+'">0</span></b><span>Guided lessons</span></div>'+
+      '<div class="hstat"><b><span data-count="'+THREATS.length+'">0</span></b><span>Threats explained</span></div>'+
+      '<div class="hstat"><b><span data-count="'+QUIZ_BANK.length+'">0</span></b><span>Quiz questions</span></div>'+
+      '<div class="hstat"><b>Free</b><span>No account needed</span></div></div>'+
+    '<p class="hero-trust"><span class="tick">✓</span> Private by design — progress stays on your device &nbsp;·&nbsp; <span class="tick">✓</span> Built for Nepal &amp; beyond &nbsp;·&nbsp; <span class="tick">✓</span> Most tools take 2 minutes</p></div>'+
+    '<div class="hero-visual">' +
+      '<div class="globe-stage"><div class="globe-glow" aria-hidden="true"></div>' +
+        '<canvas id="particles" aria-hidden="true"></canvas></div>' +
+      '<svg class="guardian-svg" viewBox="0 0 520 580" aria-hidden="true" focusable="false">' +
+        '<defs>' +
+          '<linearGradient id="guardianHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172554"/><stop offset=".55" stop-color="#08142f"/><stop offset="1" stop-color="#020617"/></linearGradient>' +
+          '<linearGradient id="guardianCloak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111c44"/><stop offset=".58" stop-color="#050d24"/><stop offset="1" stop-color="#01040f"/></linearGradient>' +
+          '<linearGradient id="guardianRim" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8b5cf6"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>' +
+        '</defs>' +
+        '<path d="M260 42C352 58 416 134 426 240L470 554C382 582 140 582 54 554L94 252C102 138 170 58 260 42Z" fill="url(#guardianCloak)" stroke="rgba(56,189,248,.34)" stroke-width="2"/>' +
+        '<path d="M260 34C352 52 408 128 402 238C398 330 342 394 260 394C178 394 122 330 118 238C112 128 168 52 260 34Z" fill="url(#guardianHood)" stroke="url(#guardianRim)" stroke-width="3"/>' +
+        '<path d="M260 82C326 98 362 154 358 238C354 314 314 358 260 358C206 358 166 314 162 238C158 154 194 98 260 82Z" fill="#01040d" stroke="rgba(103,232,249,.46)" stroke-width="2"/>' +
+        '<ellipse cx="260" cy="240" rx="73" ry="94" fill="#000" opacity=".9"/>' +
+        '<path d="M194 228 246 214 232 234 202 240Z" fill="#22d3ee"/>' +
+        '<path d="M326 228 274 214 288 234 318 240Z" fill="#22d3ee"/>' +
+        '<path d="M194 228 246 214M326 228 274 214" stroke="#a5f3fc" stroke-width="5" stroke-linecap="round" opacity=".38"/>' +
+        '<path d="M168 150C196 104 232 82 260 78C292 82 328 108 352 154M146 238C152 306 196 356 260 362C324 356 368 306 374 238" fill="none" stroke="rgba(96,165,250,.42)" stroke-width="2"/>' +
+        '<path d="M96 554C118 436 184 384 260 384C336 384 402 436 424 554C330 576 190 576 96 554Z" fill="rgba(8,20,47,.88)" stroke="rgba(56,189,248,.30)" stroke-width="2"/>' +
+        '<path d="M260 392V548M206 410C222 452 232 500 230 556M314 410C298 452 288 500 290 556" fill="none" stroke="rgba(56,189,248,.28)" stroke-width="2"/>' +
+        '<path d="M164 438C126 468 102 506 88 550" fill="none" stroke="#07142f" stroke-width="38" stroke-linecap="round"/>' +
+        '<path d="M164 430C128 460 106 496 94 540" fill="none" stroke="rgba(103,232,249,.48)" stroke-width="3" stroke-linecap="round"/>' +
+        '<g fill="#0a1836" stroke="rgba(103,232,249,.58)" stroke-width="2">' +
+          '<ellipse cx="126" cy="462" rx="15" ry="34" transform="rotate(-28 126 462)"/>' +
+          '<ellipse cx="154" cy="446" rx="14" ry="36" transform="rotate(-12 154 446)"/>' +
+          '<ellipse cx="184" cy="444" rx="13" ry="33" transform="rotate(8 184 444)"/>' +
+          '<ellipse cx="104" cy="492" rx="14" ry="30" transform="rotate(-48 104 492)"/></g>' +
+        '<path d="M356 438C396 468 420 506 434 550" fill="none" stroke="#050d24" stroke-width="38" stroke-linecap="round"/>' +
+        '<path d="M356 430C394 460 416 496 428 540" fill="none" stroke="rgba(139,92,246,.52)" stroke-width="3" stroke-linecap="round"/>' +
+        '<g fill="none" stroke="rgba(103,232,249,.5)" stroke-width="1.6"><path d="M214 470h42v34h34M306 470h-34v42"/><circle cx="214" cy="470" r="4" fill="#22d3ee"/><circle cx="306" cy="470" r="4" fill="#a78bfa"/></g>' +
+      '</svg>' +
+      '<svg class="orbit-svg" viewBox="0 0 400 180" aria-hidden="true" focusable="false">' +
+        '<ellipse class="orbit-dash" cx="200" cy="90" rx="184" ry="50" fill="none" stroke="rgba(34,211,238,.72)" stroke-width="2" stroke-dasharray="10 12" transform="rotate(-11 200 90)"/>' +
+        '<ellipse class="orbit-dash" cx="200" cy="90" rx="152" ry="39" fill="none" stroke="rgba(167,139,250,.66)" stroke-width="2" stroke-dasharray="7 11" transform="rotate(9 200 90)" style="animation-direction:reverse"/>' +
+        '<circle cx="42" cy="122" r="5" fill="#22d3ee"/><circle cx="356" cy="58" r="5" fill="#a78bfa"/></svg>' +
+      '<svg class="shield-emblem" viewBox="0 0 220 260" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="heroShieldGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset=".52" stop-color="#38bdf8"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>' +
+        '<linearGradient id="heroLockGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0f2fe"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>' +
+        '<path d="M110 8 28 34v70c0 66 35 116 82 148 47-32 82-82 82-148V34L110 8Z" fill="rgba(14,80,140,.24)" stroke="url(#heroShieldGrad)" stroke-width="6" stroke-linejoin="round"/>' +
+        '<path d="M110 30 48 50v55c0 53 27 94 62 120 35-26 62-67 62-120V50L110 30Z" fill="rgba(3,10,28,.42)" stroke="rgba(165,243,252,.58)" stroke-width="2" stroke-linejoin="round"/>' +
+        '<path d="M58 82h34v28M162 82h-34v28M74 188h34v-24M146 188h-34v-24" fill="none" stroke="rgba(103,232,249,.48)" stroke-width="2"/>' +
+        '<path d="M82 118v-18a28 28 0 0 1 56 0v18" fill="none" stroke="url(#heroLockGrad)" stroke-width="11" stroke-linecap="round"/>' +
+        '<rect x="72" y="114" width="76" height="66" rx="14" fill="url(#heroLockGrad)"/>' +
+        '<circle cx="110" cy="141" r="10" fill="#082f49"/><path d="M104 148h12l4 20h-20Z" fill="#082f49"/></svg>' +
+      '<div class="hero-panel" aria-label="CyberShield at a glance">' + worldMapSvg("heroMapDots","panel-map") +
+        '<div class="panel-rows">' +
+          '<div><i></i>Guided lessons<b>'+ALL_LESSONS.length+'</b></div>' +
+          '<div><i></i>Threat briefings<b>'+THREATS.length+'</b></div>' +
+          '<div><i></i>Quiz questions<b>'+QUIZ_BANK.length+'</b></div>' +
+          '<div><i></i>Account needed<b>No</b></div>' +
+        '</div></div>' +
+      '<div class="hero-script" aria-hidden="true">Learn. Detect.<br>Protect.</div>' +
+      '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button>' +
+    '</div>' +
+  '</div>' +
+  '<div class="hero-city" aria-hidden="true"><svg viewBox="0 0 1440 140" preserveAspectRatio="none" focusable="false">' +
+    '<polygon points="0,112 120,76 240,98 360,52 500,92 640,62 790,100 930,48 1080,94 1210,66 1330,96 1440,72 1440,140 0,140" fill="rgba(8,24,58,.58)"/>' +
+    '<g fill="#020617" stroke="rgba(56,189,248,.38)" stroke-width="1.5">' +
+    '<rect x="18" y="72" width="54" height="68"/><rect x="82" y="46" width="42" height="94"/><rect x="134" y="84" width="64" height="56"/>' +
+    '<rect x="214" y="58" width="38" height="82"/><rect x="1188" y="62" width="44" height="78"/><rect x="1244" y="38" width="52" height="102"/>' +
+    '<rect x="1308" y="76" width="58" height="64"/><rect x="1378" y="54" width="44" height="86"/></g>' +
+    '<g fill="#67e8f9" opacity=".78"><rect x="34" y="88" width="7" height="5"/><rect x="54" y="104" width="7" height="5"/>' +
+    '<rect x="96" y="64" width="7" height="5"/><rect x="96" y="86" width="7" height="5"/><rect x="226" y="78" width="7" height="5"/>' +
+    '<rect x="1204" y="82" width="7" height="5"/><rect x="1262" y="58" width="7" height="5"/><rect x="1262" y="82" width="7" height="5"/>' +
+    '<rect x="1328" y="94" width="7" height="5"/><rect x="1394" y="74" width="7" height="5"/></g>' +
+    '<path d="M0 126C240 104 420 132 720 116C1020 100 1200 130 1440 112" fill="none" stroke="rgba(34,211,238,.42)" stroke-width="2"/></svg></div>' +
+  '</header>' +
+
+  /* ===== BEGINNING 2: five safety essentials ===== */
+  '<section class="neon-features" aria-label="Five safety essentials"><div class="wrap"><div class="neon-feature-grid">' +
+    '<a class="neon-card reveal" href="#/lesson/passwords-0"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.6v5.2c0 4.4 2.9 7.8 7 9.7 4.1-1.9 7-5.3 7-9.7V5.6L12 3Z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10.2 11V9.4a1.8 1.8 0 0 1 3.6 0V11"/></svg></span>' +
+      '<h3>Strong Passwords</h3><p>Use a long, unique passphrase for every important account.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/threats-0" style="transition-delay:.06s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="15" height="12" rx="2"/><path d="m3.5 7 7 5 7-5"/><path d="M18.5 14.5 21 19h-5Z"/><path d="M18.5 16.2v1.2"/></svg></span>' +
+      '<h3>Avoid Phishing</h3><p>Do not tap urgent links or share OTPs, PINs and passwords.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/threats-1" style="transition-delay:.12s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0v7a4 4 0 0 1-8 0Z"/><path d="M9 4.5 7.5 3M15 4.5 16.5 3M8 10H4M8 15H4.5M16 10h4M16 15h3.5M12 8v11"/></svg></span>' +
+      '<h3>Stop Malware</h3><p>Install from official stores and keep every device updated.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/privacy-0" style="transition-delay:.18s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12s3.2-5 9-5c2 0 3.7.6 5.1 1.5M21 12s-3.2 5-9 5c-2 0-3.7-.6-5.1-1.5"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg></span>' +
+      '<h3>Protect Your Privacy</h3><p>Control what you post, share and allow apps to access.</p><span class="go">Learn More →</span></span></a>' +
+    '<a class="neon-card reveal" href="#/lesson/browsing-0" style="transition-delay:.24s"><span class="neon-card-inner">' +
+      '<span class="neon-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.7c2.2.2 3.8 1.6 4.3 4.3"/></svg></span>' +
+      '<h3>Stay Safe Online</h3><p>Pause, verify independently, and browse with confidence.</p><span class="go">Learn More →</span></span></a>' +
+  '</div></div></section>' +
+
+  /* ===== BEGINNING 3: guide + threat-library monitor ===== */
+  '<section class="threat-band" aria-label="Digital safety guide and threat library"><div class="wrap threat-band-grid">' +
+    '<div class="guide-copy reveal"><span class="pill">▤ Digital Safety Guide</span>' +
+      '<h2>A Safer Internet Starts With <span class="grad">You.</span></h2>' +
+      '<p>Small steps. Big difference. Build one strong habit at a time — passwords, privacy, payments and scam-spotting.</p>' +
+      '<a class="btn btn-ghost" href="#/learn">Learn More →</a></div>' +
+    '<div class="monitor-shell reveal" style="transition-delay:.07s"><div class="monitor-inner">' +
+      '<div class="monitor-head"><span class="live-dot" aria-hidden="true"></span><h3>Threat Library</h3>' +
+      '<a href="#/threats">View all '+THREATS.length+' →</a></div>' +
+      '<div class="monitor-body">' + worldMapSvg("threatMapDots","monitor-map") +
+        '<ul class="monitor-rows">' +
+          '<li><i></i>Critical threats<b>'+criticalThreats+'</b></li>' +
+          '<li><i></i>High-risk threats<b>'+highThreats+'</b></li>' +
+          '<li><i></i>Financial fraud patterns<b>'+financialThreats+'</b></li>' +
+          '<li><i></i>Social engineering<b>'+socialThreats+'</b></li>' +
+        '</ul></div>' +
+      '<p class="monitor-note">Real counts from CyberShield’s own threat library — not live attack data. Each briefing explains warning signs, a Nepal-relevant example and what to do.</p>' +
+    '</div></div>' +
+    '<div class="secure-shell reveal" style="transition-delay:.14s"><div class="secure-inner">' +
+      '<svg viewBox="0 0 160 130" aria-hidden="true" focusable="false">' +
+        '<circle cx="80" cy="62" r="42" fill="rgba(14,80,140,.20)" stroke="#38bdf8" stroke-width="2"/>' +
+        '<ellipse cx="80" cy="62" rx="42" ry="16" fill="none" stroke="rgba(103,232,249,.62)"/>' +
+        '<ellipse cx="80" cy="62" rx="16" ry="42" fill="none" stroke="rgba(167,139,250,.62)"/>' +
+        '<ellipse cx="80" cy="62" rx="72" ry="24" fill="none" stroke="rgba(34,211,238,.66)" stroke-dasharray="6 7" transform="rotate(-14 80 62)"/>' +
+        '<path d="M80 38 62 45v16c0 15 8 27 18 35 10-8 18-20 18-35V45L80 38Z" fill="rgba(3,10,28,.72)" stroke="#67e8f9" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<rect x="71" y="66" width="18" height="15" rx="3" fill="#67e8f9"/><path d="M74 66v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#a5f3fc" stroke-width="3"/></svg>' +
+      '<h3>Learn today.<br>Stay safer tomorrow.</h3>' +
+      '<p>Lessons, simulators, scanner and Guardian — free, private, no account.</p>' +
+    '</div></div>' +
+  '</div></section>' +
+
+  /* ===== MIDDLE 1: how it works ===== */
+  '<section id="how-it-works"><div class="wrap">'+
+    secHead("How it works","Learn. Practice. Protect.","Three steps, in order. Follow the path, or jump straight to what you need today.") +
+    '<div class="journey">'+ steps.map(function(s,i){
+      return '<a class="road-step reveal" href="'+s[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="n" aria-hidden="true">'+(i+1)+'</div><h3>'+s[0]+' '+s[1]+'</h3><p>'+s[2]+'</p>'+
+        '<span class="go">'+s[5]+' →</span></a>';
+    }).join("") +'</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 2: learn categories ===== */
+  '<section class="alt" id="learn-topics"><div class="wrap">'+
+    secHead("Learn","Eight topics that protect you most",ALL_LESSONS.length+" short lessons with real-life examples and a quick check at the end of each one. Pick a topic to begin.") +
+    '<div class="grid g4">'+ CATEGORIES.map(function(cat,i){
+      var prog = catProgress(cat);
+      return '<a class="card card-link cat-mini reveal" href="#/learn" data-open-cat="'+cat.id+'" style="transition-delay:'+((i%4)*0.07)+'s">'+
+        '<div class="icon '+cat.color+'"><span style="font-size:24px" aria-hidden="true">'+cat.icon+'</span></div>'+
+        '<h3>'+cat.name+'</h3><p>'+cat.blurb+'</p>'+
+        '<div class="meta"><span class="tag">'+cat.lessons.length+' lessons</span>'+
+        (prog.done ? '<span class="tag">'+prog.done+' completed</span>' : '')+'</div>'+
+        '<span class="go">Open lessons →</span></a>';
+    }).join("") +'</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 3: practice ===== */
+  '<section id="practice"><div class="wrap">'+
+    secHead("Practice","Fail here, not for real","Scammers trick people, not computers — so train your judgement where mistakes cost nothing.") +
+    '<div class="attack-banner reveal"><div class="ab-icon" aria-hidden="true">⚔️</div>' +
+    '<div><span class="kicker" style="color:#fda4af">Flagship live simulation</span>' +
+    '<h3>Scam Attack — scam, or is it real?</h3>' +
+    '<p>An unknown contact chats with you and adapts to your replies. Sometimes it is a scammer — fake bank, wallet agent, police officer, hacked friend. ' +
+    'Sometimes it is <b style="color:var(--ink)">genuinely real</b>: a true bank alert, a delivery agent, a friend. No warnings, no block button — ' +
+    'you must tell the difference yourself: refuse the scam, handle the real one normally, and learn both from the debrief.</p></div>' +
+    '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the contact</button>' +
+    '<div class="ab-best">Scam or real? · Beginner → Expert · up to +120 XP</div></div></div>' +
+    '<div class="grid g3" style="margin-top:24px">'+ practice.map(function(t,i){
+      return '<a class="card card-link reveal" href="#/simulations" data-open-tab="'+t[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
+        '<span class="go">'+t[4]+' →</span></a>';
+    }).join("") +'</div>' +
+  '</div></section>'+
+
+  /* ===== MIDDLE 4: scanner highlight ===== */
+  '<section class="alt" id="scanner-highlight"><div class="wrap">'+
+    secHead("File &amp; Link Scanner","Got something suspicious? Scan it first","A VirusTotal-style report that runs entirely on your device — every check marked Clean, Suspicious or Malicious-like, in plain words.") +
+    '<div class="grid g3">'+ scanCards.map(function(c,i){
+      return '<a class="card card-link reveal" href="#/scanner" style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+c[0]+'</span></div><h3>'+c[1]+'</h3><p>'+c[2]+'</p>'+
+        '<span class="go">Open scanner →</span></a>';
+    }).join("") +'</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 5: safety tools ===== */
+  '<section id="safety-tools"><div class="wrap">'+
+    secHead("Safety tools","Start with one simple check","Pick a tool. Each one takes about two minutes.") +
+    '<div class="grid g3">'+ tools.map(function(t,i){
+      return '<a class="card card-link reveal" href="'+t[3]+'"'+(t[4] ? ' data-open-tab="'+t[4]+'"' : '')+' style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
+        '<span class="go">'+t[5]+' →</span></a>';
+    }).join("") +'</div>' +
+    '<a class="text-link" href="#/simulations">See all safety tools →</a>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 6: quiz + dashboard preview ===== */
+  '<section class="alt" id="your-progress"><div class="wrap">'+
+    secHead("Your progress","Test yourself, watch your shield grow","Quizzes, XP and badges turn good habits into a game you can win.") +
+    '<div class="grid g2">'+
+      '<article class="card reveal"><div class="icon"><span style="font-size:24px" aria-hidden="true">🧠</span></div>'+
+      '<h3>Quiz Center</h3><p>'+QUIZ_BANK.length+' questions across beginner, intermediate and advanced — 10 per run, with an explanation after every answer.</p>'+
+      '<div class="prog-row"><div><span class="prog-num">'+QUIZ_BANK.length+'</span><span>Questions</span></div>'+
+      '<div><span class="prog-num">10</span><span>Per run</span></div>'+
+      '<div><span class="prog-num">3</span><span>Levels</span></div></div>'+
+      '<a class="go" href="#/quiz" style="text-decoration:none">Take a quiz →</a></article>'+
+      '<article class="card reveal" style="transition-delay:.07s"><div class="icon"><span style="font-size:24px" aria-hidden="true">🏆</span></div>'+
+      '<h3>My Dashboard</h3><p>Your XP, level, streak and badges — saved only on this device. No account needed.</p>'+
+      '<div class="prog-row"><div><span class="prog-num">'+profile.xp+'</span><span>Your XP · Level '+level+'</span></div>'+
+      '<div><span class="prog-num">'+profile.completed.length+'/'+ALL_LESSONS.length+'</span><span>Lessons done</span></div>'+
+      '<div><span class="prog-num">'+profile.streak+'</span><span>Day streak</span></div></div>'+
+      '<a class="go" href="#/dashboard" style="text-decoration:none">View my dashboard →</a></article>'+
+    '</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 7: Guardian + voice ===== */
+  '<section id="guardian"><div class="wrap"><div class="guardian-strip reveal">'+
+    '<div class="g-face" aria-hidden="true">👻</div>'+
+    '<div><span class="kicker">Meet your guide</span>'+
+    '<h2>The Cyber Guardian watches with you</h2>'+
+    '<p>He follows your cursor, explains each section, reacts to your quiz answers and celebrates your progress. Tap him any time for a tip or a tour — or talk to him with the voice assistant, in English or Nepali.</p></div>'+
+    '<div class="strip-btns">' +
+    '<button type="button" class="btn btn-primary" id="guardianTalk">🎙️ Talk to Guardian</button>' +
+    '<button type="button" class="btn btn-ghost" id="guardianHello">Say hello</button></div>'+
+  '</div></div></section>'+
+
+  /* ===== MIDDLE 8: threat library preview ===== */
+  '<section class="alt" id="threats-preview"><div class="wrap">'+
+    secHead("Threat library","Know every threat by name",THREATS.length+" common threats, explained simply — warning signs, real examples and exactly what to do. The most dangerous first:") +
+    '<div class="grid g4">'+ THREATS.slice(0,4).map(function(t,i){
+      return '<a class="card card-link threat-mini reveal" href="#/threats" style="transition-delay:'+(i*0.07)+'s">'+
+        '<span class="risk '+t[2]+'">'+t[2].toUpperCase()+' RISK</span>'+
+        '<h3>'+t[0]+'</h3><p>'+t[3]+'</p>'+
+        '<span class="go">See warning signs →</span></a>';
+    }).join("") +'</div>'+
+    '<a class="text-link" href="#/threats">Browse all '+THREATS.length+' threats →</a>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 9: FAQ ===== */
+  '<section id="questions"><div class="wrap">'+
+    secHead("Questions","Good questions, simple answers","The three things new visitors ask most.") +
+    '<div class="faq-wrap">'+ FAQS.slice(0,3).map(function(f){
+      return '<div class="faq-item reveal"><button type="button" aria-expanded="false">'+esc(f[0])+'<span class="chev" aria-hidden="true">+</span></button>'+
+             '<div class="faq-body">'+esc(f[1])+'</div></div>';
+    }).join("") +'</div>'+
+    '<a class="text-link" href="#/about">Read all questions →</a>'+
+  '</div></section>'+
+
+  /* ===== END 1: emergency help ===== */
+  '<section class="alt" id="emergency-help"><div class="wrap split">' +
+    '<div>'+ secHead("Emergency help","Something already went wrong?","Act fast, in this order. Speed matters more than perfection — especially if money moved.") +
+    '<div class="cta-row" style="animation:none"><a class="btn btn-primary" href="#/safety">🚨 Emergency guides</a>'+
+    '<a class="btn btn-ghost" href="https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/" target="_blank" rel="noopener">Nepal Police Cyber Bureau ↗</a></div></div>'+
+    '<div class="mini-rows reveal">'+
+      [["💸","Money stolen? Call your bank or wallet first","They may freeze or reverse the transfer. Then save screenshots and transaction IDs as evidence."],
+       ["🔓","Account hacked? Secure email first","Change the email password from a clean device, log out everywhere, then turn on 2FA."],
+       ["👮","Report it officially","File with the Nepal Police Cyber Bureau or your nearest police office, with evidence and ID copy."]]
+      .map(function(r){ return '<div class="mini-row"><div class="icon"><span style="font-size:21px" aria-hidden="true">'+r[0]+'</span></div>'+
+        '<div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div></div>'; }).join("") +
+    '</div></div></section>'+
+
+  /* ===== END 2: final CTA ===== */
+  '<section id="start-free"><div class="wrap"><div class="cta-band reveal">'+
+    '<h2>Your first step to a safer digital world starts here.</h2>'+
+    '<p>Free forever, no account needed. Take one lesson, judge one scam message, and turn on 2FA today.</p>'+
+    '<div class="cta-row" style="justify-content:center;animation:none"><a class="btn btn-primary" href="#/learn">▶ Start Learning — Free</a>'+
+    '<a class="btn btn-ghost" href="#/scanner">🔍 Scan a File</a></div>'+
+  '</div></div></section>';
+}
 function initHomeGuardian(){
   var introBtn = document.getElementById("watchIntro");
   if(introBtn) introBtn.addEventListener("click", function(){
@@ -4592,12 +4546,12 @@ var learnState = { cat:"", query:"" };
 function viewLearn(){
   return '<div class="wrap page-head">'+crumb("Learn Center")+'<span class="kicker">Learn Center</span>'+
     '<h1>Learn cybersecurity, <span class="grad">step by step</span></h1>'+
-    '<p>'+ALL_LESSONS.length+' lessons · 8 topics</p></div>'+
+    '<p>'+ALL_LESSONS.length+' short lessons in 8 topics. Pick one topic to begin.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
     '<div class="toolbar"><div class="search-box"><span aria-hidden="true">🔎</span>'+
     '<input id="lessonSearch" type="search" placeholder="Search lessons — try “OTP”, “deepfake”, “QR”…" aria-label="Search lessons"></div>'+
     '<span class="tag" id="learnProgressTag"></span></div>'+
-    '<div id="proStrip">'+proStripHtml()+'</div><div id="learnBody"></div></div></section>'+
+    '<div id="learnBody"></div></div></section>'+
     nextStep("Next step","Learned the tricks? Now practise them","Judge real-style scam messages in the simulators — mistakes there cost nothing.","#/simulations","▶ Practise safely","#/quiz","Take a quiz");
 }
 function initLearn(catParam){
@@ -5076,7 +5030,7 @@ var simState = { tab:"phishing" };
    antivirus-vendor results. Real vendor data appears only if the user
    adds their own VirusTotal API key (sent only to virustotal.com). */
 var scanState = { mode:"file", report:null, filter:"all", section:"detection", busy:false };
-var SCAN_MAX_BYTES = 200 * 1024 * 1024; /* hard cap; plan limit via scanLimitBytes() */
+var SCAN_MAX_BYTES = 50 * 1024 * 1024;
 var VT_KEY_STORE = "cybershield_vt_key_v1";
 var SCAN_HISTORY_STORE = "cybershield_scan_history_v1";
 
@@ -5155,7 +5109,6 @@ function scanFinishReport(rep){
   return rep;
 }
 function scanSaveHistory(rep){
-  profile.scanCount = (profile.scanCount || 0) + 1; saveProfile();
   try{
     var list = JSON.parse(localStorage.getItem(SCAN_HISTORY_STORE) || "[]");
     list.unshift({ kind:rep.kind,
@@ -5961,7 +5914,6 @@ function scanReportHtml(rep){
     '<div class="scan-actions">' +
       '<button type="button" class="btn btn-ghost" id="scanCopy">📋 Copy report</button>' +
       '<button type="button" class="btn btn-ghost" id="scanDownload">⬇️ Download JSON</button>' +
-      (isPremium() ? '<button type="button" class="btn btn-ghost" id="scanDetailed">👑 Detailed report (.txt)</button>' : '') +
       '<button type="button" class="btn btn-ghost" id="scanVtLookup">🌐 Mode B: VirusTotal lookup (opt-in)</button>' +
       '<button type="button" class="btn btn-ghost" id="scanVtOpen">🌐 Mode B: Open on VirusTotal ↗</button>' +
       '<button type="button" class="btn btn-primary" id="scanAgain">↻ Scan another</button>' +
@@ -6095,7 +6047,7 @@ async function scanVtFetch(rep, box){
 function viewScanner(){
   var mode = scanState.mode;
   return '<div class="wrap page-head">'+crumb("File &amp; Link Scanner")+'<span class="kicker">File &amp; Link Scanner</span>' +
-    '<h1>File &amp; Link <span class="grad">Scanner</span></h1>' +
+    '<h1>Scan a file or link. <span class="grad">See what looks safe — and what doesn\'t.</span></h1>' +
     '<p>A VirusTotal-style report that runs <b style="color:var(--ink)">entirely on your device</b>: ' +
     'fingerprints, hidden-content checks, macro/script patterns and link tricks, explained in plain words.</p></div>' +
     '<section style="padding-top:28px"><div class="wrap"><div class="scan-shell">' +
@@ -6124,9 +6076,9 @@ function viewScanner(){
         '<p>APK from a WhatsApp link? “Invoice.pdf.exe”? A zip from a stranger? Drop it and see every check — ' +
         'macros, hidden programs, packed code, ransom words, fake extensions.</p>' +
         '<span class="btn btn-primary">Choose file</span>' +
-        '<p class="small" style="margin-top:14px">Up to ' + scanLimitMB() + ' MB' + (isPremium() ? ' 👑 · batch scan on' : ' free · 👑 Premium: 200 MB + batch') + ' · on-device only</p>' +
+        '<p class="small" style="margin-top:14px">Up to 50 MB · scanned locally · nothing leaves your device</p>' +
       '</div>' +
-      '<input type="file" id="scanFileInput" hidden aria-label="File to scan"' + (isPremium() ? ' multiple' : '') + '>' +
+      '<input type="file" id="scanFileInput" hidden aria-label="File to scan">' +
       '<div class="scan-examples"><span>Try a safe test:</span>' +
         '<button type="button" class="chip" data-scan-sample="clean">📄 Clean text file</button>' +
         '<button type="button" class="chip" data-scan-sample="eicar">🦠 EICAR test pattern</button>' +
@@ -6274,10 +6226,10 @@ function scanSetError(msg){
 async function scanRunFile(file){
   if(scanState.busy || !file) return;
   scanSetError("");
-  if(file.size > scanLimitBytes()){
+  if(file.size > SCAN_MAX_BYTES){
     scanSetError("“" + file.name + "” is " + scanFmtSize(file.size) +
-      " — over your " + scanLimitMB() + " MB " + (isPremium() ? "Premium" : "Free") + " limit, so it was not scanned (nothing was uploaded). " +
-      (isPremium() ? "For larger files, use your antivirus." : "Premium raises the limit to 200 MB — see the Premium page."));
+      " — over the 50 MB on-device limit, so it was not scanned (nothing was uploaded). " +
+      "For very large files, check the fingerprint on VirusTotal or scan with your antivirus.");
     Sfx.play("error");
     return;
   }
@@ -6328,7 +6280,7 @@ function initScanner(){
     drop.addEventListener("keydown", function(e){
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); } });
     input.addEventListener("change", function(){
-      if(input.files && input.files.length) scanRunBatch(input.files);
+      if(input.files && input.files[0]) scanRunFile(input.files[0]);
       input.value = "";
     });
     ["dragenter","dragover"].forEach(function(ev){
@@ -6336,8 +6288,8 @@ function initScanner(){
     ["dragleave","drop"].forEach(function(ev){
       drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
     drop.addEventListener("drop", function(e){
-      var fs = e.dataTransfer && e.dataTransfer.files;
-      if(fs && fs.length) scanRunBatch(fs);
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) scanRunFile(f);
     });
   }
   document.querySelectorAll("[data-scan-sample]").forEach(function(btn){
@@ -13619,208 +13571,6 @@ if(app && "MutationObserver" in window){
 }
 window.addEventListener("hashchange", schedule);
 schedule();
-})();
-</script>
-
-<!-- ==== MODULE 11: Threat-Monitor redesign + Premium ==== -->
-<style>
-:root{--bg:#000;--bg2:#05080a;--deep:#000;--panel:#070b0e;--panel2:#0a1014;
-  --line:#1b2830;--line2:#27404d;--ink:#e8f4f8;--muted:#93a7b1;--faint:#637985;
-  --cyan:#22d3ee;--blue:#38bdf8;--violet:#22d3ee;--radius:8px;--glow:none}
-body{background:#000;padding-left:70px}
-.bg-wash,.bg-grid,#routeShimmer{display:none!important}
-h1,h2,h3,h4{font-family:"Public Sans",system-ui,sans-serif;letter-spacing:-.01em}
-.wrap{max-width:1460px;padding:0 22px}
-section{padding:26px 0} section.alt{background:none;border:none}
-.page-head{padding:26px 22px 4px}.page-head h1{font-size:clamp(26px,3.4vw,38px)}
-.page-head p{font-size:15px}
-.sec-head{margin-bottom:20px}.sec-head h2{font-size:26px}
-.reveal{opacity:1!important;transform:none!important;transition:none!important}
-.card,.tool,.scan-box,.scan-shell{background:#070b0e!important;border:1px solid var(--line)!important;
-  border-radius:8px!important;box-shadow:none!important}
-.btn{border-radius:6px;padding:10px 18px;font-size:14.5px;box-shadow:none!important}
-.btn:hover{transform:none}
-.btn-primary{background:#22d3ee;color:#02222b}
-.btn-ghost{background:#0a1014;border-color:var(--line2)}
-.chip{border-radius:6px;background:#0a1014}
-.next-wrap{display:none!important}
-.grad{background:none;color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
-/* ---- left icon rail ---- */
-nav{position:fixed;left:0;top:0;bottom:0;width:70px;z-index:90;background:#04070a;
-  border-right:1px solid var(--line);border-bottom:none;backdrop-filter:none}
-.nav-in{flex-direction:column;align-items:center;gap:6px;height:100%;padding:12px 6px;max-width:none}
-.brand{justify-content:center}.brand>span{display:none}.logo-shield{animation:none;filter:none}
-.nav-links{display:flex!important;flex-direction:column;gap:4px;margin:14px 0 0;align-items:center;width:100%}
-.nav-links a{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:8px 2px;
-  border-radius:8px;font-size:9.5px;font-weight:600;color:var(--muted);white-space:normal;text-align:center}
-.nav-links a .rail-ico{font-size:19px;line-height:1}
-.nav-links a::after{display:none}
-.nav-links a:hover{color:var(--ink);background:#0c141a}
-.nav-links a.active{color:var(--cyan);background:#0a1a21;box-shadow:inset 2px 0 0 var(--cyan)}
-.voice-nav-btn,.help-cta,#railSettings{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;
-  padding:8px 2px;border-radius:8px;background:none;border:none;color:var(--muted);
-  font-size:9.5px;font-weight:600;text-decoration:none;min-height:44px;justify-content:center}
-.voice-nav-btn svg{width:19px;height:19px}
-.voice-nav-btn:hover,.help-cta:hover,#railSettings:hover{color:var(--ink);background:#0c141a}
-.help-cta{display:none!important}
-#railSettings{margin-top:auto;font-size:17px}#railSettings span{font-size:9.5px}
-.xp-chip{flex-direction:column;gap:0;padding:6px 4px;border-radius:8px;font-size:10px;background:#0a1014;text-align:center}
-.burger{display:none!important}.mobile-menu{display:none!important}
-/* ---- top bar ---- */
-#topbar{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:10px;
-  padding:10px 22px;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line)}
-#crumbNow{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#crumbNow b{color:var(--ink);font-weight:600}
-.top-pill{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);
-  border:1px solid var(--line);background:#070b0e;border-radius:6px;padding:7px 12px;white-space:nowrap}
-.top-pill b{color:var(--ink)}
-/* ---- monitor home ---- */
-.mon{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:18px 22px 8px;max-width:1460px;margin:0 auto}
-.mon>*,.mon-main,.mon-side{min-width:0}
-#monGlobe{max-width:100%}
-.mon-log td{overflow-wrap:anywhere}
-.mon-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.mon-head h1{font-size:clamp(26px,3.2vw,36px);font-weight:700}
-.mon-head p{color:var(--muted);font-size:14.5px;margin-top:4px}
-.mon-actions{display:flex;gap:9px;flex-wrap:wrap}
-.mon-globe-wrap{position:relative;display:grid;place-items:center;padding:6px 0 0;min-height:300px}
-.mon-globe-tags{position:absolute;left:0;bottom:10px;display:flex;flex-direction:column;gap:5px;
-  font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--cyan)}
-.mon-card{background:#070b0e;border:1px solid var(--line);border-radius:8px;padding:16px}
-.mon-label{font-size:13px;font-weight:600;color:#c7d8df}
-.mon-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.mon-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
-.mon-card.stat{display:flex;flex-direction:column;gap:4px}
-.mon-num{font-family:"JetBrains Mono",monospace;font-size:30px;font-weight:700;color:var(--ink);line-height:1.1}
-.mon-num small{font-size:16px;color:var(--faint)}
-.mon-sub{font-size:12px;color:var(--green)}
-.mon-bottom{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;margin-top:12px}
-.mon-bars{display:flex;align-items:flex-end;gap:5px;height:96px;border-bottom:1px solid var(--line);padding-top:8px}
-.mon-bar{flex:1;background:#16232b;border-radius:2px 2px 0 0;min-height:8px}
-.mon-bar.on{background:linear-gradient(180deg,#22d3ee,#0e7490)}
-.mon-bar.today{outline:1px solid var(--cyan)}
-.mon-bar-labels{display:flex;justify-content:space-between;font-family:"JetBrains Mono",monospace;
-  font-size:11px;color:var(--faint);margin-top:7px}
-.mon-log{width:100%;border-collapse:collapse;font-size:13px}
-.mon-log th{text-align:left;color:var(--faint);font-weight:600;padding:0 8px 8px 0}
-.mon-log td{padding:8px 8px 8px 0;border-top:1px solid #121e25;color:#c7d8df;vertical-align:top}
-.mon-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
-.mon-pill.ok{background:rgba(52,211,153,.14);color:#34d399}
-.mon-pill.warn{background:rgba(251,191,36,.14);color:#fbbf24}
-.mon-pill.bad{background:rgba(251,113,133,.16);color:#fb7185}
-.mon-side{display:flex;flex-direction:column;gap:12px}
-.alert-card{border-color:rgba(251,113,133,.45);background:#12080a}
-.ok-card{border-color:rgba(52,211,153,.4)}
-.mon-q{color:#d7e6ec;font-size:14.5px;line-height:1.5}
-.mon-btn{margin-top:13px}
-.mon-store-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:6px 0}
-.mon-store{height:26px;background:#101a20;border-radius:3px;overflow:hidden;
-  background-image:repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.55) 5px 7px)}
-.mon-store i{display:block;height:100%;background:linear-gradient(90deg,#0e7490,#22d3ee)}
-.mon-map{width:100%;height:auto;display:block}
-.mon-threat-rows{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
-.mon-threat-rows b{color:var(--ink);font-family:"JetBrains Mono",monospace}
-.pro-teaser{border-color:rgba(251,191,36,.4)}
-/* ---- premium ---- */
-.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.plan h3{font-size:20px}.plan-price{font-family:"JetBrains Mono",monospace;font-size:26px;color:var(--cyan);margin:8px 0 14px}
-.plan ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:8px;font-size:14.5px}
-.plan ul b{color:var(--ink)}
-.plan-pro{border-color:rgba(251,191,36,.5)!important}
-.pro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
-.pro-card{display:block;text-decoration:none;padding:18px}
-.pro-card h3{font-size:16.5px;margin:10px 0 6px;color:var(--ink)}
-.pro-card p{color:var(--muted);font-size:13.5px}
-.pro-card.locked{opacity:.75}
-.pro-strip{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
-  border:1px solid rgba(251,191,36,.45);background:#0d0b05;border-radius:8px;padding:16px 18px;margin-bottom:18px}
-.pro-strip b{display:block;color:#fbbf24}.pro-strip span{color:var(--muted);font-size:13.5px}
-.pro-reader p{color:#c7d8df}.pro-keys{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:7px}
-.cert{margin-top:16px;border:1.5px solid rgba(251,191,36,.6);border-radius:8px;padding:30px;text-align:center;background:#0d0b05}
-.cert h2{font-size:32px;margin:12px 0 8px}.cert p{color:var(--muted)}
-.text-input{background:#0a1014;border:1px solid var(--line2);border-radius:6px;padding:11px 13px;color:var(--ink)}
-/* ---- declutter ---- */
-.scan-help{display:none!important}
-.scan-privacy p,.scan-vt>p.small{display:none}
-.scan-drop p{max-width:520px;margin-left:auto;margin-right:auto}
-footer{border-top:1px solid var(--line);margin-top:26px}
-.foot{display:block;padding:18px 22px}
-.foot>div{display:none!important}.foot>.foot-created{display:flex!important;gap:10px;align-items:center;flex-wrap:wrap}
-#guardianStage{transform:scale(.78);transform-origin:bottom right}
-html.low-power #guardianStage{transform:scale(.78)}
-@media(max-width:1100px){.mon{grid-template-columns:1fr}.mon-side{display:grid;grid-template-columns:1fr 1fr}}
-@media(max-width:820px){
-  body{padding-left:0;padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  nav{left:0;right:0;top:auto;bottom:0;width:auto;height:calc(66px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    border-right:none;border-top:1px solid var(--line);
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .nav-in{flex-direction:row;height:66px;padding:4px 2px;gap:0;justify-content:space-around}
-  .brand,.voice-nav-btn,.xp-chip,.help-cta,#railSettings{display:none!important}
-  .nav-links{flex-direction:row;margin:0;gap:0;justify-content:space-around}
-  .nav-links a{width:auto;flex:1;padding:7px 1px;font-size:9px}
-  .nav-links a.active{box-shadow:inset 0 2px 0 var(--cyan)}
-  #topbar{padding:9px 14px}.top-pill.hide-m{display:none}
-  .mon{padding:14px 14px 4px}.mon-stats{grid-template-columns:1fr 1fr}
-  .mon-bottom,.plan-grid,.mon-side{grid-template-columns:1fr}
-  .mon-globe-tags{display:none}
-  .wrap{padding:0 14px}.page-head{padding:20px 14px 4px}
-}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-<script>
-(function(){
-"use strict";
-var TITLES = { home:"Overview / <b>Live Monitoring</b>", learn:"Learn / <b>Lessons</b>",
-  lesson:"Learn / <b>Lesson</b>", threats:"Learn / <b>Threat Library</b>",
-  simulations:"Practice / <b>Simulators</b>", quiz:"Practice / <b>Quiz</b>",
-  scanner:"Scanner / <b>File &amp; Link</b>", safety:"Tools / <b>Safety &amp; Help</b>",
-  dashboard:"Dashboard / <b>My Progress</b>", premium:"Premium / <b>Professional</b>",
-  about:"Tools / <b>About</b>", credits:"Tools / <b>Credits</b>" };
-function syncTop(){
-  try{
-    var r = parseRoute();
-    var c = document.getElementById("crumbNow");
-    if(c) c.innerHTML = TITLES[r.view] || TITLES.home;
-  }catch(e){}
-  if(typeof syncPlanUi === "function") syncPlanUi();
-}
-window.addEventListener("hashchange", syncTop);
-syncTop();
-var rs = document.getElementById("railSettings");
-if(rs) rs.addEventListener("click", function(){
-  var b = document.getElementById("gMenuSettings");
-  if(b) b.click();
-});
-/* Premium detailed report export (delegated; report buttons re-render) */
-document.addEventListener("click", function(e){
-  if(!e.target.closest || !e.target.closest("#scanDetailed")) return;
-  if(typeof scanState === "undefined" || !scanState.report) return;
-  var rep = scanState.report;
-  var text = scanReportText(rep) + "\n\n--- Detailed checks (Premium) ---\n" +
-    rep.checks.map(function(c){ return "[" + c.status.toUpperCase() + "] " + c.name + " — " + c.detail; }).join("\n") +
-    "\n\nMode A on-device heuristic scan — not antivirus. Clean ≠ guaranteed safe.";
-  var blob = new Blob([text], { type:"text/plain" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "cybershield-detailed-report.txt";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-});
-/* Batch scan: Premium scans many files; Free scans the first only. */
-window.scanRunBatch = async function(files){
-  var list = Array.prototype.slice.call(files || []);
-  if(!list.length) return;
-  if(list.length > 1 && !isPremium()){
-    toast("Batch scan is Premium 👑", "Free scans 1 file at a time — scanning the first file.");
-    list = list.slice(0, 1);
-  }
-  for(var i = 0; i < list.length; i++){
-    await scanRunFile(list[i]);
-    if(list.length > 1 && i < list.length - 1)
-      toast("Batch " + (i+1) + "/" + list.length, "Next file…");
-  }
-  if(list.length > 1) toast("Batch complete 👑", list.length + " files scanned on-device.");
-};
 })();
 </script>
 
