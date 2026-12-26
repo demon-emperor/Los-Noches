@@ -1672,6 +1672,66 @@ html.low-power #backTop{transition:none}
 }
 @media(prefers-reduced-motion:reduce){.scan-report{animation:none}.scan-progress .sp-bar i{transition:none}}
 
+
+/* ============ Page formatting: beginning / middle / end ============ */
+/* Skip link: hidden until keyboard focus */
+.skip-link{position:fixed;left:16px;top:-64px;z-index:200;background:#2563eb;color:#fff;
+  font-weight:700;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:0 0 12px 12px;
+  transition:top .18s ease}
+.skip-link:focus{top:0;color:#fff}
+/* Anchor sections clear the sticky nav */
+section[id],header[id]{scroll-margin-top:86px}
+/* Breadcrumb on inner pages */
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;
+  font-size:13.5px;font-weight:600;color:var(--faint)}
+.crumb a{color:var(--muted);text-decoration:none;padding:6px 2px}
+.crumb a:hover{color:var(--cyan)}
+.crumb .sep{color:var(--faint)}
+.crumb [aria-current]{color:var(--ink)}
+/* Next-step band closing every inner page */
+.next-wrap{padding:8px 0 clamp(64px,8vw,92px)}
+.next-step{display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(37,99,235,.18),rgba(7,19,38,.92) 62%);
+  border:1px solid rgba(56,189,248,.34);border-radius:22px;padding:32px 36px}
+.next-step h2{font-size:clamp(22px,3vw,29px);color:#fff;margin:8px 0 6px}
+.next-step p{color:var(--muted);max-width:560px;font-size:15.5px}
+.next-step .ns-btns{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+@media(max-width:720px){.next-step{padding:26px 22px}.next-step .ns-btns{margin-left:0}}
+/* Equal-height cards, CTA pinned to the bottom */
+.grid{align-items:stretch}
+.grid>.card{display:flex;flex-direction:column}
+.grid>.card .go{margin-top:auto;padding-top:18px}
+.card-link:focus-visible,a.road-step:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+/* Compact category + threat preview cards on Home */
+.cat-mini{padding:24px}
+.cat-mini h3{font-size:17.5px}
+.cat-mini p{font-size:14px}
+.cat-mini .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.threat-mini .risk{align-self:flex-start;margin-bottom:12px}
+.threat-mini h3{font-size:18px}
+/* Journey steps as links */
+.journey a.road-step{display:block;text-decoration:none;color:var(--ink)}
+.road-step .go{display:inline-block;margin-top:14px;color:var(--cyan);font-weight:700;font-size:14.5px}
+/* Progress preview numbers */
+.prog-num{font-family:"Sora",system-ui,sans-serif;font-size:34px;font-weight:800;color:#fff;line-height:1.05}
+.prog-row{display:flex;gap:28px;flex-wrap:wrap;margin:16px 0 4px}
+.prog-row div span{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-top:3px}
+/* 44px touch targets (UI/UX Pro Max) */
+.nav-links a{display:inline-flex;align-items:center;min-height:44px}
+.xp-chip,.help-cta,.voice-nav-btn{min-height:44px}
+.chip{min-height:44px}
+.foot a{padding:9px 0}
+.text-link{padding:8px 0}
+.crumb a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:640px){
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+  .cta-row .btn{flex:1 1 150px}
+  .next-step .ns-btns .btn{flex:1 1 150px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .skip-link{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1885,6 +1945,7 @@ html.low-power #backTop{transition:none}
 <div class="bg-grid" aria-hidden="true"></div>
 <div id="routeShimmer" aria-hidden="true"></div>
 
+<a class="skip-link" href="#/home" id="skipLink">Skip to content</a>
 <nav aria-label="Main navigation">
   <div class="nav-in">
     <a class="brand" href="#/home" aria-label="CyberShield home">
@@ -1907,7 +1968,7 @@ html.low-power #backTop{transition:none}
   <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"></div>
 </nav>
 
-<main id="app"></main>
+<main id="app" tabindex="-1" aria-label="Page content"></main>
 
 <footer>
   <div class="wrap foot">
@@ -3305,11 +3366,17 @@ var FAQS = [
 
 /* ---------- 3. Navigation + router ---------- */
 /* Desktop: five calm links. Mobile menu keeps every destination. */
-var NAV = [["home","Overview"],["learn","Learn"],["simulations","Safety Tools"],
-           ["scanner","Scanner"],["safety","Resources"],["dashboard","Dashboard"]];
+var NAV = [["learn","Learn"],["simulations","Practice"],
+           ["scanner","Scanner"],["safety","Tools"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
-           ["simulations","Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
+           ["simulations","Practice — Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
            ["dashboard","Dashboard"],["about","About & FAQ"],["credits","Built With & Credits"]];
+document.getElementById("skipLink").addEventListener("click", function(e){
+  e.preventDefault();
+  var m = document.getElementById("app");
+  m.focus({ preventScroll:true });
+  window.scrollTo({ top:0, behavior:"instant" });
+});
 document.getElementById("navLinks").innerHTML = NAV.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 document.getElementById("mobileMenu").innerHTML = NAV_MOBILE.map(function(n){
@@ -3429,6 +3496,18 @@ function afterRender(r){
 function secHead(kicker, title, text){
   return '<div class="sec-head reveal"><span class="kicker">'+kicker+'</span><h2>'+title+'</h2><p>'+text+'</p></div>';
 }
+/* Inner-page formatting: breadcrumb at the top, next step at the bottom. */
+function crumb(label){
+  return '<div class="crumb"><a href="#/home">Home</a><span class="sep" aria-hidden="true">›</span>'+
+    '<span aria-current="page">'+label+'</span></div>';
+}
+function nextStep(kicker, title, text, href, label, href2, label2){
+  return '<section class="next-wrap" aria-label="Next step"><div class="wrap"><div class="next-step reveal">'+
+    '<div><span class="kicker">'+kicker+'</span><h2>'+title+'</h2><p>'+text+'</p></div>'+
+    '<div class="ns-btns"><a class="btn btn-primary" href="'+href+'">'+label+'</a>'+
+    (href2 ? '<a class="btn btn-ghost" href="'+href2+'">'+label2+'</a>' : '')+
+    '</div></div></div></section>';
+}
 function shieldSvg(size){
   return '<svg class="big-shield" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+
     '<defs><linearGradient id="bigGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#22d3ee"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>'+
@@ -3445,31 +3524,44 @@ function ringSvg(pct, label){
     '<div class="ring-center"><b>'+pct+'%</b><span>'+label+'</span></div></div>';
 }
 
-/* ---------- HOME ---------- */
+/* ---------- HOME ----------
+   Page flow, beginning → middle → end:
+   BEGINNING  hero (hook, value, 2 CTAs, stats, trust)
+   MIDDLE     how it works → learn topics → practice → scanner →
+              safety tools → quiz/dashboard → Guardian → threats → FAQ
+   END        emergency help → final CTA (footer: credits + Created by) */
 function viewHome(){
-  var tools = [
-    ["🔐","Password Checker","See how strong a password really is — checked privately on your device.","password","Check a password"],
-    ["🎣","Phishing Simulator","Read real-style messages and decide: safe, or a scam?","phishing","Spot the scam"],
-    ["🛡️","Safety Assessment","Answer a few habit questions and get your personal safety score.","assessment","Check my safety"]
-  ];
-  var topics = [
-    ["👁️","Online Privacy","Control what the internet knows about you.","privacy"],
-    ["🔑","Password Security","Strong passwords and 2FA, made simple.","passwords"],
-    ["🤖","AI & Deepfakes","Cloned voices and fake videos, explained clearly.","ai"]
-  ];
   var steps = [
-    ["Learn the tricks","Short, simple lessons on scams, passwords, privacy and AI fakes."],
-    ["Practise safely","Try simulators and quizzes where mistakes cost nothing."],
-    ["Build the habit","Daily challenges, XP and badges keep you sharp."]
+    ["📚","Learn","Short, simple lessons on scams, passwords, privacy and AI fakes — with Nepal-relevant examples.","#/learn","","Start with a lesson"],
+    ["🎯","Practice","Judge scam messages, face a live Scam Attack contact and check your habits. Mistakes here cost nothing.","#/simulations","","Try a simulator"],
+    ["🛡️","Protect","Turn on 2FA, scan suspicious files and links, and use the checklist and emergency guides when it matters.","#/safety","","Open safety guides"]
   ];
+  var practice = [
+    ["🎣","Phishing Simulator","Read real-style messages and decide: safe, or a scam? Instant feedback on every clue.","phishing","Spot the scam"],
+    ["🕵️","Scam Simulator","Work through scam stories step by step and choose the safe move at each turn.","scam","Play the story"],
+    ["🛡️","Safety Assessment","Answer a few habit questions and get your personal safety score with a fix-it plan.","assessment","Check my safety"]
+  ];
+  var scanCards = [
+    ["📄","Scan a file","Drop an APK, zip, PDF or program. Fingerprints, disguised types, macros and hidden content — checked on your device."],
+    ["🔗","Scan a link","Paste a suspicious link. Impersonation, typosquats, shorteners and random-path tricks, without opening it."],
+    ["🔒","Private by design","Your file is never uploaded. Add your own free VirusTotal key only if you want real vendor verdicts."]
+  ];
+  var tools = [
+    ["🔐","Password Checker","See how strong a password really is — checked privately on your device, never stored.","#/simulations","password","Check a password"],
+    ["✅","Safety Checklist","Tick off your protections and watch your shield score grow toward 100%.","#/safety","","Open the checklist"],
+    ["🔥","Daily Challenge","One quick safety task a day. Build a streak and earn XP in two minutes.","#/simulations","daily","Today’s challenge"]
+  ];
+  var level = levelOf(profile.xp);
   return ''+
-  '<header class="hero"><div class="wrap hero-grid">'+
+
+  /* ===== BEGINNING: hero ===== */
+  '<header class="hero" id="home-hero"><div class="wrap hero-grid">'+
     '<div><span class="pill"><span class="dot"></span> CYBERSECURITY MADE SIMPLE</span>'+
     '<h1><span class="line word">Your Digital World.</span>'+
     '<span class="line word grad" style="animation-delay:.14s">Your Responsibility.</span></h1>'+
     '<p class="sub">Learn to spot scams, protect your accounts and money, and use the internet with confidence — in simple steps anyone can follow.</p>'+
     '<div class="cta-row"><a class="btn btn-primary" href="#/learn">▶ Start Learning</a>'+
-    '<a class="btn btn-ghost" href="#/simulations">Explore Safety Tools</a></div>'+
+    '<a class="btn btn-ghost" href="#/scanner">🔍 Scan a File</a></div>'+
     '<div class="hero-stats" aria-label="What is inside CyberShield">'+
       '<div class="hstat"><b><span data-count="'+ALL_LESSONS.length+'">0</span></b><span>Guided lessons</span></div>'+
       '<div class="hstat"><b><span data-count="'+THREATS.length+'">0</span></b><span>Threats explained</span></div>'+
@@ -3481,8 +3573,33 @@ function viewHome(){
       '<button type="button" class="globe-pause" id="globePause" aria-pressed="false">⏸ Pause animation</button></div>'+
   '</div></header>'+
 
-  '<section><div class="wrap">'+
-    secHead("Safety tools","Start with one simple check","Pick a tool. Each one takes about two minutes.") +
+  /* ===== MIDDLE 1: how it works ===== */
+  '<section id="how-it-works"><div class="wrap">'+
+    secHead("How it works","Learn. Practice. Protect.","Three steps, in order. Follow the path, or jump straight to what you need today.") +
+    '<div class="journey">'+ steps.map(function(s,i){
+      return '<a class="road-step reveal" href="'+s[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="n" aria-hidden="true">'+(i+1)+'</div><h3>'+s[0]+' '+s[1]+'</h3><p>'+s[2]+'</p>'+
+        '<span class="go">'+s[5]+' →</span></a>';
+    }).join("") +'</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 2: learn categories ===== */
+  '<section class="alt" id="learn-topics"><div class="wrap">'+
+    secHead("Learn","Eight topics that protect you most",ALL_LESSONS.length+" short lessons with real-life examples and a quick check at the end of each one. Pick a topic to begin.") +
+    '<div class="grid g4">'+ CATEGORIES.map(function(cat,i){
+      var prog = catProgress(cat);
+      return '<a class="card card-link cat-mini reveal" href="#/learn" data-open-cat="'+cat.id+'" style="transition-delay:'+((i%4)*0.07)+'s">'+
+        '<div class="icon '+cat.color+'"><span style="font-size:24px" aria-hidden="true">'+cat.icon+'</span></div>'+
+        '<h3>'+cat.name+'</h3><p>'+cat.blurb+'</p>'+
+        '<div class="meta"><span class="tag">'+cat.lessons.length+' lessons</span>'+
+        (prog.done ? '<span class="tag">'+prog.done+' completed</span>' : '')+'</div>'+
+        '<span class="go">Open lessons →</span></a>';
+    }).join("") +'</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 3: practice ===== */
+  '<section id="practice"><div class="wrap">'+
+    secHead("Practice","Fail here, not for real","Scammers trick people, not computers — so train your judgement where mistakes cost nothing.") +
     '<div class="attack-banner reveal"><div class="ab-icon" aria-hidden="true">⚔️</div>' +
     '<div><span class="kicker" style="color:#fda4af">Flagship live simulation</span>' +
     '<h3>Scam Attack — scam, or is it real?</h3>' +
@@ -3491,74 +3608,105 @@ function viewHome(){
     'you must tell the difference yourself: refuse the scam, handle the real one normally, and learn both from the debrief.</p></div>' +
     '<div class="ab-side"><button type="button" class="btn btn-primary" data-attack-launch="1">▶ Face the contact</button>' +
     '<div class="ab-best">Scam or real? · Beginner → Expert · up to +120 XP</div></div></div>' +
-    '<div class="grid g3">'+ tools.map(function(t,i){
+    '<div class="grid g3" style="margin-top:24px">'+ practice.map(function(t,i){
       return '<a class="card card-link reveal" href="#/simulations" data-open-tab="'+t[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
-        '<div class="icon"><span style="font-size:24px">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
         '<span class="go">'+t[4]+' →</span></a>';
     }).join("") +'</div>' +
-    '<a class="attack-banner reveal" href="#/scanner" style="text-decoration:none;margin-top:16px"><div class="ab-icon" aria-hidden="true">🔍</div>' +
-    '<div><span class="kicker" style="color:#7dd3fc">New · VirusTotal-style, on your device</span>' +
-    '<h3>File &amp; Link Scanner — safe, or suspicious?</h3>' +
-    '<p>Drop a suspicious APK, zip, PDF or program — or paste a link — and get a full report: risk score, ' +
-    'every check marked Clean / Suspicious / Malicious-like, fingerprints and hidden-content findings. ' +
-    '<b style="color:var(--ink)">Your file never leaves your device.</b></p></div>' +
-    '<div class="ab-side"><span class="btn btn-primary">🔍 Scan now</span>' +
-    '<div class="ab-best">Files + links · private · free</div></div></a>' +
-    '</div></section>' +
-
-  '<section class="alt"><div class="wrap split">' +
-    '<div>'+ secHead("Why it matters","Scammers trick people, not computers","Most attacks start with one convincing message. If you can recognise the trick, the attack fails — no expensive software needed.") +
-    '<a class="text-link" href="#/threats">See the common threats →</a></div>'+
-    '<div class="mini-rows reveal">'+
-      [["🎯","They use urgency","“Your account closes today!” Pressure stops you thinking. Slow down and verify."],
-       ["💸","One tap can cost savings","Sharing one OTP or scanning one QR code can empty a wallet in minutes."],
-       ["🛡️","Simple habits stop most attacks","Unique passwords, 2FA and a pause before clicking block the majority."]]
-      .map(function(r){ return '<div class="mini-row"><div class="icon"><span style="font-size:21px">'+r[0]+'</span></div>'+
-        '<div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div></div>'; }).join("") +
-    '</div></div></section>'+
-
-  '<section><div class="wrap">'+
-    secHead("Learn","Three topics that protect you most","Short lessons with real-life examples and a quick check at the end.") +
-    '<div class="grid g3">'+ topics.map(function(f,i){
-      return '<a class="card card-link reveal" href="#/learn" data-open-cat="'+f[3]+'" style="transition-delay:'+(i*0.07)+'s">'+
-        '<div class="icon"><span style="font-size:24px">'+f[0]+'</span></div><h3>'+f[1]+'</h3><p>'+f[2]+'</p>'+
-        '<span class="go">Open lessons →</span></a>';
-    }).join("") +'</div>'+
-    '<a class="text-link" href="#/learn">See all 8 topics and '+ALL_LESSONS.length+' lessons →</a>'+
   '</div></section>'+
 
-  '<section class="alt"><div class="wrap">'+
-    secHead("How it works","From beginner to shielded, in three steps","Follow the steps in order, or jump straight to what you need.") +
-    '<div class="journey">'+ steps.map(function(s,i){
-      return '<div class="road-step reveal" style="transition-delay:'+(i*0.07)+'s"><div class="n">'+(i+1)+'</div><h3>'+s[0]+'</h3><p>'+s[1]+'</p></div>';
+  /* ===== MIDDLE 4: scanner highlight ===== */
+  '<section class="alt" id="scanner-highlight"><div class="wrap">'+
+    secHead("File &amp; Link Scanner","Got something suspicious? Scan it first","A VirusTotal-style report that runs entirely on your device — every check marked Clean, Suspicious or Malicious-like, in plain words.") +
+    '<div class="grid g3">'+ scanCards.map(function(c,i){
+      return '<a class="card card-link reveal" href="#/scanner" style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+c[0]+'</span></div><h3>'+c[1]+'</h3><p>'+c[2]+'</p>'+
+        '<span class="go">Open scanner →</span></a>';
     }).join("") +'</div>'+
-    '<a class="text-link" href="#/simulations" data-open-tab="daily">Try today’s daily challenge →</a>'+
   '</div></section>'+
 
-  '<section><div class="wrap"><div class="guardian-strip reveal">'+
+  /* ===== MIDDLE 5: safety tools ===== */
+  '<section id="safety-tools"><div class="wrap">'+
+    secHead("Safety tools","Start with one simple check","Pick a tool. Each one takes about two minutes.") +
+    '<div class="grid g3">'+ tools.map(function(t,i){
+      return '<a class="card card-link reveal" href="'+t[3]+'"'+(t[4] ? ' data-open-tab="'+t[4]+'"' : '')+' style="transition-delay:'+(i*0.07)+'s">'+
+        '<div class="icon"><span style="font-size:24px" aria-hidden="true">'+t[0]+'</span></div><h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+
+        '<span class="go">'+t[5]+' →</span></a>';
+    }).join("") +'</div>' +
+    '<a class="text-link" href="#/simulations">See all safety tools →</a>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 6: quiz + dashboard preview ===== */
+  '<section class="alt" id="your-progress"><div class="wrap">'+
+    secHead("Your progress","Test yourself, watch your shield grow","Quizzes, XP and badges turn good habits into a game you can win.") +
+    '<div class="grid g2">'+
+      '<article class="card reveal"><div class="icon"><span style="font-size:24px" aria-hidden="true">🧠</span></div>'+
+      '<h3>Quiz Center</h3><p>'+QUIZ_BANK.length+' questions across beginner, intermediate and advanced — 10 per run, with an explanation after every answer.</p>'+
+      '<div class="prog-row"><div><span class="prog-num">'+QUIZ_BANK.length+'</span><span>Questions</span></div>'+
+      '<div><span class="prog-num">10</span><span>Per run</span></div>'+
+      '<div><span class="prog-num">3</span><span>Levels</span></div></div>'+
+      '<a class="go" href="#/quiz" style="text-decoration:none">Take a quiz →</a></article>'+
+      '<article class="card reveal" style="transition-delay:.07s"><div class="icon"><span style="font-size:24px" aria-hidden="true">🏆</span></div>'+
+      '<h3>My Dashboard</h3><p>Your XP, level, streak and badges — saved only on this device. No account needed.</p>'+
+      '<div class="prog-row"><div><span class="prog-num">'+profile.xp+'</span><span>Your XP · Level '+level+'</span></div>'+
+      '<div><span class="prog-num">'+profile.completed.length+'/'+ALL_LESSONS.length+'</span><span>Lessons done</span></div>'+
+      '<div><span class="prog-num">'+profile.streak+'</span><span>Day streak</span></div></div>'+
+      '<a class="go" href="#/dashboard" style="text-decoration:none">View my dashboard →</a></article>'+
+    '</div>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 7: Guardian + voice ===== */
+  '<section id="guardian"><div class="wrap"><div class="guardian-strip reveal">'+
     '<div class="g-face" aria-hidden="true">👻</div>'+
     '<div><span class="kicker">Meet your guide</span>'+
     '<h2>The Cyber Guardian watches with you</h2>'+
-    '<p>He follows your cursor, explains each section, reacts to your quiz answers and celebrates your progress. Tap him any time for a tip or a tour — or talk to him with the voice assistant.</p></div>'+
+    '<p>He follows your cursor, explains each section, reacts to your quiz answers and celebrates your progress. Tap him any time for a tip or a tour — or talk to him with the voice assistant, in English or Nepali.</p></div>'+
     '<div class="strip-btns">' +
     '<button type="button" class="btn btn-primary" id="guardianTalk">🎙️ Talk to Guardian</button>' +
     '<button type="button" class="btn btn-ghost" id="guardianHello">Say hello</button></div>'+
   '</div></div></section>'+
 
-  '<section class="alt"><div class="wrap">'+
+  /* ===== MIDDLE 8: threat library preview ===== */
+  '<section class="alt" id="threats-preview"><div class="wrap">'+
+    secHead("Threat library","Know every threat by name",THREATS.length+" common threats, explained simply — warning signs, real examples and exactly what to do. The most dangerous first:") +
+    '<div class="grid g4">'+ THREATS.slice(0,4).map(function(t,i){
+      return '<a class="card card-link threat-mini reveal" href="#/threats" style="transition-delay:'+(i*0.07)+'s">'+
+        '<span class="risk '+t[2]+'">'+t[2].toUpperCase()+' RISK</span>'+
+        '<h3>'+t[0]+'</h3><p>'+t[3]+'</p>'+
+        '<span class="go">See warning signs →</span></a>';
+    }).join("") +'</div>'+
+    '<a class="text-link" href="#/threats">Browse all '+THREATS.length+' threats →</a>'+
+  '</div></section>'+
+
+  /* ===== MIDDLE 9: FAQ ===== */
+  '<section id="questions"><div class="wrap">'+
     secHead("Questions","Good questions, simple answers","The three things new visitors ask most.") +
     '<div class="faq-wrap">'+ FAQS.slice(0,3).map(function(f){
-      return '<div class="faq-item reveal"><button type="button" aria-expanded="false">'+esc(f[0])+'<span class="chev">+</span></button>'+
+      return '<div class="faq-item reveal"><button type="button" aria-expanded="false">'+esc(f[0])+'<span class="chev" aria-hidden="true">+</span></button>'+
              '<div class="faq-body">'+esc(f[1])+'</div></div>';
     }).join("") +'</div>'+
     '<a class="text-link" href="#/about">Read all questions →</a>'+
   '</div></section>'+
 
-  '<section><div class="wrap"><div class="cta-band reveal">'+
+  /* ===== END 1: emergency help ===== */
+  '<section class="alt" id="emergency-help"><div class="wrap split">' +
+    '<div>'+ secHead("Emergency help","Something already went wrong?","Act fast, in this order. Speed matters more than perfection — especially if money moved.") +
+    '<div class="cta-row" style="animation:none"><a class="btn btn-primary" href="#/safety">🚨 Emergency guides</a>'+
+    '<a class="btn btn-ghost" href="https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/" target="_blank" rel="noopener">Nepal Police Cyber Bureau ↗</a></div></div>'+
+    '<div class="mini-rows reveal">'+
+      [["💸","Money stolen? Call your bank or wallet first","They may freeze or reverse the transfer. Then save screenshots and transaction IDs as evidence."],
+       ["🔓","Account hacked? Secure email first","Change the email password from a clean device, log out everywhere, then turn on 2FA."],
+       ["👮","Report it officially","File with the Nepal Police Cyber Bureau or your nearest police office, with evidence and ID copy."]]
+      .map(function(r){ return '<div class="mini-row"><div class="icon"><span style="font-size:21px" aria-hidden="true">'+r[0]+'</span></div>'+
+        '<div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div></div>'; }).join("") +
+    '</div></div></section>'+
+
+  /* ===== END 2: final CTA ===== */
+  '<section id="start-free"><div class="wrap"><div class="cta-band reveal">'+
     '<h2>Your first step to a safer digital world starts here.</h2>'+
-    '<p>Take one lesson, judge one scam message, and turn on 2FA today.</p>'+
-    '<div class="cta-row" style="justify-content:center;animation:none"><a class="btn btn-primary" href="#/learn">Start Learning</a>'+
-    '<a class="btn btn-ghost" href="#/dashboard">View My Dashboard</a></div>'+
+    '<p>Free forever, no account needed. Take one lesson, judge one scam message, and turn on 2FA today.</p>'+
+    '<div class="cta-row" style="justify-content:center;animation:none"><a class="btn btn-primary" href="#/learn">▶ Start Learning — Free</a>'+
+    '<a class="btn btn-ghost" href="#/scanner">🔍 Scan a File</a></div>'+
   '</div></div></section>';
 }
 function initHomeGuardian(){
@@ -3578,14 +3726,15 @@ function initHomeGuardian(){
 /* ---------- LEARN ---------- */
 var learnState = { cat:"", query:"" };
 function viewLearn(){
-  return '<div class="wrap page-head"><span class="kicker">Learn Center</span>'+
+  return '<div class="wrap page-head">'+crumb("Learn Center")+'<span class="kicker">Learn Center</span>'+
     '<h1>Learn cybersecurity, <span class="grad">step by step</span></h1>'+
     '<p>'+ALL_LESSONS.length+' short lessons in 8 topics. Pick one topic to begin.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
     '<div class="toolbar"><div class="search-box"><span aria-hidden="true">🔎</span>'+
     '<input id="lessonSearch" type="search" placeholder="Search lessons — try “OTP”, “deepfake”, “QR”…" aria-label="Search lessons"></div>'+
     '<span class="tag" id="learnProgressTag"></span></div>'+
-    '<div id="learnBody"></div></div></section>';
+    '<div id="learnBody"></div></div></section>'+
+    nextStep("Next step","Learned the tricks? Now practise them","Judge real-style scam messages in the simulators — mistakes there cost nothing.","#/simulations","▶ Practise safely","#/quiz","Take a quiz");
 }
 function initLearn(catParam){
   if(catParam && categoryById(catParam)){ learnState.cat = catParam; learnState.query = ""; }
@@ -3804,7 +3953,7 @@ function initLesson(id){
 var threatState = { q:"", cat:"all", risk:"all", sort:"risk" };
 function viewThreats(){
   var cats = ["all"].concat(THREATS.map(function(t){return t[1];}).filter(function(v,i,a){return a.indexOf(v)===i;}));
-  return '<div class="wrap page-head"><span class="kicker">Threat Library</span>'+
+  return '<div class="wrap page-head">'+crumb("Threat Library")+'<span class="kicker">Threat Library</span>'+
     '<h1>Know every <span class="grad">threat by name</span></h1>'+
     '<p>'+THREATS.length+' common threats, explained simply. Tap any card for warning signs and what to do.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
@@ -3817,7 +3966,8 @@ function viewThreats(){
     '<label class="small muted" for="threatSort">Sort</label><select class="sel" id="threatSort">'+
       '<option value="risk">Highest risk first</option><option value="name">Name A–Z</option><option value="cat">Category</option></select></div>'+
     '<p class="muted small" id="threatCount" style="margin-bottom:16px"></p>'+
-    '<div id="threatGrid"></div></div></section>';
+    '<div id="threatGrid"></div></div></section>'+
+    nextStep("Next step","Recognise it. Then rehearse it.","Face a live Scam Attack contact and prove you can tell a scam from the real thing.","#/simulations","⚔️ Face the contact","#/learn","Open lessons");
 }
 function initThreats(){
   ["threatSearch","threatCat","threatRisk","threatSort"].forEach(function(id){
@@ -3919,7 +4069,7 @@ document.addEventListener("keydown", function(e){
 
 /* ---------- DIGITAL SAFETY (checklist + emergency + reporting) ---------- */
 function viewSafety(){
-  return '<div class="wrap page-head"><span class="kicker">Digital Safety</span>'+
+  return '<div class="wrap page-head">'+crumb("Tools &amp; Emergency Help")+'<span class="kicker">Digital Safety</span>'+
     '<h1>Your safety checklist <span class="grad">&amp; emergency guides</span></h1>'+
     '<p>Tick off your protections, learn the golden rules, and know what to do if something goes wrong.</p></div>'+
 
@@ -3998,7 +4148,8 @@ function viewSafety(){
     '<li>2FA on social pages, email and merchant wallets today.</li>'+
     '<li>Weekly backups of customer lists, invoices and photos.</li>'+
     '<li>Train staff: “bank officer” or “Meta support” asking for codes is always a scammer.</li></ul></article>'+
-    '</div></div></section>';
+    '</div></div></section>'+
+    nextStep("Next step","Checklist done? Test your instincts","Take a 10-question quiz and earn XP for every scam you spot.","#/quiz","🧠 Take a quiz","#/dashboard","My dashboard");
 }
 function initChecklist(){
   var grid = document.getElementById("checkGrid");
@@ -5043,7 +5194,7 @@ async function scanVtLookup(rep, box){
 /* ---- page view + wiring ---- */
 function viewScanner(){
   var mode = scanState.mode;
-  return '<div class="wrap page-head"><span class="kicker">File &amp; Link Scanner</span>' +
+  return '<div class="wrap page-head">'+crumb("File &amp; Link Scanner")+'<span class="kicker">File &amp; Link Scanner</span>' +
     '<h1>Scan a file or link. <span class="grad">See what looks safe — and what doesn\'t.</span></h1>' +
     '<p>A VirusTotal-style report that runs <b style="color:var(--ink)">entirely on your device</b>: ' +
     'fingerprints, hidden-content checks, macro/script patterns and link tricks, explained in plain words.</p></div>' +
@@ -5104,7 +5255,8 @@ function viewScanner(){
       '<li>Money moved or account taken? Call your bank/wallet immediately to freeze, save screenshots as evidence, and report to the ' +
       '<a href="https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/" target="_blank" rel="noopener">Nepal Police Cyber Bureau ↗</a>.</li>' +
       '<li>Warn the person who sent it — their account may be hacked and sending it to everyone.</li></ul></div>' +
-    '</div></div></section>';
+    '</div></div></section>'+
+    nextStep("Next step","Scanned it. Now learn the trick behind it","Short lessons explain disguised files, fake links and OTP fraud — so next time you spot it yourself.","#/learn","📚 Open lessons","#/threats","Threat library");
 }
 
 function scanShowReport(rep){
@@ -5330,7 +5482,7 @@ function initScanner(){
 function viewSimulations(){
   var tabs = [["attack","⚔️ Scam Attack"],["phishing","🎣 Phishing Simulator"],["scam","🕵️ Scam Simulator"],
               ["assessment","🛡️ Safety Assessment"],["password","🔐 Password Checker"],["daily","🔥 Daily Challenge"]];
-  return '<div class="wrap page-head"><span class="kicker">Safety Tools</span>'+
+  return '<div class="wrap page-head">'+crumb("Practice")+'<span class="kicker">Safety Tools</span>'+
     '<h1>Safety Tools: practise safely. <span class="grad">Fail here, not for real.</span></h1>'+
     '<p>Practise with fake messages and stories. Mistakes here cost nothing.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
@@ -5344,7 +5496,8 @@ function viewSimulations(){
       return '<button type="button" class="chip'+(on?" on":"")+'" data-tab="'+t[0]+'" role="tab" id="simTab-'+t[0]+
         '" aria-selected="'+on+'" aria-controls="simPanel" tabindex="'+(on?"0":"-1")+'">'+t[1]+'</button>';
     }).join("") +'</div>'+
-    '<div id="simPanel" role="tabpanel" aria-labelledby="simTab-'+simState.tab+'"></div></div></section>';
+    '<div id="simPanel" role="tabpanel" aria-labelledby="simTab-'+simState.tab+'"></div></div></section>'+
+    nextStep("Next step","Practised enough? Prove it in the quiz","10 questions, instant explanations, XP for every right answer.","#/quiz","🧠 Take a quiz","#/dashboard","My dashboard");
 }
 function moveTabIndicator(){
   var tabs = document.querySelector(".tabs");
@@ -5954,7 +6107,7 @@ function initDaily(){
 /* ---------- QUIZ CENTER ---------- */
 var quiz = { level:"beginner", list:[], i:0, score:0, answered:false, awarded:false, started:false };
 function viewQuiz(){
-  return '<div class="wrap page-head"><span class="kicker">Quiz Center</span>'+
+  return '<div class="wrap page-head">'+crumb("Quiz Center")+'<span class="kicker">Quiz Center</span>'+
     '<h1>Test your <span class="grad">cyber instincts</span></h1>'+
     '<p>10 questions per run, with an explanation after each answer.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
@@ -5965,7 +6118,8 @@ function viewQuiz(){
         (l==="mixed"?"Mixed (all levels)":l.charAt(0).toUpperCase()+l.slice(1))+'</button>';
     }).join("")+'</div><div id="quizBody"></div></div>'+
     '<div id="quizHistory" style="max-width:780px;margin:26px auto 0"></div>'+
-    '</div></section>';
+    '</div></section>'+
+    nextStep("Next step","See your XP, streak and badges","Your dashboard tracks lessons, quizzes and daily challenges — only on this device.","#/dashboard","🏆 My dashboard","#/learn","Keep learning");
 }
 function initQuizCenter(levelParam){
   if(["beginner","intermediate","advanced","mixed"].indexOf(levelParam)!==-1) quiz.level = levelParam;
@@ -6071,7 +6225,7 @@ function viewDashboard(){
   var bestQuiz = profile.quizHistory.reduce(function(m,h){ return Math.max(m, Math.round(h.score/h.total*100)); }, 0);
   var recommended = ALL_LESSONS.filter(function(l){ return profile.completed.indexOf(l.id)===-1; }).slice(0,3);
   var name = profile.name || "Cyber Learner";
-  return '<div class="wrap page-head"><span class="kicker">Dashboard</span>'+
+  return '<div class="wrap page-head">'+crumb("Dashboard")+'<span class="kicker">Dashboard</span>'+
     '<h1>Welcome back, <span class="grad">'+esc(name)+'</span></h1>'+
     '<p>Your progress, saved only on this device. No account needed.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
@@ -6158,7 +6312,8 @@ function viewDashboard(){
     '<h3>Reset progress</h3><p style="margin:8px 0 14px">Erase your local profile — XP, lessons, history, badges and checklist — from this browser. This cannot be undone.</p>'+
     '<button class="btn btn-ghost" id="resetProfile" type="button" style="border-color:rgba(251,113,133,.5);color:var(--red)">Reset all progress</button>'+
     '<span id="resetConfirm" style="margin-left:12px"></span></div>'+
-    '</div></section>';
+    '</div></section>'+
+    nextStep("Next step","Keep the streak alive","One lesson or one daily challenge today keeps your shield growing.","#/learn","📚 Continue learning","#/simulations","Daily challenge");
 }
 function initDashboard(){
   document.getElementById("nameForm").addEventListener("submit", function(e){
@@ -6187,7 +6342,7 @@ function initDashboard(){
 
 /* ---------- ABOUT ---------- */
 function viewAbout(){
-  return '<div class="wrap page-head"><span class="kicker">About CyberShield</span>'+
+  return '<div class="wrap page-head">'+crumb("About &amp; FAQ")+'<span class="kicker">About CyberShield</span>'+
     '<h1>Learn. Detect. <span class="grad">Protect.</span></h1>'+
     '<p>Cybersecurity education in simple English, with Nepal-relevant examples.</p></div>'+
     '<section style="padding-top:34px"><div class="wrap">'+
@@ -6230,7 +6385,8 @@ function viewAbout(){
     '<p style="margin-top:10px">CyberShield collects nothing. There are no accounts, no analytics and no tracking cookies in this page. Your learning progress is stored only in your own browser (localStorage) and never transmitted. The password checker runs locally and stores nothing you type. External links (such as the Nepal Police Cyber Bureau) are governed by those sites\' own policies.</p></article>'+
     '<article class="card reveal"><h3>Terms of use</h3>'+
     '<p style="margin-top:10px">Content is for education only and is not legal, financial or professional security advice. All scenarios are fictional. Always verify financial or account matters through official channels, and report crimes to the Nepal Police Cyber Bureau or your nearest police office. Use the simulators only for learning — never to deceive real people.</p></article>'+
-    '</div></div></section>';
+    '</div></div></section>'+
+    nextStep("Next step","Start free — no account needed","One lesson, one simulator, one safer habit today.","#/learn","▶ Start Learning","#/credits","Built With &amp; Credits");
 }
 
 /* ---------- BUILT WITH / CREDITS ---------- */
@@ -6246,7 +6402,7 @@ function credGroup(title, intro, cards){
 }
 function viewCredits(){
   var year = new Date().getFullYear();
-  return '<div class="wrap page-head"><span class="kicker">Built With &amp; Credits</span>'+
+  return '<div class="wrap page-head">'+crumb("Built With &amp; Credits")+'<span class="kicker">Built With &amp; Credits</span>'+
     '<h1>Everything that <span class="grad">powers CyberShield</span></h1>'+
     '<p>No hidden trackers and no secret server. Here is every platform, API and browser technology this site uses — what it does, whether it needs a key, and what happens to your data.</p></div>'+
     '<section style="padding-top:30px"><div class="wrap">'+
@@ -6299,7 +6455,8 @@ function viewCredits(){
     '<div class="cb-name grad">Los Noches</div>'+
     '<p>© '+year+' CyberShield · Learn. Detect. Protect.</p></div>'+
 
-    '</div></section>';
+    '</div></section>'+
+    nextStep("Created by Los Noches","Now go protect your digital world","Lessons, simulators, scanner and Guardian — free, private, no account.","#/learn","▶ Start Learning","#/home","Back to home");
 }
 
 function initFeedback(){
