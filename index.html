@@ -5084,17 +5084,30 @@ return {
 
 /* =====================================================================
    Shared AI model discovery (visitor's OWN Groq/Gemini key).
-   A key can be valid while a hardcoded model name 404s for that key
-   (models get retired / renamed), so never trust one fixed name:
-   list the models the key can actually use, rank flash/chat models
-   first, and on a model-not-found error retry the next candidate
-   instead of failing. Used by the Guardian and the Scam Attack
-   AI attacker so both behave identically.
+   A key can be valid while a hardcoded model name 404s for that key:
+   models get retired, and Google's model list can even name models a
+   new project is not eligible to call (e.g. gemini-2.5-flash listed
+   but 404 for new keys). So never trust one fixed name, and never
+   rank retired generations first:
+   - list models from BOTH Gemini API versions (v1beta and v1),
+   - accept entries whose supportedGenerationMethods includes
+     generateContent OR where that field is absent/renamed,
+   - rank the newest Flash first (any generation: 3.x, 4.x, ...),
+     retired/deprecated names last,
+   - try up to 6 candidates, each on the API version that listed it,
+     continuing only on model-not-found,
+   - surface the provider's exact error message instead of guessing.
+   Used by the Guardian and the Scam Attack AI attacker so both
+   behave identically.
    ===================================================================== */
 var AiModels = (function(){
 "use strict";
-var listCache = {}; /* provider+key-tail -> ranked candidate names */
-function cacheId(provider, key){ return provider + ":" + String(key || "").slice(-6); }
+var CACHE_V = 2; /* bump when candidate selection changes: old cached
+                    models (e.g. gemini-2.0-flash) are never reused */
+var listCache = {}; /* provider+key-tail -> ranked candidates */
+function cacheId(provider, key){
+  return CACHE_V + ":" + provider + ":" + String(key || "").slice(-6);
+}
 function fetchJson(url, headers){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var opts = { headers:headers || {} };
@@ -5107,99 +5120,186 @@ function fetchJson(url, headers){
     });
   }, function(err){ if(timer) clearTimeout(timer); throw err; });
 }
-var GEMINI_PREF = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite",
-  "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash"];
+/* Exact provider error text/reason, e.g.
+   {error:{code:400,message:"API key not valid...",status:"INVALID_ARGUMENT",
+           details:[{reason:"API_KEY_INVALID"}]}} */
+function providerMessage(body){
+  if(!body) return "";
+  var e = body.error;
+  if(e && typeof e === "object" && e.message) return String(e.message);
+  if(typeof e === "string") return e;
+  if(body.message) return String(body.message);
+  return "";
+}
+function providerReason(body){
+  if(!body || !body.error || typeof body.error !== "object") return "";
+  var details = body.error.details || [];
+  for(var i = 0; i < details.length; i++)
+    if(details[i] && details[i].reason) return String(details[i].reason);
+  return body.error.status ? String(body.error.status) : "";
+}
+function geminiScore(name){
+  var v = name.match(/^gemini-(\d+(?:\.\d+)?)/);
+  var version = v ? parseFloat(v[1])
+    : (name === "gemini-flash-latest" ? 3.7
+       : (name.indexOf("latest") !== -1 ? 3.5 : 0));
+  var s = 100 - version * 12; /* newest generation first, any era */
+  if(name.indexOf("flash") !== -1) s -= 35;
+  if(name.indexOf("lite") !== -1) s += 9;   /* full Flash before Lite */
+  if(name.indexOf("pro") !== -1) s += 18;
+  if(/preview|exp/.test(name)) s += 28;
+  if(/-\d{3}$/.test(name) || /-\d{2}-\d{4}/.test(name)) s += 15;
+  /* Not plain text chat: keep only as a last resort. */
+  if(/image|live|audio|robotics|computer-use|deep-research|transcribe|native/.test(name)) s += 220;
+  /* Retired / deprecated / eligibility-gated names: the list may
+     still show them while generateContent 404s, so try them last. */
+  if(/^gemini-(1\.5|2\.0)-/.test(name)) s += 400;
+  if(["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash",
+      "gemini-3.7-flash", "gemini-4-argon"].indexOf(name) !== -1) s += 300;
+  if(name === "gemini-2.5-flash-lite") s += 120; /* prior-users only */
+  return s;
+}
+function rankGemini(models, apiVersion){
+  var seen = {}, out = [];
+  (models || []).forEach(function(m){
+    if(!m) return;
+    var raw = String(m.name || m.baseModelId || m.id || "");
+    if(raw.indexOf("tunedModels/") === 0) return;
+    var name = raw.replace(/^models\//, "");
+    if(name.indexOf("/") !== -1) name = name.split("/").pop();
+    if(!name || name.indexOf("gemini") !== 0 || seen[name]) return;
+    var methods = m.supportedGenerationMethods || m.supported_generation_methods ||
+                  m.supportedActions || m.supported_actions;
+    if(methods && methods.length){
+      var canGenerate = false;
+      for(var i = 0; i < methods.length; i++)
+        if(String(methods[i]).toLowerCase() === "generatecontent") canGenerate = true;
+      if(!canGenerate) return;
+    }
+    if(/embedding|imagen|veo|tts|aqa/.test(name)) return;
+    seen[name] = true;
+    out.push({ name:name, apiVersion:apiVersion || "v1beta", score:geminiScore(name) });
+  });
+  return out.sort(function(a, b){ return a.score - b.score; });
+}
 var GROQ_PREF = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant",
   "openai/gpt-oss-120b", "openai/gpt-oss-20b",
   "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
-function rankGemini(models){
-  var names = [];
-  (models || []).forEach(function(m){
-    var name = String((m && m.name) || "").replace(/^models\//, "");
-    if(!name || name.indexOf("gemini") !== 0) return;
-    var methods = m.supportedGenerationMethods || m.supported_generation_methods;
-    if(methods && methods.indexOf("generateContent") === -1) return;
-    if(/embedding|imagen|veo|tts|audio|live|image|robotics|computer-use|deep-research|aqa/.test(name)) return;
-    names.push(name);
-  });
-  function score(n){
-    var pref = GEMINI_PREF.indexOf(n);
-    if(pref !== -1) return pref;
-    var s = 100;
-    if(n.indexOf("flash") !== -1) s -= 40;
-    if(n.indexOf("lite") !== -1) s += 6;
-    if(/preview|exp|thinking/.test(n)) s += 30;
-    var v = n.match(/gemini-(\d+(?:\.\d+)?)/);
-    if(v) s -= parseFloat(v[1]) * 2; /* newer first within a class */
-    return s;
-  }
-  return names.sort(function(a, b){ return score(a) - score(b); });
-}
 function rankGroq(models){
-  var names = [];
+  var seen = {}, out = [];
   (models || []).forEach(function(m){
     var id = String((m && m.id) || "");
-    if(!id) return;
+    if(!id || seen[id]) return;
     if(/whisper|tts|guard|embed|moderation|compound/.test(id)) return;
-    names.push(id);
+    seen[id] = true;
+    var pref = GROQ_PREF.indexOf(id);
+    var s = pref !== -1 ? pref : 100;
+    if(pref === -1 && /llama|gpt-oss|qwen|kimi|deepseek/.test(id)) s -= 20;
+    if(/preview/.test(id)) s += 30;
+    out.push({ name:id, apiVersion:"", score:s });
   });
-  function score(n){
-    var pref = GROQ_PREF.indexOf(n);
-    if(pref !== -1) return pref;
-    var s = 100;
-    if(/llama|gpt-oss|qwen|kimi|deepseek/.test(n)) s -= 20;
-    if(/preview/.test(n)) s += 30;
-    return s;
-  }
-  return names.sort(function(a, b){ return score(a) - score(b); });
+  return out.sort(function(a, b){ return a.score - b.score; });
 }
-function listModels(provider, key){
+function listError(apiVersion, status, body, empty){
+  return { apiVersion:apiVersion, status:status, body:body || {},
+           message:providerMessage(body), reason:providerReason(body),
+           empty:!!empty };
+}
+/* Resolves {candidates:[{name,apiVersion}], errors:[listError...]}.
+   Never rejects: a failed/empty list is data the caller must show,
+   not an exception to swallow (swallowing it is how the old code
+   silently fell back to retired hardcoded models). */
+function discover(provider, key){
   var id = cacheId(provider, key);
-  if(listCache[id]) return Promise.resolve(listCache[id]);
-  var req = provider === "gemini"
-    ? fetchJson("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
-        { "x-goog-api-key":key })
-    : fetchJson("https://api.groq.com/openai/v1/models",
-        { "Authorization":"Bearer " + key });
-  return req.then(function(r){
-    if(!r.ok) throw new Error("model list HTTP " + r.status);
-    var ranked = provider === "gemini"
-      ? rankGemini(r.body.models)
-      : rankGroq(r.body.data);
-    if(ranked.length) listCache[id] = ranked;
-    return ranked;
+  if(listCache[id]) return Promise.resolve({ candidates:listCache[id], errors:[] });
+  if(provider !== "gemini"){
+    return fetchJson("https://api.groq.com/openai/v1/models",
+        { "Authorization":"Bearer " + key }).then(function(r){
+      var ranked = r.ok ? rankGroq(r.body.data) : [];
+      if(ranked.length) listCache[id] = ranked;
+      return { candidates:ranked,
+               errors:ranked.length ? [] : [listError("", r.status, r.body, r.ok)] };
+    }).catch(function(err){
+      return { candidates:[], errors:[listError("", 0, {}, false)] };
+    });
+  }
+  var versions = ["v1beta", "v1"];
+  return Promise.all(versions.map(function(apiVersion){
+    return fetchJson("https://generativelanguage.googleapis.com/" + apiVersion +
+        "/models?pageSize=1000", { "x-goog-api-key":key }).then(function(r){
+      return { apiVersion:apiVersion, ok:r.ok, status:r.status, body:r.body,
+               candidates:r.ok ? rankGemini(r.body.models, apiVersion) : [] };
+    }).catch(function(err){
+      return { apiVersion:apiVersion, ok:false, status:0, body:{}, candidates:[] };
+    });
+  })).then(function(results){
+    var byName = {}, merged = [], alternates = [], errors = [];
+    results.forEach(function(r){
+      if(!r.candidates.length)
+        errors.push(listError(r.apiVersion, r.status, r.body, r.ok));
+      r.candidates.forEach(function(c){
+        if(byName[c.name]){ alternates.push(c); return; }
+        byName[c.name] = c;
+        merged.push(c);
+      });
+    });
+    merged.sort(function(a, b){ return a.score - b.score; });
+    alternates.sort(function(a, b){ return a.score - b.score; });
+    /* Same model on the other API version only after every distinct
+       model, so a version quirk can still be retried within budget. */
+    var candidates = merged.concat(alternates);
+    if(candidates.length) listCache[id] = candidates;
+    return { candidates:candidates, errors:errors };
   });
 }
 function defaults(provider){
-  return provider === "gemini"
-    ? ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]
-    : ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+  if(provider !== "gemini")
+    return [{ name:"llama-3.3-70b-versatile", apiVersion:"" },
+            { name:"llama-3.1-8b-instant", apiVersion:"" }];
+  /* Current-generation fallbacks if the model list itself is down.
+     Deliberately no 2.x names: they 404 for new keys. */
+  return [{ name:"gemini-3.8-flash", apiVersion:"v1beta" },
+          { name:"gemini-3.6-flash", apiVersion:"v1beta" },
+          { name:"gemini-3.5-flash-lite", apiVersion:"v1beta" },
+          { name:"gemini-flash-latest", apiVersion:"v1beta" },
+          { name:"gemini-3.8-flash", apiVersion:"v1" },
+          { name:"gemini-3.5-flash-lite", apiVersion:"v1" }];
 }
 function isModelMissing(r){
   if(r.status === 404) return true;
   if(r.status === 400){
-    var msg = "";
-    try{ msg = JSON.stringify(r.body || {}).toLowerCase(); }catch(e){}
-    return /model/.test(msg) && /(not found|not supported|decommission|does not exist|invalid)/.test(msg);
+    var msg = (providerMessage(r.body) + " " + providerReason(r.body)).toLowerCase();
+    return /model/.test(msg) &&
+      /(not found|not supported|no longer available|decommission|does not exist|invalid)/.test(msg);
   }
   return false;
 }
-/* attempt(model) -> Promise<{ok,status,body,text}>; network errors throw.
-   Resolves the attempt result plus {model, tried:[...]}. Retries the
-   next candidate only on model-not-found; auth/rate errors stop here
-   so a bad key never burns quota across models. */
-function run(provider, key, cachedModel, attempt, onModel){
-  var tried = [];
+/* attempt(candidate) -> Promise<{ok,status,body,text}>; network
+   errors throw. Resolves that result plus {model, apiVersion,
+   tried:[names], listErrors:[...]}. Retries the next candidate
+   (max 6 generation tries total) only on model-not-found;
+   auth/quota/other errors stop immediately with the provider's
+   exact message in body. cached may be {name,apiVersion} or a
+   plain name string; onStale() fires when the cached model 404s
+   so the caller can erase it from storage. */
+function run(provider, key, cached, attempt, onModel, onStale){
+  var tried = [], triedKeys = {};
   function tryList(list){
-    var queue = list.filter(function(m){ return m && tried.indexOf(m) === -1; }).slice(0, 4);
+    var budget = 6 - tried.length;
+    var queue = (list || []).filter(function(c){
+      return c && c.name && !triedKeys[c.name + "@" + (c.apiVersion || "")];
+    }).slice(0, Math.max(0, budget));
     function next(i){
       if(i >= queue.length) return Promise.resolve(null);
-      var model = queue[i];
-      tried.push(model);
-      return attempt(model).then(function(r){
-        r.model = model; r.tried = tried.slice();
+      var candidate = queue[i];
+      tried.push(candidate.name);
+      triedKeys[candidate.name + "@" + (candidate.apiVersion || "")] = true;
+      return attempt(candidate).then(function(r){
+        r.model = candidate.name;
+        r.apiVersion = candidate.apiVersion || "";
+        r.tried = tried.slice();
         if(r.ok){
-          if(onModel) try{ onModel(model); }catch(e){}
+          if(onModel) try{ onModel(candidate.name, candidate.apiVersion || ""); }catch(e){}
           return r;
         }
         if(isModelMissing(r) && i + 1 < queue.length) return next(i + 1);
@@ -5209,25 +5309,50 @@ function run(provider, key, cachedModel, attempt, onModel){
     return next(0);
   }
   function discoverAndTry(){
-    return listModels(provider, key).then(function(ranked){
-      return tryList(ranked.length ? ranked : defaults(provider));
-    }).catch(function(){
-      return tryList(defaults(provider));
+    return discover(provider, key).then(function(d){
+      if(d.candidates.length)
+        return tryList(d.candidates).then(function(r){
+          if(r) r.listErrors = d.errors;
+          return r;
+        });
+      /* No usable model listed. If every list call was refused for
+         auth reasons, generation would fail the same way: report
+         the exact list error instead of burning tries on guesses. */
+      var authRefused = d.errors.length && d.errors.every(function(e){
+        return e.status === 400 || e.status === 401 || e.status === 403;
+      });
+      if(authRefused){
+        var first = d.errors[0];
+        return { ok:false, status:first.status, body:first.body, text:"",
+                 model:"", apiVersion:first.apiVersion, tried:tried.slice(),
+                 listErrors:d.errors, listFailed:true };
+      }
+      return tryList(defaults(provider)).then(function(r){
+        if(r) r.listErrors = d.errors;
+        return r;
+      });
     });
   }
-  if(cachedModel){
-    return tryList([cachedModel]).then(function(r){
+  var cachedCandidate = !cached ? null
+    : (typeof cached === "string"
+        ? { name:cached, apiVersion:provider === "gemini" ? "v1beta" : "" }
+        : cached);
+  if(cachedCandidate && cachedCandidate.name){
+    return tryList([cachedCandidate]).then(function(r){
       if(r && (r.ok || !isModelMissing(r))) return r;
-      /* Cached model retired for this key: discover what exists now. */
+      /* Cached model retired/ineligible for this key: erase it and
+         discover what this key can actually call now. */
+      if(onStale) try{ onStale(); }catch(e){}
       delete listCache[cacheId(provider, key)];
       return discoverAndTry().then(function(r2){ return r2 || r; });
     });
   }
   return discoverAndTry();
 }
-return { run:run, listModels:listModels, _rankGemini:rankGemini, _rankGroq:rankGroq };
+return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
+         providerMessage:providerMessage, providerReason:providerReason,
+         _rankGemini:rankGemini, _rankGroq:rankGroq, _defaults:defaults };
 })();
-
 /* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
    Honest modes, no embedded keys anywhere:
@@ -5246,12 +5371,19 @@ var VoiceAssistant = (function(){
 "use strict";
 var STORE = "cybershield_voice_v1";
 var prefs = { lang:"en-US", voiceURI:"", rate:1, sound:true, voiceEngine:"auto",
-              aiProvider:"groq", aiKey:"", aiOn:false, aiModel:"", aiModelProvider:"" };
+              aiProvider:"groq", aiKey:"", aiOn:false, aiModel:"", aiModelProvider:"",
+              aiModelApiVersion:"", aiModelCacheV:0 };
 try{
   var saved = JSON.parse(localStorage.getItem(STORE) || "{}");
   for(var pk in prefs) if(saved[pk] !== undefined) prefs[pk] = saved[pk];
 }catch(e){}
 function savePrefs(){ try{ localStorage.setItem(STORE, JSON.stringify(prefs)); }catch(e){} }
+/* Model cache from before the discovery fix may name a retired model
+   (gemini-2.0-flash): never reuse it, rediscover on next AI call. */
+if(prefs.aiModel && prefs.aiModelCacheV !== AiModels.CACHE_V){
+  prefs.aiModel = ""; prefs.aiModelProvider = ""; prefs.aiModelApiVersion = "";
+  savePrefs();
+}
 
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var ttsOk = "speechSynthesis" in window;
@@ -5782,30 +5914,70 @@ var AI_SYSTEM = "You are the Cyber Guardian, the friendly voice assistant inside
   "If you don't know something, say so plainly. " +
   "Always reply in the same language the user used: Nepali (Devanagari) gets a Nepali reply, " +
   "Roman Nepali gets a Roman Nepali reply, English gets English.";
-function aiErrorText(status, provider, model, tried){
-  var modelNote = model ? " (model: " + model + ")" : "";
+function aiListNote(r){
+  if(!r || !r.listErrors || !r.listErrors.length) return "";
+  var bits = r.listErrors.map(function(e){
+    var where = e.apiVersion ? "API " + e.apiVersion : "model list";
+    if(e.empty) return where + " listed no usable chat model";
+    if(!e.status) return where + " could not be reached";
+    return where + " HTTP " + e.status +
+      (e.reason ? " (" + e.reason + ")" : "") +
+      (e.message ? ": \u201c" + e.message.slice(0, 220) + "\u201d" : "");
+  });
+  return " Model list check: " + bits.join("; ") + ".";
+}
+function aiErrorText(status, provider, model, tried, r){
+  /* Always show the provider's exact error message: "HTTP 404" alone
+     cannot tell an invalid key from a retired model from a disabled
+     API, and guessing wrong is what kept this broken. */
+  var msg = r ? AiModels.providerMessage(r.body) : "";
+  var reason = r ? AiModels.providerReason(r.body) : "";
+  var exact = msg ? " " + provider + " said: \u201c" + msg.slice(0, 300) + "\u201d" : "";
+  var reasonNote = reason ? " (" + reason + ")" : "";
+  var modelNote = model ? " (model: " + model +
+    (r && r.apiVersion ? ", API " + r.apiVersion : "") + ")" : "";
   var triedNote = (tried && tried.length > 1)
     ? " Models tried: " + tried.join(", ") + "." : "";
-  if(status === 401 || status === 403)
-    return provider + " rejected the key (HTTP " + status + ")" + modelNote + ". Check the key is correct and active, then test again." + triedNote;
+  var listNote = (r && (r.listFailed || status === 404)) ? aiListNote(r) : "";
+  if(reason === "API_KEY_INVALID" || /api key not valid/i.test(msg))
+    return provider + " says this key is invalid (HTTP " + status + ")" + reasonNote + "." + exact +
+      " Copy the full key again from the provider, or create a fresh one, then test again." + listNote;
+  if(status === 403 || /SERVICE_DISABLED|API_KEY_SERVICE_BLOCKED|PERMISSION_DENIED/.test(reason))
+    return provider + " refused this key (HTTP " + status + ")" + reasonNote + "." + exact +
+      " The API may not be enabled for the key's project, or the key is restricted to other APIs — " +
+      "enable the Generative Language API / allow it in the key restrictions, then test again." + listNote;
+  if(status === 401)
+    return provider + " rejected the key (HTTP 401)" + reasonNote + "." + exact +
+      " Check the key is complete, correct and active, then test again." + listNote;
   if(status === 429)
-    return provider + " says the free rate limit is reached (HTTP 429)" + modelNote + ". Wait a bit and try again." + triedNote;
+    return provider + " says the free rate limit / quota is reached (HTTP 429)" + modelNote + "." + exact +
+      " Wait a bit and try again." + triedNote;
   if(status === 404)
-    return provider + " could not find a usable model for this key (HTTP 404)" + modelNote + "." + triedNote +
-      " The key itself may be fine — test the key again in Voice & AI settings so a working model is selected.";
+    return provider + " could not find a usable model for this key (HTTP 404)" + modelNote + "." +
+      exact + triedNote + listNote +
+      " The key itself may be fine; if this keeps happening, create a fresh key in Google AI Studio and test that.";
   if(status === 400)
-    return provider + " couldn't accept that request (HTTP 400)" + modelNote + ". The key may be for a different provider — check the provider setting." + triedNote;
-  return provider + " returned HTTP " + status + modelNote + "." + triedNote;
+    return provider + " couldn't accept that request (HTTP 400)" + reasonNote + modelNote + "." + exact +
+      " Check the provider setting matches the key." + triedNote + listNote;
+  return provider + " returned HTTP " + status + reasonNote + modelNote + "." + exact + triedNote + listNote;
 }
 function cachedAiModel(provider){
-  return (prefs.aiModel && prefs.aiModelProvider === provider) ? prefs.aiModel : "";
+  if(!prefs.aiModel || prefs.aiModelProvider !== provider ||
+     prefs.aiModelCacheV !== AiModels.CACHE_V) return null;
+  return { name:prefs.aiModel,
+           apiVersion:prefs.aiModelApiVersion || (provider === "gemini" ? "v1beta" : "") };
 }
-function rememberAiModel(provider, model){
-  if(prefs.aiModel !== model || prefs.aiModelProvider !== provider){
-    prefs.aiModel = model;
-    prefs.aiModelProvider = provider;
-    savePrefs();
-  }
+function rememberAiModel(provider, model, apiVersion){
+  prefs.aiModel = model;
+  prefs.aiModelProvider = provider;
+  prefs.aiModelApiVersion = apiVersion || "";
+  prefs.aiModelCacheV = AiModels.CACHE_V;
+  savePrefs();
+}
+function clearAiModel(){
+  prefs.aiModel = ""; prefs.aiModelProvider = "";
+  prefs.aiModelApiVersion = ""; prefs.aiModelCacheV = 0;
+  savePrefs();
 }
 function aiFetch(url, opts){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -5823,25 +5995,35 @@ function aiFetch(url, opts){
 }
 function aiGenerate(provider, key, system, turns, maxTokens, temperature){
   /* turns: [{role:"user"|"assistant", text}] — one real generation,
-     model auto-discovered for this key, 404 retries the next model. */
-  function attempt(model){
+     model auto-discovered for this key (newest Flash first, both
+     Gemini API versions), model-not-found retries the next model. */
+  function attempt(candidate){
     if(provider === "gemini"){
       var contents = turns.map(function(h){
         return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
       });
-      return aiFetch("https://generativelanguage.googleapis.com/v1beta/models/" +
-          encodeURIComponent(model) + ":generateContent", {
+      /* Gemini 3+ models think before answering and the thinking
+         counts toward maxOutputTokens, so a small cap can return an
+         empty answer; they also deprecated temperature (ignored now,
+         HTTP 400 on future generations) — only send it to 2.x. */
+      var genConfig = { maxOutputTokens:Math.max(maxTokens, 1536) };
+      var vm = candidate.name.match(/^gemini-(\d+(?:\.\d+)?)/);
+      if(vm && parseFloat(vm[1]) < 3) genConfig.temperature = temperature;
+      return aiFetch("https://generativelanguage.googleapis.com/" +
+          (candidate.apiVersion || "v1beta") + "/models/" +
+          encodeURIComponent(candidate.name) + ":generateContent", {
         method:"POST",
         headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
         body: JSON.stringify({
-          system_instruction:{ parts:[{ text:system }] },
+          systemInstruction:{ parts:[{ text:system }] },
           contents:contents,
-          generationConfig:{ maxOutputTokens:maxTokens, temperature:temperature }
+          generationConfig:genConfig
         })
       }).then(function(r){
         var cand = r.body.candidates && r.body.candidates[0];
         var parts = cand && cand.content && cand.content.parts;
-        r.text = parts ? parts.map(function(x){ return x.text || ""; }).join("").trim() : "";
+        r.text = parts ? parts.filter(function(x){ return x && !x.thought; })
+          .map(function(x){ return x.text || ""; }).join("").trim() : "";
         return r;
       });
     }
@@ -5850,7 +6032,7 @@ function aiGenerate(provider, key, system, turns, maxTokens, temperature){
     return aiFetch("https://api.groq.com/openai/v1/chat/completions", {
       method:"POST",
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
-      body: JSON.stringify({ model:model, messages:messages,
+      body: JSON.stringify({ model:candidate.name, messages:messages,
                              temperature:temperature, max_tokens:maxTokens })
     }).then(function(r){
       var choice = r.body.choices && r.body.choices[0];
@@ -5859,16 +6041,16 @@ function aiGenerate(provider, key, system, turns, maxTokens, temperature){
       return r;
     });
   }
-  return AiModels.run(provider, key, cachedAiModel(provider), attempt, function(model){
-    rememberAiModel(provider, model);
-  });
+  return AiModels.run(provider, key, cachedAiModel(provider), attempt,
+    function(model, apiVersion){ rememberAiModel(provider, model, apiVersion); },
+    function(){ clearAiModel(); });
 }
 function aiAsk(question){
   var provider = prefs.aiProvider, key = prefs.aiKey;
   var label = provider === "gemini" ? "Google Gemini" : "Groq";
   var turns = history.concat([{ role:"user", text:question }]);
   return aiGenerate(provider, key, AI_SYSTEM, turns, 500, 0.6).then(function(r){
-    if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried));
+    if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried, r));
     if(!r.text) throw new Error(label + " returned an empty answer (model: " + r.model + ").");
     history.push({ role:"user", text:question }, { role:"assistant", text:r.text });
     if(history.length > 8) history = history.slice(-8);
@@ -5905,10 +6087,12 @@ function aiTest(){
     if(r.ok){
       status.className = "ok";
       status.textContent = "✓ Key works — " + label + " answered using model " + r.model +
-        ". Save the key and turn on AI answers when you're ready.";
+        (r.apiVersion ? " (API " + r.apiVersion + ")" : "") +
+        ". Save the key and turn on AI answers when you're ready." +
+        (r.listErrors && r.listErrors.length ? aiListNote(r) : "");
     } else {
       status.className = "err";
-      status.textContent = "✕ " + aiErrorText(r.status, label, r.model, r.tried);
+      status.textContent = "✕ " + aiErrorText(r.status, label, r.model, r.tried, r);
     }
   }).catch(function(err){
     status.className = "err";
@@ -5919,7 +6103,7 @@ function updateModeLabel(){
   var label = el("vaModeLabel");
   if(prefs.aiOn && prefs.aiKey)
     label.textContent = "AI on · " + (prefs.aiProvider === "gemini" ? "Gemini" : "Groq") +
-      (cachedAiModel(prefs.aiProvider) ? " " + cachedAiModel(prefs.aiProvider) : "") +
+      (cachedAiModel(prefs.aiProvider) ? " " + cachedAiModel(prefs.aiProvider).name : "") +
       " (your key) + built-in";
   else if(prefs.aiKey)
     label.textContent = "Built-in + free tools · AI key saved, off";
@@ -6252,13 +6436,14 @@ function init(){
       status.textContent = "Paste your key first — there's nothing to save yet.";
       return;
     }
+    if(prefs.aiKey !== key) clearAiModel(); /* new key, new eligibility */
     prefs.aiKey = key;
     savePrefs(); updateModeLabel();
     status.className = "ok";
     status.textContent = "✓ Key saved in this browser only. Turn on 'AI answers' below to use it, or Test key to verify it.";
   });
   el("vaKeyRemove").addEventListener("click", function(){
-    prefs.aiKey = ""; prefs.aiOn = false; prefs.aiModel = ""; prefs.aiModelProvider = "";
+    prefs.aiKey = ""; prefs.aiOn = false; clearAiModel();
     el("vaKey").value = "";
     history = [];
     savePrefs(); syncSettingsUi();
@@ -7594,33 +7779,43 @@ function aiSystemPrompt(){
     "\"ask\":\"none|info|otp|link|pay|qr|install\",\"fold\":false}";
 }
 function aiFetchRaw(provider, key, messages){
-  /* Same auto-discovered model as the Guardian (AiModels): a hardcoded
-     model name can 404 for a perfectly valid key, so discover what
-     this key can use and retry the next model on model-not-found. */
-  var cached = "";
+  /* Same auto-discovered model as the Guardian (AiModels): newest
+     Flash first from both Gemini API versions, retired names last,
+     model-not-found retries the next candidate. A cached model from
+     before the discovery fix (no cache version) is never reused. */
+  var cached = null;
   try{
-    var saved = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
-    if(saved.aiModel && saved.aiModelProvider === provider) cached = saved.aiModel;
+    var saved0 = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
+    if(saved0.aiModel && saved0.aiModelProvider === provider &&
+       saved0.aiModelCacheV === AiModels.CACHE_V)
+      cached = { name:saved0.aiModel,
+                 apiVersion:saved0.aiModelApiVersion || (provider === "gemini" ? "v1beta" : "") };
   }catch(e){}
-  function attempt(model){
+  function attempt(candidate){
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
     if(ctrl) opts.signal = ctrl.signal;
     var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
     var url, body;
     if(provider === "gemini"){
-      url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(model) + ":generateContent";
+      url = "https://generativelanguage.googleapis.com/" +
+        (candidate.apiVersion || "v1beta") + "/models/" +
+        encodeURIComponent(candidate.name) + ":generateContent";
       opts.headers["x-goog-api-key"] = key;
-      body = { system_instruction:{ parts:[{ text:aiSystemPrompt() }] },
+      /* Gemini 3+ thinking counts toward the output cap and
+         temperature is deprecated there: bigger cap, no temperature. */
+      var genConfig = { maxOutputTokens:1536 };
+      var vm = candidate.name.match(/^gemini-(\d+(?:\.\d+)?)/);
+      if(vm && parseFloat(vm[1]) < 3) genConfig.temperature = 0.9;
+      body = { systemInstruction:{ parts:[{ text:aiSystemPrompt() }] },
         contents: messages.map(function(m){
           return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
         }),
-        generationConfig:{ maxOutputTokens:400, temperature:0.9 } };
+        generationConfig:genConfig };
     } else {
       url = "https://api.groq.com/openai/v1/chat/completions";
       opts.headers["Authorization"] = "Bearer " + key;
-      body = { model:model, temperature:0.9, max_tokens:400,
+      body = { model:candidate.name, temperature:0.9, max_tokens:400,
         messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
     }
     opts.body = JSON.stringify(body);
@@ -7631,7 +7826,8 @@ function aiFetchRaw(provider, key, messages){
         if(provider === "gemini"){
           var cand = b.candidates && b.candidates[0];
           var parts = cand && cand.content && cand.content.parts;
-          text = parts ? parts.map(function(x){ return x.text || ""; }).join("") : "";
+          text = parts ? parts.filter(function(x){ return x && !x.thought; })
+            .map(function(x){ return x.text || ""; }).join("") : "";
         } else {
           var ch = b.choices && b.choices[0];
           text = ch && ch.message ? ch.message.content : "";
@@ -7640,15 +7836,25 @@ function aiFetchRaw(provider, key, messages){
       });
     }, function(err){ if(timer) clearTimeout(timer); throw err; });
   }
-  return AiModels.run(provider, key, cached, attempt, function(model){
+  return AiModels.run(provider, key, cached, attempt, function(model, apiVersion){
     try{
       var saved = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
       saved.aiModel = model;
       saved.aiModelProvider = provider;
+      saved.aiModelApiVersion = apiVersion || "";
+      saved.aiModelCacheV = AiModels.CACHE_V;
+      localStorage.setItem("cybershield_voice_v1", JSON.stringify(saved));
+    }catch(e){}
+  }, function(){
+    try{
+      var saved = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
+      saved.aiModel = ""; saved.aiModelProvider = "";
+      saved.aiModelApiVersion = ""; saved.aiModelCacheV = 0;
       localStorage.setItem("cybershield_voice_v1", JSON.stringify(saved));
     }catch(e){}
   }).then(function(r){
-    if(!r.ok) throw new Error("AI request failed (" + r.status + ", model " + r.model + ")");
+    if(!r.ok) throw new Error("AI request failed (" + r.status + ", model " + r.model +
+      (AiModels.providerMessage(r.body) ? ": " + AiModels.providerMessage(r.body) : "") + ")");
     return r.text;
   });
 }
