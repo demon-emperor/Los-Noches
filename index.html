@@ -5092,18 +5092,24 @@ return {
    - list models from BOTH Gemini API versions (v1beta and v1),
    - accept entries whose supportedGenerationMethods includes
      generateContent OR where that field is absent/renamed,
-   - rank the newest Flash first (any generation: 3.x, 4.x, ...),
+   - rank FAST models first (Flash-Lite before full Flash before
+     Pro; newest generation wins within a tier) — the newest
+     thinking Flash with a big output cap is what timed out at 20s,
      retired/deprecated names last,
-   - try up to 6 candidates, each on the API version that listed it,
-     continuing only on model-not-found,
+   - a cached working model (localStorage, from Test key or first
+     success) is called directly with ZERO list calls; discovery
+     runs only on first use, a cached-model 404, or a timeout,
+   - model-not-found (fast 404) may walk up to 6 candidates, but a
+     timeout retries only ONCE with the next-fastest model — never
+     a stack of sequential long timeouts,
    - surface the provider's exact error message instead of guessing.
    Used by the Guardian and the Scam Attack AI attacker so both
    behave identically.
    ===================================================================== */
 var AiModels = (function(){
 "use strict";
-var CACHE_V = 2; /* bump when candidate selection changes: old cached
-                    models (e.g. gemini-2.0-flash) are never reused */
+var CACHE_V = 3; /* bump when candidate selection changes: old cached
+                    models (retired 2.0, slow thinking Flash) never reused */
 var listCache = {}; /* provider+key-tail -> ranked candidates */
 function cacheId(provider, key){
   return CACHE_V + ":" + provider + ":" + String(key || "").slice(-6);
@@ -5112,7 +5118,7 @@ function fetchJson(url, headers){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   var opts = { headers:headers || {} };
   if(ctrl) opts.signal = ctrl.signal;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 10000) : null;
   return fetch(url, opts).then(function(res){
     if(timer) clearTimeout(timer);
     return res.json().catch(function(){ return {}; }).then(function(body){
@@ -5143,10 +5149,13 @@ function geminiScore(name){
   var version = v ? parseFloat(v[1])
     : (name === "gemini-flash-latest" ? 3.7
        : (name.indexOf("latest") !== -1 ? 3.5 : 0));
-  var s = 100 - version * 12; /* newest generation first, any era */
-  if(name.indexOf("flash") !== -1) s -= 35;
-  if(name.indexOf("lite") !== -1) s += 9;   /* full Flash before Lite */
-  if(name.indexOf("pro") !== -1) s += 18;
+  var s = 100 - version * 8; /* newer generation preferred, any era */
+  /* Speed first for voice/chat: Flash-Lite (fastest, minimal
+     thinking) before full Flash before Pro. A lite model one
+     generation older still beats a newer thinking Flash. */
+  if(name.indexOf("flash") !== -1 && name.indexOf("lite") !== -1) s -= 45;
+  else if(name.indexOf("flash") !== -1) s -= 20;
+  if(name.indexOf("pro") !== -1) s += 25;
   if(/preview|exp/.test(name)) s += 28;
   if(/-\d{3}$/.test(name) || /-\d{2}-\d{4}/.test(name)) s += 15;
   /* Not plain text chat: keep only as a last resort. */
@@ -5182,9 +5191,10 @@ function rankGemini(models, apiVersion){
   });
   return out.sort(function(a, b){ return a.score - b.score; });
 }
-var GROQ_PREF = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant",
-  "openai/gpt-oss-120b", "openai/gpt-oss-20b",
-  "meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
+/* Fast chat models first (instant/small before 70B/120B). */
+var GROQ_PREF = ["llama-3.1-8b-instant", "openai/gpt-oss-20b",
+  "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile",
+  "openai/gpt-oss-120b", "meta-llama/llama-4-maverick-17b-128e-instruct"];
 function rankGroq(models){
   var seen = {}, out = [];
   (models || []).forEach(function(m){
@@ -5195,6 +5205,8 @@ function rankGroq(models){
     var pref = GROQ_PREF.indexOf(id);
     var s = pref !== -1 ? pref : 100;
     if(pref === -1 && /llama|gpt-oss|qwen|kimi|deepseek/.test(id)) s -= 20;
+    if(/8b|instant|mini|lite|flash|small/.test(id)) s -= 10; /* speed */
+    if(/70b|120b|405b|large/.test(id)) s += 10;
     if(/preview/.test(id)) s += 30;
     out.push({ name:id, apiVersion:"", score:s });
   });
@@ -5254,16 +5266,17 @@ function discover(provider, key){
 }
 function defaults(provider){
   if(provider !== "gemini")
-    return [{ name:"llama-3.3-70b-versatile", apiVersion:"" },
-            { name:"llama-3.1-8b-instant", apiVersion:"" }];
-  /* Current-generation fallbacks if the model list itself is down.
-     Deliberately no 2.x names: they 404 for new keys. */
-  return [{ name:"gemini-3.8-flash", apiVersion:"v1beta" },
-          { name:"gemini-3.6-flash", apiVersion:"v1beta" },
-          { name:"gemini-3.5-flash-lite", apiVersion:"v1beta" },
+    return [{ name:"llama-3.1-8b-instant", apiVersion:"" },
+            { name:"openai/gpt-oss-20b", apiVersion:"" },
+            { name:"llama-3.3-70b-versatile", apiVersion:"" }];
+  /* Current-generation FAST fallbacks if the model list itself is
+     down. Deliberately no 2.x names: they 404 for new keys. */
+  return [{ name:"gemini-3.5-flash-lite", apiVersion:"v1beta" },
+          { name:"gemini-3.6-flash-lite", apiVersion:"v1beta" },
+          { name:"gemini-flash-lite-latest", apiVersion:"v1beta" },
           { name:"gemini-flash-latest", apiVersion:"v1beta" },
-          { name:"gemini-3.8-flash", apiVersion:"v1" },
-          { name:"gemini-3.5-flash-lite", apiVersion:"v1" }];
+          { name:"gemini-3.5-flash-lite", apiVersion:"v1" },
+          { name:"gemini-flash-latest", apiVersion:"v1" }];
 }
 function isModelMissing(r){
   if(r.status === 404) return true;
@@ -5274,6 +5287,32 @@ function isModelMissing(r){
   }
   return false;
 }
+/* Fast generation config: small output cap (~600) and thinking
+   OFF (thinkingBudget 0) on 2.5+/latest Flash-Lite/Flash — a
+   thinking model generating up to 1536 tokens is what blew the
+   old 20s timeout. No temperature: provider default. */
+function geminiGenConfig(name, maxTokens, withThinking){
+  var cfg = { maxOutputTokens:Math.min(Math.max(maxTokens || 600, 64), 600) };
+  var vm = String(name || "").match(/^gemini-(\d+(?:\.\d+)?)/);
+  var version = vm ? parseFloat(vm[1]) : 99; /* *-latest: current gen */
+  if(withThinking !== false && version >= 2.5)
+    cfg.thinkingConfig = { thinkingBudget:0 };
+  return cfg;
+}
+function isThinkingRejected(r){
+  if(!r || r.status !== 400) return false;
+  return /thinking/i.test(providerMessage(r.body) + " " + providerReason(r.body));
+}
+/* send(withThinking) -> Promise<result>. If the provider rejects
+   the thinking param (unsupported on that model/API version),
+   retry the SAME model once without it instead of failing. */
+function withThinkingRetry(send){
+  return send(true).then(function(r){
+    if(isThinkingRejected(r)) return send(false);
+    return r;
+  });
+}
+function isTimeout(err){ return !!err && err.name === "AbortError"; }
 /* attempt(candidate) -> Promise<{ok,status,body,text}>; network
    errors throw. Resolves that result plus {model, apiVersion,
    tried:[names], listErrors:[...]}. Retries the next candidate
@@ -5283,7 +5322,7 @@ function isModelMissing(r){
    plain name string; onStale() fires when the cached model 404s
    so the caller can erase it from storage. */
 function run(provider, key, cached, attempt, onModel, onStale){
-  var tried = [], triedKeys = {};
+  var tried = [], triedKeys = {}, timeouts = 0;
   function tryList(list){
     var budget = 6 - tried.length;
     var queue = (list || []).filter(function(c){
@@ -5298,12 +5337,27 @@ function run(provider, key, cached, attempt, onModel, onStale){
         r.model = candidate.name;
         r.apiVersion = candidate.apiVersion || "";
         r.tried = tried.slice();
-        if(r.ok){
+        if(r.ok && r.text){
           if(onModel) try{ onModel(candidate.name, candidate.apiVersion || ""); }catch(e){}
           return r;
         }
-        if(isModelMissing(r) && i + 1 < queue.length) return next(i + 1);
+        /* Empty answer (thinking ate the cap) or model-not-found:
+           both are fast failures, so walking to the next candidate
+           is cheap. Auth/quota/other errors stop immediately. */
+        if((isModelMissing(r) || (r.ok && !r.text)) && i + 1 < queue.length)
+          return next(i + 1);
         return r;
+      }, function(err){
+        /* Timeout: retry ONCE with the next-fastest candidate,
+           then give up with the exact reason. Never stack
+           sequential long timeouts (6 x 45s worst case before). */
+        if(isTimeout(err)){
+          timeouts++;
+          err.tried = tried.slice();
+          err.model = candidate.name;
+          if(timeouts < 2 && i + 1 < queue.length) return next(i + 1);
+        }
+        throw err;
       });
     }
     return next(0);
@@ -5338,20 +5392,27 @@ function run(provider, key, cached, attempt, onModel, onStale){
         ? { name:cached, apiVersion:provider === "gemini" ? "v1beta" : "" }
         : cached);
   if(cachedCandidate && cachedCandidate.name){
+    /* Cache hit: call the saved model directly — zero list calls.
+       Discovery runs only if it 404s (retired) or times out
+       (then one retry on the next-fastest discovered model). */
     return tryList([cachedCandidate]).then(function(r){
       if(r && (r.ok || !isModelMissing(r))) return r;
-      /* Cached model retired/ineligible for this key: erase it and
-         discover what this key can actually call now. */
       if(onStale) try{ onStale(); }catch(e){}
       delete listCache[cacheId(provider, key)];
       return discoverAndTry().then(function(r2){ return r2 || r; });
+    }, function(err){
+      if(isTimeout(err) && timeouts < 2) return discoverAndTry();
+      throw err;
     });
   }
   return discoverAndTry();
 }
 return { run:run, discover:discover, listModels:discover, CACHE_V:CACHE_V,
          providerMessage:providerMessage, providerReason:providerReason,
-         _rankGemini:rankGemini, _rankGroq:rankGroq, _defaults:defaults };
+         geminiGenConfig:geminiGenConfig, withThinkingRetry:withThinkingRetry,
+         isTimeout:isTimeout,
+         _rankGemini:rankGemini, _rankGroq:rankGroq, _defaults:defaults,
+         _geminiScore:geminiScore };
 })();
 /* =====================================================================
    7. Voice Assistant — talk to the Cyber Guardian
@@ -5980,9 +6041,12 @@ function clearAiModel(){
   savePrefs();
 }
 function aiFetch(url, opts){
+  /* One generation attempt gets up to 45s (fast model + thinking
+     off normally answers in seconds); AiModels retries a timeout
+     only once, on the next-fastest model. */
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
   if(ctrl) opts.signal = ctrl.signal;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 45000) : null;
   return fetch(url, opts).then(function(res){
     if(timer) clearTimeout(timer);
     return res.json().catch(function(){ return {}; }).then(function(body){
@@ -5993,32 +6057,29 @@ function aiFetch(url, opts){
     throw err;
   });
 }
-function aiGenerate(provider, key, system, turns, maxTokens, temperature){
-  /* turns: [{role:"user"|"assistant", text}] — one real generation,
-     model auto-discovered for this key (newest Flash first, both
-     Gemini API versions), model-not-found retries the next model. */
+function aiGenerate(provider, key, system, turns, maxTokens){
+  /* turns: [{role:"user"|"assistant", text}] — one real generation.
+     Cached working model is called directly (zero list calls);
+     otherwise the fastest model this key can use is discovered
+     (Flash-Lite / instant first). Thinking off, ~600-token cap,
+     provider-default temperature: speed over depth for voice. */
   function attempt(candidate){
     if(provider === "gemini"){
       var contents = turns.map(function(h){
         return { role: h.role === "assistant" ? "model" : "user", parts:[{ text:h.text }] };
       });
-      /* Gemini 3+ models think before answering and the thinking
-         counts toward maxOutputTokens, so a small cap can return an
-         empty answer; they also deprecated temperature (ignored now,
-         HTTP 400 on future generations) — only send it to 2.x. */
-      var genConfig = { maxOutputTokens:Math.max(maxTokens, 1536) };
-      var vm = candidate.name.match(/^gemini-(\d+(?:\.\d+)?)/);
-      if(vm && parseFloat(vm[1]) < 3) genConfig.temperature = temperature;
-      return aiFetch("https://generativelanguage.googleapis.com/" +
-          (candidate.apiVersion || "v1beta") + "/models/" +
-          encodeURIComponent(candidate.name) + ":generateContent", {
-        method:"POST",
-        headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
-        body: JSON.stringify({
-          systemInstruction:{ parts:[{ text:system }] },
-          contents:contents,
-          generationConfig:genConfig
-        })
+      return AiModels.withThinkingRetry(function(withThinking){
+        return aiFetch("https://generativelanguage.googleapis.com/" +
+            (candidate.apiVersion || "v1beta") + "/models/" +
+            encodeURIComponent(candidate.name) + ":generateContent", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json", "x-goog-api-key":key },
+          body: JSON.stringify({
+            systemInstruction:{ parts:[{ text:system }] },
+            contents:contents,
+            generationConfig:AiModels.geminiGenConfig(candidate.name, maxTokens, withThinking)
+          })
+        });
       }).then(function(r){
         var cand = r.body.candidates && r.body.candidates[0];
         var parts = cand && cand.content && cand.content.parts;
@@ -6033,7 +6094,7 @@ function aiGenerate(provider, key, system, turns, maxTokens, temperature){
       method:"POST",
       headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + key },
       body: JSON.stringify({ model:candidate.name, messages:messages,
-                             temperature:temperature, max_tokens:maxTokens })
+                             max_tokens:Math.min(Math.max(maxTokens || 600, 64), 600) })
     }).then(function(r){
       var choice = r.body.choices && r.body.choices[0];
       var text = choice && choice.message && choice.message.content;
@@ -6049,7 +6110,12 @@ function aiAsk(question){
   var provider = prefs.aiProvider, key = prefs.aiKey;
   var label = provider === "gemini" ? "Google Gemini" : "Groq";
   var turns = history.concat([{ role:"user", text:question }]);
-  return aiGenerate(provider, key, AI_SYSTEM, turns, 500, 0.6).then(function(r){
+  setStatus("Guardian is thinking… (" + label + ")");
+  var slowNote = setTimeout(function(){
+    setStatus("Guardian is still thinking… (" + label + " is slow right now, waiting up to 45s)");
+  }, 10000);
+  return aiGenerate(provider, key, AI_SYSTEM, turns, 600).then(function(r){
+    clearTimeout(slowNote);
     if(!r.ok) throw new Error(aiErrorText(r.status, label, r.model, r.tried, r));
     if(!r.text) throw new Error(label + " returned an empty answer (model: " + r.model + ").");
     history.push({ role:"user", text:question }, { role:"assistant", text:r.text });
@@ -6057,8 +6123,12 @@ function aiAsk(question){
     return { text:r.text,
              source:"Answered by " + label + " (" + r.model + ") using your own key" };
   }).catch(function(err){
+    clearTimeout(slowNote);
     var why = err && err.name === "AbortError"
-      ? label + " took too long to answer."
+      ? label + " took too long to answer (45s limit" +
+        (err.tried && err.tried.length
+          ? ", tried " + err.tried.join(", ") : "") +
+        "). Your key and saved model are kept — asking again often works."
       : (err && err.message ? err.message
          : "Couldn't reach " + label + " (network or browser blocked the request).");
     return { text: why + " Falling back to built-in mode — ask me a safety question, or check your key in Voice & AI settings.",
@@ -6082,21 +6152,29 @@ function aiTest(){
      sends one real generation, auto-selecting a model this key can
      use, and only then claims the key works. */
   aiGenerate(provider, key, "You are a connection test. Reply with exactly: OK",
-             [{ role:"user", text:"Reply with exactly: OK" }], 256, 0)
+             [{ role:"user", text:"Reply with exactly: OK" }], 256)
   .then(function(r){
-    if(r.ok){
+    if(r.ok && r.text){
       status.className = "ok";
       status.textContent = "✓ Key works — " + label + " answered using model " + r.model +
         (r.apiVersion ? " (API " + r.apiVersion + ")" : "") +
         ". Save the key and turn on AI answers when you're ready." +
         (r.listErrors && r.listErrors.length ? aiListNote(r) : "");
+    } else if(r.ok){
+      status.className = "err";
+      status.textContent = "✕ " + label + " answered with an empty reply (model: " + r.model +
+        "). Test again — a working fast model will be saved automatically.";
     } else {
       status.className = "err";
       status.textContent = "✕ " + aiErrorText(r.status, label, r.model, r.tried, r);
     }
   }).catch(function(err){
     status.className = "err";
-    status.textContent = "✕ Couldn't reach " + label + " to test the key (offline, or the browser blocked it). The key may still be fine — try again when connected.";
+    status.textContent = err && err.name === "AbortError"
+      ? "✕ " + label + " took too long to answer the test (45s limit" +
+        (err.tried && err.tried.length ? ", tried " + err.tried.join(", ") : "") +
+        "). The key may still be fine — test again."
+      : "✕ Couldn't reach " + label + " to test the key (offline, or the browser blocked it). The key may still be fine — try again when connected.";
   });
 }
 function updateModeLabel(){
@@ -6290,7 +6368,7 @@ function handleQuery(raw, typed){
   if(!query) return;
   showUser(query, typed);
   var seq = ++requestSeq;
-  setStatus("Thinking…");
+  setStatus("Guardian is thinking…");
   react("thinking");
   brain(query).then(function(answer){
     if(seq !== requestSeq) return; /* a newer question took over */
@@ -7779,10 +7857,9 @@ function aiSystemPrompt(){
     "\"ask\":\"none|info|otp|link|pay|qr|install\",\"fold\":false}";
 }
 function aiFetchRaw(provider, key, messages){
-  /* Same auto-discovered model as the Guardian (AiModels): newest
-     Flash first from both Gemini API versions, retired names last,
-     model-not-found retries the next candidate. A cached model from
-     before the discovery fix (no cache version) is never reused. */
+  /* Same cached fast model as the Guardian (AiModels): cache hit
+     = zero list calls, Flash-Lite/instant first, thinking off,
+     timeout retries once on the next-fastest model. */
   var cached = null;
   try{
     var saved0 = JSON.parse(localStorage.getItem("cybershield_voice_v1") || "{}");
@@ -7792,49 +7869,47 @@ function aiFetchRaw(provider, key, messages){
                  apiVersion:saved0.aiModelApiVersion || (provider === "gemini" ? "v1beta" : "") };
   }catch(e){}
   function attempt(candidate){
-    var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
-    if(ctrl) opts.signal = ctrl.signal;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : null;
-    var url, body;
-    if(provider === "gemini"){
-      url = "https://generativelanguage.googleapis.com/" +
-        (candidate.apiVersion || "v1beta") + "/models/" +
-        encodeURIComponent(candidate.name) + ":generateContent";
-      opts.headers["x-goog-api-key"] = key;
-      /* Gemini 3+ thinking counts toward the output cap and
-         temperature is deprecated there: bigger cap, no temperature. */
-      var genConfig = { maxOutputTokens:1536 };
-      var vm = candidate.name.match(/^gemini-(\d+(?:\.\d+)?)/);
-      if(vm && parseFloat(vm[1]) < 3) genConfig.temperature = 0.9;
-      body = { systemInstruction:{ parts:[{ text:aiSystemPrompt() }] },
-        contents: messages.map(function(m){
-          return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
-        }),
-        generationConfig:genConfig };
-    } else {
-      url = "https://api.groq.com/openai/v1/chat/completions";
-      opts.headers["Authorization"] = "Bearer " + key;
-      body = { model:candidate.name, temperature:0.9, max_tokens:400,
-        messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
+    function send(withThinking){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var opts = { method:"POST", headers:{ "Content-Type":"application/json" } };
+      if(ctrl) opts.signal = ctrl.signal;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 40000) : null;
+      var url, body;
+      if(provider === "gemini"){
+        url = "https://generativelanguage.googleapis.com/" +
+          (candidate.apiVersion || "v1beta") + "/models/" +
+          encodeURIComponent(candidate.name) + ":generateContent";
+        opts.headers["x-goog-api-key"] = key;
+        body = { systemInstruction:{ parts:[{ text:aiSystemPrompt() }] },
+          contents: messages.map(function(m){
+            return { role: m.role === "assistant" ? "model" : "user", parts:[{ text:m.content }] };
+          }),
+          generationConfig:AiModels.geminiGenConfig(candidate.name, 600, withThinking) };
+      } else {
+        url = "https://api.groq.com/openai/v1/chat/completions";
+        opts.headers["Authorization"] = "Bearer " + key;
+        body = { model:candidate.name, temperature:0.9, max_tokens:400,
+          messages:[{ role:"system", content:aiSystemPrompt() }].concat(messages) };
+      }
+      opts.body = JSON.stringify(body);
+      return fetch(url, opts).then(function(res){
+        if(timer) clearTimeout(timer);
+        return res.json().catch(function(){ return {}; }).then(function(b){
+          var text = "";
+          if(provider === "gemini"){
+            var cand = b.candidates && b.candidates[0];
+            var parts = cand && cand.content && cand.content.parts;
+            text = parts ? parts.filter(function(x){ return x && !x.thought; })
+              .map(function(x){ return x.text || ""; }).join("") : "";
+          } else {
+            var ch = b.choices && b.choices[0];
+            text = ch && ch.message ? ch.message.content : "";
+          }
+          return { ok:res.ok, status:res.status, body:b, text:text };
+        });
+      }, function(err){ if(timer) clearTimeout(timer); throw err; });
     }
-    opts.body = JSON.stringify(body);
-    return fetch(url, opts).then(function(res){
-      if(timer) clearTimeout(timer);
-      return res.json().catch(function(){ return {}; }).then(function(b){
-        var text = "";
-        if(provider === "gemini"){
-          var cand = b.candidates && b.candidates[0];
-          var parts = cand && cand.content && cand.content.parts;
-          text = parts ? parts.filter(function(x){ return x && !x.thought; })
-            .map(function(x){ return x.text || ""; }).join("") : "";
-        } else {
-          var ch = b.choices && b.choices[0];
-          text = ch && ch.message ? ch.message.content : "";
-        }
-        return { ok:res.ok, status:res.status, body:b, text:text };
-      });
-    }, function(err){ if(timer) clearTimeout(timer); throw err; });
+    return provider === "gemini" ? AiModels.withThinkingRetry(send) : send(false);
   }
   return AiModels.run(provider, key, cached, attempt, function(model, apiVersion){
     try{
