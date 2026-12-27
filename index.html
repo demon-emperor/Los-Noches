@@ -1367,6 +1367,115 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
   #hackerCursor,.hc-spark,.hc-glyph,.hc-burst-p,.hc-burst-ring{display:none!important}
 }
 
+/* ============ File & Link Scanner (VirusTotal-style, on-device) ============ */
+.scan-shell{max-width:1020px;margin:0 auto}
+.scan-modes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.scan-modes .chip{flex:1 1 180px;justify-content:center;padding:14px 16px;font-size:15px}
+.scan-drop{border:2px dashed rgba(56,189,248,.45);border-radius:20px;padding:38px 22px;text-align:center;
+  background:linear-gradient(160deg,rgba(13,32,68,.55),rgba(7,19,38,.55));transition:border-color .2s,background .2s,transform .2s;cursor:pointer}
+.scan-drop:hover,.scan-drop:focus-visible{border-color:var(--cyan);outline:none}
+.scan-drop.drag{border-color:#34d399;background:rgba(52,211,153,.10);transform:scale(1.01)}
+.scan-drop .sd-icon{font-size:46px;line-height:1;margin-bottom:12px}
+.scan-drop h3{font-size:21px;margin-bottom:8px}
+.scan-drop p{color:var(--muted);font-size:14.5px;max-width:560px;margin:0 auto 16px}
+.scan-note{display:flex;gap:10px;align-items:flex-start;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);
+  border-radius:14px;padding:13px 16px;font-size:14px;color:#d1fae5;margin:16px 0}
+.scan-note.warn{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4);color:#fef3c7}
+.scan-urlrow{display:flex;gap:10px;flex-wrap:wrap}
+.scan-urlrow input{color:var(--ink);flex:1 1 320px;min-height:52px;border-radius:13px;border:1px solid var(--line);
+  background:rgba(5,10,28,.75);padding:12px 16px;font-size:15px;min-width:0}
+.scan-urlrow input:focus{outline:none;border-color:var(--cyan);box-shadow:var(--ring,0 0 0 3px rgba(56,189,248,.25))}
+.scan-examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.scan-examples span{color:var(--faint);font-size:13px}
+.scan-progress{margin:18px 0}
+.scan-progress .sp-label{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.scan-progress .sp-bar{height:12px;border-radius:999px;background:rgba(96,150,255,.15);overflow:hidden}
+.scan-progress .sp-bar i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#2563eb,#38bdf8,#34d399);transition:width .25s ease}
+.scan-error{background:rgba(251,113,133,.10);border:1px solid rgba(251,113,133,.45);color:#ffe4e6;
+  border-radius:14px;padding:14px 16px;margin:16px 0;font-size:14.5px}
+.scan-report{margin-top:26px;animation:viewIn .45s ease both}
+.scan-head{display:grid;grid-template-columns:190px 1fr;gap:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(16,28,58,.9),rgba(7,15,34,.9))}
+.scan-gauge{padding:24px 16px;text-align:center;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.scan-gauge .sg-ring{position:relative;width:132px;height:132px}
+.scan-gauge svg{transform:rotate(-90deg)}
+.scan-gauge .sg-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scan-gauge .sg-center b{font-size:36px;line-height:1;font-family:"Sora",sans-serif}
+.scan-gauge .sg-center span{color:var(--faint);font-size:13px}
+.scan-verdict{font-family:"Sora",sans-serif;font-weight:800;font-size:17px}
+.scan-verdict.clean{color:#34d399}.scan-verdict.suspicious{color:#fbbf24}.scan-verdict.malicious{color:#fb7185}
+.scan-gauge small{color:var(--faint);font-size:12px;line-height:1.45}
+.scan-meta{padding:22px 24px;min-width:0}
+.scan-meta .sm-kicker{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.scan-meta h3{font-size:20px;margin:6px 0 4px;overflow-wrap:anywhere}
+.scan-meta .sm-sub{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.scan-meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px}
+.scan-meta-grid div span{display:block;color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.scan-meta-grid div b{font-size:14.5px;overflow-wrap:anywhere}
+.scan-hash{font-family:"JetBrains Mono",monospace;font-size:12px;overflow-wrap:anywhere;color:#bae6fd}
+.scan-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+.scan-actions .btn{min-height:46px;padding:10px 18px;font-size:14px}
+.scan-sec-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:8px}
+.scan-sec-tabs button{background:none;border:none;color:var(--muted);font-weight:700;letter-spacing:.08em;
+  font-size:13px;padding:13px 18px;border-bottom:3px solid transparent;text-transform:uppercase}
+.scan-sec-tabs button.on{color:#7dd3fc;border-bottom-color:#38bdf8}
+.scan-filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.scan-table{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.scan-table .st-head{background:rgba(37,99,235,.22);padding:13px 18px;font-family:"Sora",sans-serif;font-weight:700;font-size:15px}
+.scan-row{display:grid;grid-template-columns:1.1fr .55fr 1.6fr;gap:14px;padding:13px 18px;border-top:1px solid rgba(96,150,255,.14);align-items:start}
+.scan-row:nth-child(even){background:rgba(16,24,48,.45)}
+.scan-row .sr-name{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.scan-row .sr-detail{color:var(--muted);font-size:13.5px;overflow-wrap:anywhere}
+.scan-status{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13.5px;white-space:nowrap}
+.scan-status .ss-ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none;border:1.6px solid currentColor}
+.scan-status.clean{color:#34d399}.scan-status.suspicious{color:#fbbf24}
+.scan-status.malicious{color:#fb7185}.scan-status.info{color:#7dd3fc}
+.scan-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.scan-box{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);min-width:0}
+.scan-box h4{font-size:15px;margin-bottom:10px}
+.scan-box ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px}
+.scan-box li{overflow-wrap:anywhere;margin-bottom:5px}
+.scan-box .mono-list{font-family:"JetBrains Mono",monospace;font-size:12px;list-style:none;padding:0;max-height:260px;overflow:auto}
+.scan-kv{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13.5px}
+.scan-kv span{color:var(--faint)} .scan-kv b{overflow-wrap:anywhere;font-weight:600}
+.scan-history{margin-top:22px}
+.scan-history .sh-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 4px;border-top:1px solid rgba(96,150,255,.14);font-size:13.5px}
+.scan-vt{margin-top:16px}
+.scan-vt .vt-keyrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.scan-vt input{color:var(--ink);flex:1 1 260px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(5,10,28,.75);padding:10px 14px;min-width:0}
+.scan-vt input:focus{outline:none;border-color:var(--cyan)}
+.scan-help{margin-top:22px}
+@media(max-width:760px){
+  .scan-head{grid-template-columns:1fr}
+  .scan-gauge{border-right:none;border-bottom:1px solid var(--line);padding:20px 16px 14px}
+  .scan-row{grid-template-columns:1fr auto}
+  .scan-row .sr-detail{grid-column:1/-1}
+  .scan-details-grid{grid-template-columns:1fr}
+  .scan-drop{padding:28px 16px}
+  .scan-sec-tabs button{padding:12px 12px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.scan-report{animation:none}.scan-progress .sp-bar i{transition:none}}
+
+/* ============ Scanner privacy modes + key honesty + Lite perf ============ */
+.scan-privacy{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.scan-mode-card{border-radius:16px;padding:16px 18px;border:1px solid var(--line);background:var(--panel)}
+.scan-mode-card h4{font-size:15px;margin:0 0 7px}
+.scan-mode-card p{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0}
+.scan-mode-card.local{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+.scan-mode-card.local h4{color:#6ee7b7}
+.scan-mode-card.vt{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.05)}
+.scan-mode-card.vt h4{color:#fcd34d}
+.scan-limit{border:1px solid rgba(251,113,133,.5);background:rgba(251,113,133,.08);color:#ffe4e6;
+  border-radius:14px;padding:13px 16px;font-size:14px;line-height:1.55;margin:0 0 18px}
+.key-warn{border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);color:#fef3c7;
+  border-radius:12px;padding:11px 14px;font-size:12.5px;line-height:1.55;margin-top:10px}
+.scan-consent{display:flex;gap:11px;align-items:flex-start;border:1px solid rgba(251,191,36,.5);
+  background:rgba(251,191,36,.07);border-radius:14px;padding:14px 16px;margin:16px 0;font-size:14px;line-height:1.55}
+.scan-consent input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#f59e0b;cursor:pointer}
+.scan-remove-key{border-color:rgba(251,113,133,.65)!important;color:#fda4af!important;font-weight:700}
+@media(max-width:760px){.scan-privacy{grid-template-columns:1fr}}
+
 /* ============ Business model / Plans ============ */
 .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
 @media(max-width:980px){.plan-grid{grid-template-columns:1fr;max-width:560px;margin:0 auto}}
@@ -1677,7 +1786,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
     <div>
       <b>Explore</b>
       <a href="#/learn">Learn Center</a><a href="#/threats">Threat Library</a>
-      <a href="#/simulations">Simulations</a><a href="#/quiz">Quiz Center</a>
+      <a href="#/simulations">Simulations</a><a href="#/scanner">File &amp; Link Scanner</a><a href="#/quiz">Quiz Center</a>
       <a href="#/dashboard">My Dashboard</a><a href="#/plans">Plans &amp; Business Model</a>
     </div>
     <div>
@@ -2113,6 +2222,7 @@ var ACHIEVEMENTS = [
   ["five-lessons","📚","Bookworm","Complete 5 lessons"],
   ["fifteen-lessons","🎓","Cyber Scholar","Complete 15 lessons"],
   ["quiz-starter","🧠","Quiz Starter","Finish your first quiz"],
+  ["scanner-first","🔍","First Scan","Scan a file or link before trusting it"],
   ["quiz-master","🏆","Quiz Master","Score 80% or more in a quiz"],
   ["phishing-pro","🎣","Phishing Pro","Score 80% or more in the phishing simulator"],
   ["scam-spotter","🕵️","Scam Spotter","Finish the scam simulator with 6+ safe choices"],
@@ -3058,10 +3168,10 @@ var FAQS = [
 
 /* ---------- 3. Navigation + router ---------- */
 /* Desktop: five calm links. Mobile menu keeps every destination. */
-var NAV = [["home","Overview"],["learn","Learn"],["simulations","Safety Tools"],
+var NAV = [["home","Overview"],["learn","Learn"],["simulations","Safety Tools"],["scanner","Scanner"],
            ["safety","Resources"],["plans","Plans"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
-           ["simulations","Safety Tools"],["quiz","Quiz Center"],["safety","Resources & Help"],
+           ["simulations","Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
            ["plans","Plans & Business Model"],["dashboard","Dashboard"],["about","About & FAQ"]];
 document.getElementById("navLinks").innerHTML = NAV.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
@@ -3110,13 +3220,13 @@ function routeTitle(r){
     return (c ? c.name + " lessons" : "Learn Center") + " · " + base; }
   if(r.view==="simulations") return "Safety Tools — " + (SIM_TAB_TITLES[r.param] || "Phishing Simulator") + " · " + base;
   return ({ threats:"Threat Library", safety:"Digital Safety & Emergency Help", quiz:"Quiz Center",
-            dashboard:"My Dashboard", plans:"Plans & Business Model", about:"About & FAQ" }[r.view] || base) + " · " + base;
+            scanner:"File & Link Scanner", dashboard:"My Dashboard", plans:"Plans & Business Model", about:"About & FAQ" }[r.view] || base) + " · " + base;
 }
 window.addEventListener("hashchange", render);
 function render(){
   var r = parseRoute();
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
-                safety:viewSafety, simulations:viewSimulations, quiz:viewQuiz,
+                safety:viewSafety, simulations:viewSimulations, scanner:viewScanner, quiz:viewQuiz,
                 dashboard:viewDashboard, plans:viewPlans, about:viewAbout };
   if(!views[r.view]){
     history.replaceState(null, "", "#/home");
@@ -3136,7 +3246,7 @@ function render(){
   var app = document.getElementById("app");
   /* Direction-aware slide: forward through the nav order slides in
      from the right, going back from the left, same view fades up. */
-  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, safety:4, plans:5, dashboard:6, about:7 };
+  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:4, safety:5, plans:6, dashboard:7, about:8 };
   var prevIdx = ORDER[lastRouteKey.split("/")[0]], nextIdx = ORDER[r.view];
   var slideCls = (!lastRouteKey || prevIdx === undefined || prevIdx === nextIdx) ? "slide-fade"
     : (nextIdx > prevIdx ? "slide-from-right" : "slide-from-left");
@@ -3171,6 +3281,7 @@ function afterRender(r){
   if(r.view==="threats") initThreats();
   if(r.view==="safety"){ initChecklist(); initAccordions(); }
   if(r.view==="simulations") initSimulations();
+  if(r.view==="scanner") initScanner();
   if(r.view==="quiz") initQuizCenter(r.param);
   if(r.view==="dashboard") initDashboard();
   if(r.view==="plans") initPlans();
@@ -3791,6 +3902,1331 @@ function initAccordions(){
 
 /* ---------- SIMULATIONS ---------- */
 var simState = { tab:"phishing" };
+/* ================= File & Link Scanner =================
+   VirusTotal-style report, but honest: this is an ON-DEVICE heuristic
+   scan written into Cyber Sentinel. The file is never uploaded anywhere.
+   The check rows are Cyber Sentinel's own named checks — never fake
+   antivirus-vendor results. Real vendor data appears only if the user
+   adds their own VirusTotal API key (sent only to virustotal.com). */
+var scanState = { mode:"file", report:null, filter:"all", section:"detection", busy:false };
+var SCAN_MAX_BYTES = 10 * 1024 * 1024; /* Free limit — Premium allows larger files (see Plans) */
+var VT_KEY_STORE = "cybershield_vt_key_v1";
+var SCAN_HISTORY_STORE = "cybershield_scan_history_v1";
+
+function scanFmtSize(n){
+  if(n < 1024) return n + " B";
+  if(n < 1024*1024) return (n/1024).toFixed(1) + " KB";
+  return (n/(1024*1024)).toFixed(2) + " MB";
+}
+function scanHex(buf){
+  return Array.prototype.map.call(new Uint8Array(buf), function(b){
+    return ("0" + b.toString(16)).slice(-2); }).join("");
+}
+function scanEntropy(bytes, start, len){
+  start = start || 0; len = (len === undefined ? bytes.length - start : len);
+  if(len <= 0) return 0;
+  var counts = new Array(256).fill(0), end = Math.min(bytes.length, start + len);
+  for(var i = start; i < end; i++) counts[bytes[i]]++;
+  var total = end - start, e = 0;
+  for(var j = 0; j < 256; j++){ if(!counts[j]) continue;
+    var p = counts[j]/total; e -= p * (Math.log(p)/Math.LN2); }
+  return e;
+}
+/* Compact MD5 (RFC 1321) so reports carry MD5 + SHA-1 + SHA-256. */
+function scanMd5(bytes){
+  var S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
+           5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
+           4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
+           6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  var K = [];
+  for(var i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i+1)) * 4294967296);
+  var origLen = bytes.length;
+  var padded = new Uint8Array((((origLen + 8) >> 6) + 1) << 6);
+  padded.set(bytes); padded[origLen] = 0x80;
+  var dv = new DataView(padded.buffer);
+  dv.setUint32(padded.length - 8, (origLen * 8) >>> 0, true);
+  dv.setUint32(padded.length - 4, Math.floor(origLen / 536870912), true);
+  var a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  function rol(x, c){ return (x << c) | (x >>> (32 - c)); }
+  for(var off = 0; off < padded.length; off += 64){
+    var M = [];
+    for(var m = 0; m < 16; m++) M[m] = dv.getUint32(off + m*4, true);
+    var A = a0, B = b0, C = c0, D = d0;
+    for(var r = 0; r < 64; r++){
+      var F, g;
+      if(r < 16){ F = (B & C) | (~B & D); g = r; }
+      else if(r < 32){ F = (D & B) | (~D & C); g = (5*r + 1) % 16; }
+      else if(r < 48){ F = B ^ C ^ D; g = (3*r + 5) % 16; }
+      else { F = C ^ (B | ~D); g = (7*r) % 16; }
+      F = (F + A + K[r] + M[g]) | 0;
+      A = D; D = C; C = B;
+      B = (B + rol(F, S[r])) | 0;
+    }
+    a0 = (a0 + A) | 0; b0 = (b0 + B) | 0; c0 = (c0 + C) | 0; d0 = (d0 + D) | 0;
+  }
+  var out = "";
+  [a0,b0,c0,d0].forEach(function(w){
+    for(var b = 0; b < 4; b++) out += ("0" + ((w >> (b*8)) & 0xff).toString(16)).slice(-2);
+  });
+  return out;
+}
+function scanAddCheck(rep, name, status, detail, weight){
+  rep.checks.push({ name:name, status:status, detail:detail, weight:weight || 0 });
+}
+function scanFinishReport(rep){
+  var score = 0;
+  rep.checks.forEach(function(c){
+    if(c.status === "suspicious" || c.status === "malicious") score += c.weight;
+  });
+  rep.score = Math.min(100, score);
+  rep.verdict = rep.score >= 50 ? "malicious" : rep.score > 0 ? "suspicious" : "clean";
+  rep.verdictLabel = rep.verdict === "malicious" ? "Malicious-like"
+    : rep.verdict === "suspicious" ? (rep.score < 15 ? "Slightly suspicious" : "Suspicious") : "Clean";
+  rep.flagged = rep.checks.filter(function(c){
+    return c.status === "suspicious" || c.status === "malicious"; }).length;
+  rep.date = new Date().toISOString();
+  return rep;
+}
+function scanSaveHistory(rep){
+  try{
+    var list = JSON.parse(localStorage.getItem(SCAN_HISTORY_STORE) || "[]");
+    list.unshift({ kind:rep.kind,
+      label: rep.kind === "file" ? (rep.hashes.sha256 || "").slice(0,16) + "…" : rep.host,
+      score:rep.score, verdict:rep.verdictLabel, date:rep.date });
+    localStorage.setItem(SCAN_HISTORY_STORE, JSON.stringify(list.slice(0,12)));
+  }catch(e){}
+}
+function scanHistoryHtml(){
+  var list = [];
+  try{ list = JSON.parse(localStorage.getItem(SCAN_HISTORY_STORE) || "[]"); }catch(e){}
+  if(!list.length) return "";
+  return '<div class="scan-box scan-history"><h4>🕘 Recent scans on this device</h4>' +
+    '<p class="small muted">Only a short hash / host name, score and date are kept — never the file or full link.</p>' +
+    list.map(function(h){
+      return '<div class="sh-row"><span>' + (h.kind === "file" ? "📄" : "🔗") + ' <span class="mono">' +
+        esc(h.label) + '</span></span><span><b>' + h.score + '/100</b> · ' + esc(h.verdict) +
+        ' · ' + esc(String(h.date).slice(0,10)) + '</span></div>';
+    }).join("") + '</div>';
+}
+
+/* ---- file type by magic bytes ---- */
+function scanMagicType(b){
+  function has(sig, off){ off = off || 0;
+    for(var i = 0; i < sig.length; i++) if(b[off+i] !== sig[i]) return false; return true; }
+  function str(s, off){ off = off || 0;
+    for(var i = 0; i < s.length; i++) if(b[off+i] !== s.charCodeAt(i)) return false; return true; }
+  if(has([0x4d,0x5a])) return { id:"pe", label:"Windows executable (PE / MZ)" };
+  if(has([0x7f,0x45,0x4c,0x46])) return { id:"elf", label:"Linux executable (ELF)" };
+  if(has([0xfe,0xed,0xfa,0xce]) || has([0xfe,0xed,0xfa,0xcf]) ||
+     has([0xce,0xfa,0xed,0xfe]) || has([0xcf,0xfa,0xed,0xfe]) ||
+     has([0xca,0xfe,0xba,0xbe])) return { id:"macho", label:"macOS executable (Mach-O)" };
+  if(str("PK\x03\x04") || str("PK\x05\x06") || str("PK\x07\x08"))
+    return { id:"zip", label:"ZIP archive (also .docx/.xlsx/.apk/.jar container)" };
+  if(str("%PDF")) return { id:"pdf", label:"PDF document" };
+  if(has([0x89,0x50,0x4e,0x47])) return { id:"png", label:"PNG image" };
+  if(has([0xff,0xd8,0xff])) return { id:"jpeg", label:"JPEG image" };
+  if(str("GIF8")) return { id:"gif", label:"GIF image" };
+  if(str("Rar!")) return { id:"rar", label:"RAR archive" };
+  if(has([0x37,0x7a,0xbc,0xaf,0x27,0x1c])) return { id:"7z", label:"7-Zip archive" };
+  if(has([0x1f,0x8b])) return { id:"gzip", label:"GZIP archive" };
+  if(has([0xd0,0xcf,0x11,0xe0])) return { id:"ole", label:"Legacy Office / MSI container (OLE)" };
+  if(str("dex\n")) return { id:"dex", label:"Android DEX bytecode" };
+  if(has([0x00,0x61,0x73,0x6d])) return { id:"wasm", label:"WebAssembly module" };
+  if(str("#!")) return { id:"script", label:"Script with shebang line" };
+  if(str("<?php")) return { id:"script", label:"PHP script" };
+  if(str("<html") || str("<!DOCTYPE") || str("<!doctype")) return { id:"html", label:"HTML page" };
+  if(str("SQLite format 3")) return { id:"sqlite", label:"SQLite database" };
+  var printable = 0, sample = Math.min(b.length, 2048);
+  for(var i = 0; i < sample; i++){
+    var c = b[i];
+    if(c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127) || c >= 128) printable++;
+  }
+  if(sample && printable/sample > 0.92) return { id:"text", label:"Text / script-like content" };
+  return { id:"unknown", label:"Unknown binary content" };
+}
+var SCAN_EXT_TYPE = {
+  exe:"pe", dll:"pe", scr:"pe", com:"pe", sys:"pe", ocx:"pe", cpl:"pe",
+  zip:"zip", docx:"zip", xlsx:"zip", pptx:"zip", apk:"zip", jar:"zip", epub:"zip", odt:"zip",
+  pdf:"pdf", png:"png", jpg:"jpeg", jpeg:"jpeg", gif:"gif", rar:"rar", "7z":"7z",
+  gz:"gzip", tgz:"gzip", doc:"ole", xls:"ole", ppt:"ole", msi:"ole",
+  txt:"text", md:"text", log:"text", csv:"text", json:"text", xml:"text",
+  js:"text", vbs:"text", ps1:"text", bat:"text", cmd:"text", sh:"text", py:"text", php:"text",
+  html:"text", htm:"text", hta:"text", dex:"dex", wasm:"wasm"
+};
+var SCAN_EXEC_EXTS = ["exe","scr","com","bat","cmd","ps1","vbs","js","jse","wsf","wsh","msi","hta",
+  "jar","apk","dll","cpl","reg","lnk","iso","img","dmg","deb","rpm","sh","run","gadget","pif","msp","scf"];
+
+/* ---- PE parsing: sections, imports, signature ---- */
+function scanParsePE(b, rep){
+  var dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  function u16(o){ return o+2 <= b.length ? dv.getUint16(o, true) : 0; }
+  function u32(o){ return o+4 <= b.length ? dv.getUint32(o, true) : 0; }
+  var peOff = u32(0x3c);
+  if(peOff <= 0 || peOff + 24 > b.length || u32(peOff) !== 0x00004550){
+    scanAddCheck(rep, "PE header structure", "suspicious",
+      "Starts with MZ but the PE header is missing or broken — a common trick in hand-crafted / corrupted executables.", 14);
+    return;
+  }
+  var machine = u16(peOff+4), numSections = u16(peOff+6), timestamp = u32(peOff+8);
+  var optSize = u16(peOff+20), optOff = peOff + 24;
+  var magic = u16(optOff), is64 = magic === 0x20b;
+  var ddOff = optOff + (is64 ? 112 : 96);
+  var sections = [];
+  var secOff = optOff + optSize;
+  for(var i = 0; i < Math.min(numSections, 32); i++){
+    var so = secOff + i*40; if(so + 40 > b.length) break;
+    var name = "";
+    for(var n = 0; n < 8; n++){ var ch = b[so+n]; if(!ch) break; name += String.fromCharCode(ch); }
+    sections.push({ name:name, vsize:u32(so+8), vaddr:u32(so+12),
+      rawSize:u32(so+16), rawPtr:u32(so+20), chars:u32(so+36) });
+  }
+  rep.details.pe = { arch: machine === 0x8664 ? "x64" : machine === 0x14c ? "x86" :
+      machine === 0xaa64 ? "ARM64" : "machine 0x" + machine.toString(16),
+    compiled: timestamp ? new Date(timestamp*1000).toISOString().slice(0,10) : "unknown",
+    sections: sections.map(function(s){
+      return s.name + " (" + scanFmtSize(s.rawSize) + ", entropy " +
+        scanEntropy(b, s.rawPtr, Math.min(s.rawSize, 262144)).toFixed(2) + ")"; }) };
+  var packed = sections.filter(function(s){
+    return s.rawSize > 4096 && scanEntropy(b, s.rawPtr, Math.min(s.rawSize, 262144)) > 7.2; });
+  var wx = sections.filter(function(s){ return (s.chars & 0x80000000) && (s.chars & 0x20000000); });
+  var oddNames = sections.filter(function(s){
+    return /upx|aspack|themida|vmp|petite|mpress|nsp|packed/i.test(s.name); });
+  if(oddNames.length)
+    scanAddCheck(rep, "Packer section names", "suspicious",
+      "Section named “" + oddNames[0].name + "” matches a known packer/protector — malware often packs itself to hide from scanners.", 16);
+  else if(packed.length)
+    scanAddCheck(rep, "Packed / encrypted sections", "suspicious",
+      "Section " + packed[0].name + " has very high entropy (>7.2) — typical of packed or encrypted code that hides its real content.", 12);
+  else scanAddCheck(rep, "Packed / encrypted sections", "clean",
+      sections.length + " section(s) with normal entropy — no obvious packing.", 0);
+  if(wx.length)
+    scanAddCheck(rep, "Writable + executable section", "suspicious",
+      "Section " + wx[0].name + " can be both written and executed — self-modifying code, a malware technique.", 12);
+  else scanAddCheck(rep, "Writable + executable section", "clean",
+      "No section is both writable and executable.", 0);
+  /* imports */
+  function rvaToOff(rva){
+    for(var i = 0; i < sections.length; i++){
+      var s = sections[i];
+      if(rva >= s.vaddr && rva < s.vaddr + Math.max(s.vsize, s.rawSize))
+        return s.rawPtr + (rva - s.vaddr);
+    }
+    return -1;
+  }
+  function cstr(off, max){
+    if(off < 0 || off >= b.length) return "";
+    var out = "";
+    for(var i = off; i < Math.min(b.length, off + (max || 128)); i++){
+      if(!b[i]) break; out += String.fromCharCode(b[i]); }
+    return out;
+  }
+  var importRva = u32(ddOff + 8), dlls = [], funcs = [];
+  if(importRva){
+    var impOff = rvaToOff(importRva), guard = 0;
+    while(impOff > 0 && impOff + 20 <= b.length && guard++ < 64){
+      var oft = u32(impOff), nameRva = u32(impOff + 12), ft = u32(impOff + 16);
+      if(!oft && !nameRva && !ft) break;
+      var dll = cstr(rvaToOff(nameRva), 64);
+      if(dll) dlls.push(dll);
+      var thunkOff = rvaToOff(oft || ft), tg = 0;
+      while(thunkOff > 0 && thunkOff + (is64 ? 8 : 4) <= b.length && tg++ < 512){
+        var val = is64 ? dv.getBigUint64(thunkOff, true) : BigInt(u32(thunkOff));
+        if(val === 0n) break;
+        var ordinalFlag = is64 ? (val >> 63n) : (val >> 31n);
+        if(!ordinalFlag){
+          var fn = cstr(rvaToOff(Number(val & 0x7fffffffn)) + 2, 96);
+          if(fn) funcs.push(fn);
+        }
+        thunkOff += is64 ? 8 : 4;
+      }
+      impOff += 20;
+    }
+  }
+  rep.details.imports = dlls;
+  var SUSPICIOUS_APIS = ["VirtualAllocEx","WriteProcessMemory","CreateRemoteThread","NtUnmapViewOfSection",
+    "SetWindowsHookEx","GetAsyncKeyState","GetKeyState","URLDownloadToFile","InternetOpen","WinHttpOpen",
+    "ShellExecute","WinExec","CreateProcess","CryptEncrypt","BCryptEncrypt","RegSetValueEx","IsDebuggerPresent",
+    "CheckRemoteDebuggerPresent","OpenProcess","AdjustTokenPrivileges","BitBlt","GetClipboardData"];
+  var hitApis = SUSPICIOUS_APIS.filter(function(a){ return funcs.indexOf(a) !== -1; });
+  var injection = hitApis.filter(function(a){
+    return ["VirtualAllocEx","WriteProcessMemory","CreateRemoteThread","NtUnmapViewOfSection"].indexOf(a) !== -1; });
+  var keylog = hitApis.filter(function(a){
+    return ["SetWindowsHookEx","GetAsyncKeyState","GetKeyState"].indexOf(a) !== -1; });
+  if(injection.length >= 2)
+    scanAddCheck(rep, "Process-injection imports", "malicious",
+      "Imports " + injection.join(", ") + " — the classic recipe for injecting code into another process.", 26);
+  else if(hitApis.length)
+    scanAddCheck(rep, "Sensitive API imports", "suspicious",
+      "Imports " + hitApis.slice(0,6).join(", ") + " — powerful APIs that legitimate apps also use, but malware relies on.", 8);
+  else scanAddCheck(rep, "Sensitive API imports", "clean",
+      dlls.length ? "Imports from " + dlls.slice(0,5).join(", ") + " — no high-risk APIs found." :
+        "No import table found (may resolve APIs at runtime).", dlls.length ? 0 : 6);
+  if(keylog.length)
+    scanAddCheck(rep, "Keylogging-capable imports", "suspicious",
+      "Imports " + keylog.join(", ") + " — can record every key you type, including passwords and OTPs.", 14);
+  else scanAddCheck(rep, "Keylogging-capable imports", "clean", "No keyboard-hook APIs imported.", 0);
+  /* overlay + signature */
+  var lastEnd = 0;
+  sections.forEach(function(s){ lastEnd = Math.max(lastEnd, s.rawPtr + s.rawSize); });
+  var certOff = u32(ddOff + 4*8), certSize = u32(ddOff + 4*8 + 4);
+  var overlay = b.length - lastEnd - (certSize || 0);
+  if(overlay > 65536)
+    scanAddCheck(rep, "Hidden overlay data", "suspicious",
+      scanFmtSize(overlay) + " of extra data is appended after the last section — a place malware hides payloads.", 12);
+  else scanAddCheck(rep, "Hidden overlay data", "clean", "No large hidden data appended to the executable.", 0);
+  if(certOff && certSize)
+    scanAddCheck(rep, "Digital signature (Authenticode)", "clean",
+      "A signature block is present (" + scanFmtSize(certSize) + "). Note: Cyber Sentinel cannot verify the signer in-browser — check Properties → Digital Signatures on Windows.", 0);
+  else scanAddCheck(rep, "Digital signature (Authenticode)", "suspicious",
+      "No digital signature. Many small legit tools are unsigned, but unsigned + downloaded from a stranger = extra caution.", 4);
+}
+
+/* ---- ZIP / Office / APK container listing ---- */
+function scanParseZip(b, rep){
+  var dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  function u16(o){ return o+2 <= b.length ? dv.getUint16(o, true) : 0; }
+  function u32(o){ return o+4 <= b.length ? dv.getUint32(o, true) : 0; }
+  var eocd = -1;
+  for(var i = b.length - 22; i >= Math.max(0, b.length - 66000); i--){
+    if(u32(i) === 0x06054b50){ eocd = i; break; } }
+  if(eocd < 0){
+    scanAddCheck(rep, "Archive structure", "suspicious",
+      "Looks like a ZIP but its directory is missing/broken — possibly crafted to confuse scanners.", 10);
+    return [];
+  }
+  var count = u16(eocd + 10), cdOff = u32(eocd + 16), entries = [], off = cdOff;
+  for(var n = 0; n < Math.min(count, 2000) && off + 46 <= b.length; n++){
+    if(u32(off) !== 0x02014b50) break;
+    var flags = u16(off + 8), method = u16(off + 10);
+    var compSize = u32(off + 20), rawSize = u32(off + 24);
+    var nameLen = u16(off + 28), extraLen = u16(off + 30), commentLen = u16(off + 32);
+    var localOff = u32(off + 42);
+    var name = "";
+    try{ name = new TextDecoder("utf-8").decode(b.subarray(off+46, off+46+nameLen)); }
+    catch(e){ name = ""; }
+    entries.push({ name:name, flags:flags, method:method, compSize:compSize,
+                   rawSize:rawSize, localOff:localOff });
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  rep.details.archiveEntries = entries.slice(0,60).map(function(e){
+    return e.name + " (" + scanFmtSize(e.rawSize) + ")"; });
+  var names = entries.map(function(e){ return e.name.toLowerCase(); });
+  var isOffice = names.some(function(x){ return x.indexOf("[content_types].xml") !== -1; });
+  var isApk = names.indexOf("androidmanifest.xml") !== -1;
+  if(isApk) rep.typeLabel = "Android app package (APK)";
+  else if(isOffice) rep.typeLabel = "Office document (OOXML zip container)";
+  var macros = names.filter(function(x){
+    return x.indexOf("vbaproject") !== -1 || x.indexOf("macros/") !== -1 || /\.bin$/.test(x) && x.indexOf("vba") !== -1; });
+  if(macros.length)
+    scanAddCheck(rep, "Office macros (VBA)", "malicious",
+      "Contains macro code (" + macros[0] + "). Macros are the #1 way fake invoices/bills infect computers — never click “Enable Content”.", 30);
+  else if(isOffice)
+    scanAddCheck(rep, "Office macros (VBA)", "clean", "Office document with no macro project inside.", 0);
+  var oleEmbeds = names.filter(function(x){ return x.indexOf("embeddings/") !== -1; });
+  if(oleEmbeds.length)
+    scanAddCheck(rep, "Embedded OLE objects", "suspicious",
+      oleEmbeds.length + " embedded object(s) inside the document — can launch programs when double-clicked.", 14);
+  var execInside = entries.filter(function(e){
+    var ext = (e.name.split(".").pop() || "").toLowerCase();
+    return SCAN_EXEC_EXTS.indexOf(ext) !== -1 && e.name.slice(-1) !== "/"; });
+  if(execInside.length)
+    scanAddCheck(rep, "Executable inside archive", "suspicious",
+      "Archive contains " + execInside.slice(0,3).map(function(e){ return e.name; }).join(", ") +
+      " — the classic “invoice.zip → invoice.exe” trap.", 18);
+  else scanAddCheck(rep, "Executable inside archive", "clean",
+      entries.length + " file(s) inside, none directly executable.", 0);
+  var dbl = entries.filter(function(e){
+    return /\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png|txt|mp4)\.(exe|scr|bat|cmd|js|vbs|ps1|hta|jar|lnk)$/i.test(e.name); });
+  if(dbl.length)
+    scanAddCheck(rep, "Double extension inside", "malicious",
+      "“" + dbl[0].name + "” pretends to be a document but is really a program.", 26);
+  var traversal = entries.filter(function(e){ return e.name.indexOf("../") !== -1; });
+  if(traversal.length)
+    scanAddCheck(rep, "Path traversal entries", "malicious",
+      "Entries like “" + traversal[0].name + "” try to write outside the extraction folder (Zip-Slip).", 24);
+  var encrypted = entries.filter(function(e){ return e.flags & 1; });
+  if(encrypted.length)
+    scanAddCheck(rep, "Password-encrypted entries", "suspicious",
+      encrypted.length + " entr(ies) are encrypted — scanners cannot see inside. Scammers password-protect malware zips and put the password in the email.", 12);
+  var totalRaw = entries.reduce(function(s,e){ return s + e.rawSize; }, 0);
+  if(totalRaw > 200*1024*1024 && b.length && totalRaw / b.length > 100)
+    scanAddCheck(rep, "Zip-bomb ratio", "malicious",
+      "Expands to " + scanFmtSize(totalRaw) + " (" + Math.round(totalRaw/b.length) + "×) — a decompression bomb pattern.", 24);
+  else scanAddCheck(rep, "Zip-bomb ratio", "clean",
+      "Expands to " + scanFmtSize(totalRaw) + " — normal compression ratio.", 0);
+  if(isApk){
+    var dex = names.filter(function(x){ return /\.dex$/.test(x); });
+    var nativeLibs = names.filter(function(x){ return x.indexOf("lib/") === 0 && /\.so$/.test(x); });
+    scanAddCheck(rep, "APK code payload", "info",
+      dex.length + " DEX code file(s), " + nativeLibs.length + " native librar(ies). Sideloaded APKs from links/WhatsApp are a major Nepal banking-trojan route — install only from Play Store.", 0);
+  }
+  return entries;
+}
+
+/* ---- text / script pattern scan ---- */
+var SCAN_PATTERNS = [
+  ["EICAR test signature", /X5O!P%@AP\[4\\PZX54\(P\^\)7CC\)7\}\$EICAR/, "malicious", 60,
+   "Contains the EICAR antivirus test string — harmless test file, but it proves detection works."],
+  ["Known malware tool strings", /mimikatz|sekurlsa|lsass\.exe.*dump|procdump.*lsass/i, "malicious", 40,
+   "Mentions credential-dumping tools (Mimikatz-style) used to steal passwords from memory."],
+  ["PowerShell encoded command", /powershell(\.exe)?[^\n]{0,60}(-enc(odedcommand)?|-e)\s+[A-Za-z0-9+/=]{40,}/i, "malicious", 30,
+   "Runs PowerShell with a hidden Base64-encoded command — almost never legitimate in a document/download."],
+  ["Download-and-run cradle", /(downloadstring|downloadfile|invoke-webrequest|iwr|curl|wget)[^\n]{0,120}(\||iex|invoke-expression|start-process|chmod \+x)/i, "malicious", 30,
+   "Downloads code from the internet and runs it immediately."],
+  ["Shadow-copy deletion (ransomware)", /vssadmin[^\n]{0,40}delete shadows|bcdedit[^\n]{0,60}recoveryenabled\s+no|wbadmin delete catalog/i, "malicious", 34,
+   "Deletes Windows backups/recovery — ransomware does this so you cannot restore files."],
+  ["Reverse shell", /\/dev\/tcp\/|nc(\.exe)?\s+(-e|--exec)|bash\s+-i\s+>&|socat[^\n]{0,60}exec/i, "malicious", 34,
+   "Opens a reverse shell — gives an attacker a live command line on the device."],
+  ["Ransom-note language", /your files have been encrypted|all your files are encrypted|pay (the )?ransom|decrypt your files|bitcoin wallet.{0,40}(pay|send)/i, "malicious", 34,
+   "Contains ransom-note wording about encrypted files and payment."],
+  ["Crypto-miner indicators", /xmrig|stratum\+tcp|minerd|coinhive|cryptonight|pool\.minexmr/i, "suspicious", 22,
+   "References crypto-mining software/pools — may mine using your CPU/battery."],
+  ["Keylogger behaviour strings", /getasynckeystate|setwindowshookex|keylog|GetKeyboardState/i, "suspicious", 20,
+   "References keyboard-capture functions used by keyloggers."],
+  ["Code injection strings", /virtualallocex|writeprocessmemory|createremotethread|ntunmapviewofsection/i, "suspicious", 20,
+   "References process-injection functions."],
+  ["Obfuscated script execution", /\beval\s*\(|new\s+Function\s*\(|document\.write\s*\(\s*unescape|String\.fromCharCode\s*\((\s*\d+\s*,){8,}/, "suspicious", 14,
+   "Uses eval/Function or char-code building to hide what the code really does."],
+  ["Long Base64 blob", /[A-Za-z0-9+/]{220,}={0,2}/, "suspicious", 10,
+   "Contains a very long Base64 blob — a common way to hide a payload inside a script/document."],
+  ["Base64 decode-and-run", /frombase64string|atob\s*\([^\n]{0,80}\)\s*[^\n]{0,40}(eval|iex|invoke)/i, "suspicious", 16,
+   "Decodes hidden Base64 and executes it."],
+  ["Living-off-the-land tools", /\b(mshta|rundll32|regsvr32|certutil\s+(-decode|-urlcache)|bitsadmin\s+\/transfer|wmic\s+process\s+call\s+create)\b/i, "suspicious", 14,
+   "Abuses trusted Windows tools (mshta/rundll32/certutil…) — a favourite malware trick to look legitimate."],
+  ["Persistence (auto-start)", /currentversion\\run|\\startup\\|schtasks\s+\/create|reg\s+add[^\n]{0,80}\\run/i, "suspicious", 14,
+   "Tries to make itself run automatically at every login/boot."],
+  ["Shell / script launcher", /wscript\.shell|shell\.application|createobject\s*\(\s*["']wscript/i, "suspicious", 12,
+   "Script launches other programs through Windows Script Host."],
+  ["Credential / OTP harvesting words", /(enter|type|share|send).{0,30}(otp|pin|password|cvv).{0,30}(to (verify|unlock|continue)|now|immediately)/i, "suspicious", 16,
+   "Asks for OTP/PIN/password under pressure — banks and wallets never do this."],
+  ["Anti-analysis / sandbox checks", /isdebuggerpresent|checkremotedebugger|vmware|virtualbox|sandboxie|sleep\s*\(\s*(60000|120000|300000)/i, "suspicious", 10,
+   "Checks for debuggers/VMs or sleeps to dodge analysis."],
+  ["Autorun configuration", /\[autorun\][\s\S]{0,120}(open|shellexecute)\s*=/i, "suspicious", 16,
+   "autorun.inf that launches a program — classic USB-worm behaviour."]
+];
+function scanTextPatterns(rep, text){
+  SCAN_PATTERNS.forEach(function(p){
+    if(p[1].test(text)) scanAddCheck(rep, p[0], p[2], p[4], p[3]);
+  });
+  var cleanNames = ["PowerShell encoded command","Download-and-run cradle","Ransom-note language",
+    "Crypto-miner indicators","Obfuscated script execution","Persistence (auto-start)"];
+  cleanNames.forEach(function(name){
+    if(!rep.checks.some(function(c){ return c.name === name; }))
+      scanAddCheck(rep, name, "clean", "Pattern not found in the readable content.", 0);
+  });
+}
+function scanExtractIndicators(rep, text){
+  var urls = {}, ips = {}, m;
+  var urlRe = /https?:\/\/[^\s"'<>\\)\]]{4,300}/gi;
+  while((m = urlRe.exec(text)) && Object.keys(urls).length < 40) urls[m[0]] = 1;
+  var ipRe = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?::\d{2,5})?\b/g;
+  while((m = ipRe.exec(text)) && Object.keys(ips).length < 40){
+    if(!/^(127\.|0\.|255\.|1\.0\.0\.|8\.8\.8\.8)/.test(m[0])) ips[m[0]] = 1;
+  }
+  rep.urls = Object.keys(urls);
+  rep.ips = Object.keys(ips);
+  var ipUrls = rep.urls.filter(function(u){ return /^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(u); });
+  if(ipUrls.length)
+    scanAddCheck(rep, "Raw IP-address URLs inside", "suspicious",
+      "Links point to bare IP addresses (" + ipUrls[0].slice(0,60) + "…) instead of named sites — common for malware servers.", 12);
+  else if(rep.urls.length)
+    scanAddCheck(rep, "Embedded web links", "info",
+      rep.urls.length + " URL(s) found inside — listed under Details. Check them with the Link scanner before opening.", 0);
+  else scanAddCheck(rep, "Embedded web links", "clean", "No web links found inside the file.", 0);
+}
+function scanExtractStrings(b){
+  var out = [], cur = "";
+  var limit = Math.min(b.length, 4*1024*1024);
+  for(var i = 0; i < limit; i++){
+    var c = b[i];
+    if(c >= 32 && c < 127){ cur += String.fromCharCode(c); }
+    else { if(cur.length >= 6) out.push(cur); cur = ""; }
+    if(out.length > 4000) break;
+  }
+  if(cur.length >= 6) out.push(cur);
+  /* UTF-16LE strings (Windows binaries) */
+  var cur16 = "";
+  for(var j = 0; j + 1 < limit; j += 2){
+    var c16 = b[j];
+    if(b[j+1] === 0 && c16 >= 32 && c16 < 127) cur16 += String.fromCharCode(c16);
+    else { if(cur16.length >= 6) out.push(cur16); cur16 = ""; }
+    if(out.length > 6000) break;
+  }
+  var interesting = out.filter(function(s){
+    return /https?:|www\.|\.exe|\.dll|password|otp|wallet|bank|esewa|khalti|bitcoin|encrypt|decrypt|keylog|powershell|cmd\.exe|appdata|temp\\|startup|registry|token|secret|admin|login|verify/i.test(s);
+  });
+  var seen = {}, uniq = [];
+  interesting.forEach(function(s){
+    var t = s.trim().slice(0,160);
+    if(t && !seen[t]){ seen[t] = 1; uniq.push(t); }
+  });
+  return uniq.slice(0,60);
+}
+
+async function scanAnalyzeFile(file, onProgress){
+  var rep = { kind:"file", name:file.name, size:file.size, checks:[], urls:[], ips:[],
+              hashes:{}, details:{}, strings:[] };
+  var bytes = new Uint8Array(file.size), CHUNK = 1024*1024, done = 0;
+  while(done < file.size){
+    var slice = file.slice(done, Math.min(file.size, done + CHUNK));
+    var buf = new Uint8Array(await slice.arrayBuffer());
+    bytes.set(buf, done); done += buf.length;
+    onProgress(Math.round(done/file.size*45), "Reading file on your device… " + scanFmtSize(done) + " / " + scanFmtSize(file.size));
+    await new Promise(function(r){ setTimeout(r, 0); });
+  }
+  onProgress(55, "Computing SHA-256 / SHA-1 / MD5 fingerprints…");
+  if(window.crypto && crypto.subtle){
+    rep.hashes.sha256 = scanHex(await crypto.subtle.digest("SHA-256", bytes));
+    rep.hashes.sha1 = scanHex(await crypto.subtle.digest("SHA-1", bytes));
+  }
+  rep.hashes.md5 = scanMd5(bytes);
+  onProgress(68, "Checking file type, structure and hidden content…");
+  await new Promise(function(r){ setTimeout(r, 0); });
+
+  var magic = scanMagicType(bytes);
+  rep.typeLabel = magic.label;
+  var ext = (file.name.split(".").pop() || "").toLowerCase();
+  rep.ext = ext;
+  var expected = SCAN_EXT_TYPE[ext];
+  var doubleExt = /\.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png|gif|txt|mp4|mp3)\.(exe|scr|bat|cmd|js|vbs|ps1|hta|jar|lnk|com|pif)$/i.test(file.name);
+  if(doubleExt)
+    scanAddCheck(rep, "Double extension disguise", "malicious",
+      "“" + file.name + "” looks like a document/photo but the real ending makes it a program. Windows hides extensions — scammers exploit that.", 30);
+  else scanAddCheck(rep, "Double extension disguise", "clean", "File name does not hide a second, dangerous extension.", 0);
+  if(/[\u202a-\u202e\u2066-\u2069]/.test(file.name))
+    scanAddCheck(rep, "Right-to-left name trick", "malicious",
+      "The file name contains invisible direction-flip characters that make “exe” look like a document ending.", 30);
+  if(expected && magic.id !== "unknown" && expected !== magic.id &&
+     !(expected === "text" && (magic.id === "script" || magic.id === "html")) &&
+     !(expected === "zip" && magic.id === "zip"))
+    scanAddCheck(rep, "Extension vs real content", "malicious",
+      "Named “." + ext + "” but the content is really: " + magic.label + ". Disguised files are a top malware trick.", 28);
+  else if(magic.id === "unknown" && SCAN_EXEC_EXTS.indexOf(ext) === -1)
+    scanAddCheck(rep, "Extension vs real content", "info",
+      "Content type could not be recognised from its header (" + magic.label + "). Treat unknown downloads with care.", 0);
+  else scanAddCheck(rep, "Extension vs real content", "clean",
+      "Content matches its name: " + magic.label + ".", 0);
+  if(SCAN_EXEC_EXTS.indexOf(ext) !== -1)
+    scanAddCheck(rep, "Executable file type", "info",
+      "“." + ext + "” files can run code on your device. Only run it if you got it from the official source and expected it.", 0);
+  if(file.size === 0)
+    scanAddCheck(rep, "File size", "suspicious", "The file is empty (0 bytes) — a broken or fake download.", 8);
+  else if(file.size < 2048 && (magic.id === "pe" || magic.id === "elf"))
+    scanAddCheck(rep, "File size", "suspicious",
+      "A program of only " + scanFmtSize(file.size) + " — real apps are far bigger; tiny executables are usually droppers.", 12);
+  else scanAddCheck(rep, "File size", "clean", scanFmtSize(file.size) + " — nothing unusual about the size.", 0);
+
+  var entropy = scanEntropy(bytes, 0, Math.min(bytes.length, 1024*1024));
+  rep.details.entropy = entropy.toFixed(2) + " / 8.00";
+  var compressedKind = ["zip","rar","7z","gzip","png","jpeg","gif","pdf"].indexOf(magic.id) !== -1;
+  if(entropy > 7.4 && !compressedKind)
+    scanAddCheck(rep, "Overall entropy (packing)", "suspicious",
+      "Entropy " + entropy.toFixed(2) + "/8 is extremely high for this type — content looks encrypted/packed to hide from scanners.", 12);
+  else scanAddCheck(rep, "Overall entropy (packing)", "clean",
+      "Entropy " + entropy.toFixed(2) + "/8" + (compressedKind ? " (normal for compressed/media files)." : " — normal range."), 0);
+
+  if(magic.id === "pe") scanParsePE(bytes, rep);
+  if(magic.id === "elf"){
+    var elfClass = bytes[4] === 2 ? "64-bit" : "32-bit";
+    rep.details.elf = elfClass + " ELF";
+    scanAddCheck(rep, "Linux executable structure", "info",
+      elfClass + " ELF program. It will not run on Windows/Android directly, but can run on Linux servers/phones with root.", 0);
+  }
+  if(magic.id === "macho")
+    scanAddCheck(rep, "macOS executable structure", "info",
+      "Mach-O program for macOS. Only run software from identified developers (Gatekeeper).", 0);
+  var zipEntries = [];
+  if(magic.id === "zip") zipEntries = scanParseZip(bytes, rep);
+  if(magic.id === "ole")
+    scanAddCheck(rep, "Legacy Office container", "suspicious",
+      "Old-format Office/MSI container — this format can carry macros and embedded programs. Prefer .docx/.xlsx from trusted senders.", 10);
+  if(magic.id === "pdf"){
+    var pdfText = "";
+    try{ pdfText = new TextDecoder("iso-8859-1").decode(bytes.subarray(0, Math.min(bytes.length, 4*1024*1024))); }catch(e){}
+    if(/\/JavaScript|\/JS\b/.test(pdfText))
+      scanAddCheck(rep, "PDF JavaScript", "suspicious",
+        "This PDF contains JavaScript code. Legit bills/receipts almost never need it — exploit PDFs do.", 18);
+    else scanAddCheck(rep, "PDF JavaScript", "clean", "No JavaScript found in the PDF.", 0);
+    if(/\/OpenAction|\/AA\b/.test(pdfText))
+      scanAddCheck(rep, "PDF auto-run action", "suspicious",
+        "Something runs automatically when the PDF opens (OpenAction).", 14);
+    else scanAddCheck(rep, "PDF auto-run action", "clean", "Nothing auto-runs when opened.", 0);
+    if(/\/Launch|\/EmbeddedFile/.test(pdfText))
+      scanAddCheck(rep, "PDF embedded file / launch", "malicious",
+        "The PDF embeds another file or tries to launch a program — a known infection route.", 26);
+    else scanAddCheck(rep, "PDF embedded file / launch", "clean", "No embedded files or program launches.", 0);
+  }
+  /* embedded executables inside non-executables */
+  if(magic.id !== "pe" && magic.id !== "zip"){
+    var mzAt = -1;
+    for(var i = 2; i + 1 < Math.min(bytes.length, 8*1024*1024); i++){
+      if(bytes[i] === 0x4d && bytes[i+1] === 0x5a && i + 0x40 < bytes.length){
+        var pePtr = bytes[i+0x3c] | (bytes[i+0x3d] << 8) | (bytes[i+0x3e] << 16) | (bytes[i+0x3f] << 24);
+        if(pePtr > 0 && pePtr < 4096 && i + pePtr + 4 <= bytes.length &&
+           bytes[i+pePtr] === 0x50 && bytes[i+pePtr+1] === 0x45){ mzAt = i; break; }
+      }
+    }
+    if(mzAt > 0)
+      scanAddCheck(rep, "Hidden executable inside", "malicious",
+        "A complete Windows program is hidden inside this file at offset " + mzAt + " — it is not what it claims to be.", 30);
+    else scanAddCheck(rep, "Hidden executable inside", "clean", "No hidden Windows program found inside.", 0);
+  }
+  /* NOP sled */
+  var sled = 0, maxSled = 0;
+  for(var s = 0; s < Math.min(bytes.length, 4*1024*1024); s++){
+    if(bytes[s] === 0x90){ sled++; if(sled > maxSled) maxSled = sled; } else sled = 0;
+  }
+  if(maxSled >= 32)
+    scanAddCheck(rep, "Shellcode NOP sled", "malicious",
+      maxSled + " NOP bytes in a row — the landing pad used by exploit shellcode.", 26);
+  else scanAddCheck(rep, "Shellcode NOP sled", "clean", "No exploit shellcode pattern found.", 0);
+
+  onProgress(84, "Scanning readable text for scam / malware patterns…");
+  await new Promise(function(r){ setTimeout(r, 0); });
+  var text = "";
+  try{ text = new TextDecoder("iso-8859-1").decode(bytes.subarray(0, Math.min(bytes.length, 6*1024*1024))); }catch(e){}
+  /* also scan inflated text entries of office/zip docs when possible */
+  if(zipEntries.length && typeof DecompressionStream !== "undefined"){
+    for(var z = 0; z < zipEntries.length && text.length < 8*1024*1024; z++){
+      var e = zipEntries[z];
+      if(e.method !== 8 || e.rawSize > 1024*1024 || !/\.(xml|rels|txt|js|vbs|ps1|bat)$/i.test(e.name)) continue;
+      try{
+        var lo = e.localOff;
+        var dv2 = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        var nl = dv2.getUint16(lo + 26, true), xl = dv2.getUint16(lo + 28, true);
+        var dataStart = lo + 30 + nl + xl;
+        var comp = bytes.subarray(dataStart, dataStart + e.compSize);
+        var stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        var inflated = new Uint8Array(await new Response(stream).arrayBuffer());
+        text += "\n" + new TextDecoder("iso-8859-1").decode(inflated);
+        if(/TargetMode\s*=\s*"External"/i.test(text) &&
+           !rep.checks.some(function(c){ return c.name === "External template / link in document"; }))
+          scanAddCheck(rep, "External template / link in document", "suspicious",
+            "The document loads content from an external server when opened — used to fetch malware after delivery.", 16);
+      }catch(err){ /* entry unreadable — listing checks already ran */ }
+    }
+  }
+  scanTextPatterns(rep, text);
+  scanExtractIndicators(rep, text);
+  rep.strings = scanExtractStrings(bytes);
+  if(ext === "lnk")
+    scanAddCheck(rep, "Windows shortcut (.lnk)", "suspicious",
+      "Shortcuts can secretly run PowerShell/cmd commands. Right-click → Properties → Target to see what it really launches.", 16);
+  onProgress(100, "Scan complete.");
+  return scanFinishReport(rep);
+}
+
+/* ---- URL heuristics (the link is never fetched) ---- */
+var SCAN_BRANDS = [
+  ["google",["google.com","google.com.np","youtube.com","gmail.com"]],
+  ["facebook",["facebook.com","fb.com","messenger.com"]],
+  ["instagram",["instagram.com"]], ["whatsapp",["whatsapp.com"]],
+  ["microsoft",["microsoft.com","live.com","outlook.com","office.com"]],
+  ["apple",["apple.com","icloud.com"]], ["amazon",["amazon.com","amazon.in"]],
+  ["paypal",["paypal.com"]], ["netflix",["netflix.com"]],
+  ["esewa",["esewa.com.np"]], ["khalti",["khalti.com"]],
+  ["imepay",["imepay.com.np"]], ["nabilbank",["nabilbank.com"]],
+  ["nicasiabank",["nicasiabank.com"]], ["globalimebank",["globalimebank.com"]],
+  ["himalayanbank",["himalayanbank.com"]], ["nepalbank",["nepalbank.com.np"]],
+  ["roblox",["roblox.com"]], ["steam",["steampowered.com","steamcommunity.com"]],
+  ["tiktok",["tiktok.com"]], ["telegram",["telegram.org","t.me"]],
+  ["binance",["binance.com"]], ["coinbase",["coinbase.com"]]
+];
+var SCAN_BAD_TLDS = ["buzz","xyz","top","click","zip","mov","tk","ml","ga","cf","gq","work","quest",
+  "rest","fit","loan","win","bid","stream","download","racing","party","review","science","trade","webcam"];
+var SCAN_SHORTENERS = ["bit.ly","tinyurl.com","t.co","goo.gl","rb.gy","cutt.ly","shorturl.at","is.gd",
+  "tiny.cc","rebrand.ly","bl.ink","short.io","s.id","v.gd","x.co","qr.ae"];
+function scanLevenshtein(a, b){
+  var m = a.length, n = b.length, dp = [];
+  for(var i = 0; i <= m; i++){ dp[i] = [i]; }
+  for(var j = 0; j <= n; j++) dp[0][j] = j;
+  for(i = 1; i <= m; i++) for(j = 1; j <= n; j++)
+    dp[i][j] = Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return dp[m][n];
+}
+function scanRandomness(s){
+  if(!s) return 0;
+  var digits = (s.match(/\d/g) || []).length, letters = (s.match(/[a-z]/gi) || []).length;
+  var upper = (s.match(/[A-Z]/g) || []).length, lower = (s.match(/[a-z]/g) || []).length;
+  var score = 0;
+  if(s.length >= 8 && digits/s.length > 0.35) score++;
+  if(upper >= 2 && lower >= 2 && letters >= 6) score++;
+  if(!/[aeiou]/i.test(s) && letters >= 6) score++;
+  if(s.length >= 14) score++;
+  return score;
+}
+function scanAnalyzeUrl(raw){
+  var input = String(raw || "").trim();
+  var rep = { kind:"url", name:input, checks:[], urls:[], ips:[], hashes:{}, details:{}, strings:[] };
+  var url;
+  try{ url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : "https://" + input); }
+  catch(e){ return null; }
+  rep.url = url.href; rep.host = url.hostname.toLowerCase();
+  var host = rep.host, path = url.pathname, full = (url.href).toLowerCase();
+  var labels = host.split(".").filter(Boolean);
+  var tld = labels[labels.length-1] || "";
+  var sld = labels.length >= 2 ? labels[labels.length-2] : host;
+  var registrable = labels.slice(-2).join(".");
+  if(labels.length >= 3 && /^(com|net|org|gov|edu)\.[a-z]{2}$/.test(labels.slice(-2).join(".")))
+    registrable = labels.slice(-3).join(".");
+  rep.details = { host:host, scheme:url.protocol.replace(":",""), path:path || "/",
+                  registrableDomain:registrable };
+  var isIp = /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.indexOf(":") !== -1;
+  if(isIp) scanAddCheck(rep, "Raw IP address host", "suspicious",
+    "The link goes to a bare IP (" + host + ") instead of a named website — real banks/services use their domain.", 18);
+  else scanAddCheck(rep, "Raw IP address host", "clean", "Host is a named domain: " + host, 0);
+  if(url.protocol === "http:")
+    scanAddCheck(rep, "Encryption (HTTPS)", "suspicious",
+      "Plain HTTP — anything you type (password, OTP) travels unencrypted and can be read on the network.", 12);
+  else scanAddCheck(rep, "Encryption (HTTPS)", "clean",
+      "HTTPS link. Note: the padlock only means encrypted — scam sites have HTTPS too.", 0);
+  if(host.indexOf("xn--") !== -1)
+    scanAddCheck(rep, "Punycode / homograph domain", "suspicious",
+      "Domain uses punycode (xn--) — it may display as look-alike letters from another alphabet (e.g. fake “аpple”).", 18);
+  else if(/[^\x00-\x7f]/.test(host))
+    scanAddCheck(rep, "Punycode / homograph domain", "suspicious",
+      "Domain contains non-English look-alike characters — a homograph impersonation trick.", 18);
+  else scanAddCheck(rep, "Punycode / homograph domain", "clean", "Domain uses plain ASCII letters.", 0);
+  if(url.username || input.indexOf("@") !== -1 && input.indexOf("@") < input.indexOf("/", 8))
+    scanAddCheck(rep, "“@” trick in link", "malicious",
+      "Everything before @ is ignored by browsers — the real destination is after it. Classic disguise.", 26);
+  else scanAddCheck(rep, "“@” trick in link", "clean", "No @ disguise in the address.", 0);
+  var brandHit = null, typoHit = null;
+  SCAN_BRANDS.forEach(function(b){
+    var official = b[1].some(function(d){ return host === d || host.slice(-(d.length+1)) === "." + d; });
+    if(official) return;
+    var leetHost = host.replace(/0/g,"o").replace(/1/g,"l").replace(/3/g,"e").replace(/5/g,"s").replace(/@/g,"a");
+    if(leetHost.replace(/[^a-z]/g,"").indexOf(b[0]) !== -1 || path.toLowerCase().indexOf(b[0]) !== -1)
+      brandHit = brandHit || b[0];
+    var dist = scanLevenshtein(sld.replace(/[^a-z]/g,""), b[0]);
+    if(dist >= 1 && dist <= 2 && Math.abs(sld.length - b[0].length) <= 2) typoHit = typoHit || b[0];
+  });
+  if(brandHit)
+    scanAddCheck(rep, "Brand impersonation", "malicious",
+      "Uses the name “" + brandHit + "” but the real domain is " + registrable + ", not the official site. This is how fake bank/wallet pages work.", 30);
+  else scanAddCheck(rep, "Brand impersonation", "clean", "No well-known brand name abused in this address.", 0);
+  if(typoHit && !brandHit)
+    scanAddCheck(rep, "Typosquat look-alike domain", "suspicious",
+      "“" + sld + "” is one or two letters away from “" + typoHit + "” — typosquatting catches people who misread.", 18);
+  else if(!brandHit)
+    scanAddCheck(rep, "Typosquat look-alike domain", "clean", "Domain is not a near-copy of a famous brand.", 0);
+  if(SCAN_BAD_TLDS.indexOf(tld) !== -1)
+    scanAddCheck(rep, "High-abuse domain ending", "suspicious",
+      "“." + tld + "” endings are cheap/free and heavily used for throwaway scam sites.", 12);
+  else scanAddCheck(rep, "High-abuse domain ending", "clean", "“." + tld + "” is a normal domain ending.", 0);
+  if(SCAN_SHORTENERS.indexOf(registrable) !== -1 || SCAN_SHORTENERS.indexOf(host) !== -1)
+    scanAddCheck(rep, "Link shortener hides destination", "suspicious",
+      "Shortened link — the real destination is hidden until you tap. Ask the sender what it is, or expand it safely first.", 14);
+  else scanAddCheck(rep, "Link shortener hides destination", "clean", "Full destination is visible in the address.", 0);
+  var segments = path.split("/").filter(Boolean);
+  var randomSeg = segments.filter(function(s){ return scanRandomness(s) >= 2; });
+  var mixedSeg = segments.filter(function(s){ return scanRandomness(s) >= 1; });
+  var longNumericQuery = /\d{10,}/.test(url.search);
+  if(mixedSeg.length && longNumericQuery)
+    scanAddCheck(rep, "Random-looking path + tracking numbers", "suspicious",
+      "Path “" + path.slice(0,50) + "” with a long numeric query looks machine-generated — typical of scam/ad redirect chains, not a real page.", 16);
+  else if(randomSeg.length >= 2 || (segments.join("").length > 40 && randomSeg.length))
+    scanAddCheck(rep, "Random-looking path", "suspicious",
+      "The path looks randomly generated rather than a human page name.", 10);
+  else scanAddCheck(rep, "Random-looking path", "clean", "Path looks like a normal page address.", 0);
+  var credWords = ["login","signin","verify","verification","secure","account","update","confirm",
+    "password","otp","kyc","wallet","unlock","suspended","billing","refund","prize","winner","free-"];
+  var credHit = credWords.filter(function(w){ return full.indexOf(w) !== -1; });
+  var officialBrand = SCAN_BRANDS.some(function(b){
+    return b[1].some(function(d){ return host === d || host.slice(-(d.length+1)) === "." + d; }); });
+  if(credHit.length >= 2 && !officialBrand)
+    scanAddCheck(rep, "Credential-pressure words", "suspicious",
+      "Address contains “" + credHit.slice(0,3).join("”, “") + "” — pressure words scammers put in fake login/verify pages.", 12);
+  else scanAddCheck(rep, "Credential-pressure words", "clean", "No login/verify pressure words in the address.", 0);
+  var subCount = Math.max(0, labels.length - registrable.split(".").length);
+  if(subCount >= 3)
+    scanAddCheck(rep, "Excessive subdomains", "suspicious",
+      subCount + " subdomains stacked to push the real domain out of sight on small screens.", 10);
+  else scanAddCheck(rep, "Excessive subdomains", "clean", "Normal subdomain depth.", 0);
+  var hyphens = (sld.match(/-/g) || []).length, digitsInDomain = (sld.match(/\d/g) || []).length;
+  if(hyphens >= 3 || digitsInDomain >= 4)
+    scanAddCheck(rep, "Messy domain name", "suspicious",
+      "Domain has " + hyphens + " hyphens and " + digitsInDomain + " digits — throwaway domains look like this; real brands are clean.", 8);
+  else scanAddCheck(rep, "Messy domain name", "clean", "Domain name is clean and readable.", 0);
+  if(url.port && url.port !== "443" && url.port !== "80")
+    scanAddCheck(rep, "Unusual port", "suspicious",
+      "Uses port " + url.port + " — normal websites use 443. Odd ports suggest a home-made server.", 10);
+  if(/%[0-9a-f]{2}/i.test(path) && (path.match(/%[0-9a-f]{2}/gi) || []).length >= 4)
+    scanAddCheck(rep, "Heavy URL encoding", "suspicious",
+      "The path is heavily percent-encoded to hide readable words from you and filters.", 8);
+  if(url.href.length > 180)
+    scanAddCheck(rep, "Very long link", "info",
+      url.href.length + " characters — long links hide the real destination on phone screens. Read the domain part carefully.", 0);
+  if(officialBrand)
+    scanAddCheck(rep, "Known official domain", "clean",
+      host + " is an official domain of a well-known service. Still check you reached it yourself, not via a message link.", 0);
+  rep.strings = [url.href];
+  return scanFinishReport(rep);
+}
+
+/* ---- report rendering (VirusTotal-style) ---- */
+function scanStatusHtml(status){
+  var map = { clean:["✓","Clean"], suspicious:["!","Suspicious"],
+              malicious:["✕","Malicious-like"], info:["i","Info"] };
+  var m = map[status] || map.info;
+  return '<span class="scan-status ' + status + '"><span class="ss-ic" aria-hidden="true">' +
+    m[0] + '</span>' + m[1] + '</span>';
+}
+function scanReportHtml(rep){
+  var c = 2*Math.PI*56;
+  var ringColor = rep.verdict === "clean" ? "#34d399" : rep.verdict === "suspicious" ? "#fbbf24" : "#fb7185";
+  var flagged = rep.checks.filter(function(x){
+    return x.status === "suspicious" || x.status === "malicious"; });
+  var cleanCount = rep.checks.filter(function(x){ return x.status === "clean"; }).length;
+  var metaGrid = "";
+  if(rep.kind === "file"){
+    metaGrid =
+      '<div><span>Size</span><b>' + scanFmtSize(rep.size) + '</b></div>' +
+      '<div><span>Real type</span><b>' + esc(rep.typeLabel) + '</b></div>' +
+      '<div><span>Entropy</span><b>' + esc(rep.details.entropy || "—") + '</b></div>' +
+      '<div><span>Checks flagged</span><b>' + rep.flagged + ' of ' + rep.checks.length + '</b></div>' +
+      '<div style="grid-column:1/-1"><span>SHA-256 fingerprint</span><b class="scan-hash">' +
+        esc(rep.hashes.sha256 || "unavailable") + '</b></div>';
+  } else {
+    metaGrid =
+      '<div><span>Host</span><b>' + esc(rep.host) + '</b></div>' +
+      '<div><span>Real domain</span><b>' + esc(rep.details.registrableDomain) + '</b></div>' +
+      '<div><span>Scheme</span><b>' + esc(rep.details.scheme.toUpperCase()) + '</b></div>' +
+      '<div><span>Checks flagged</span><b>' + rep.flagged + ' of ' + rep.checks.length + '</b></div>';
+  }
+  var summary = rep.verdict === "clean"
+    ? "No suspicious signs found by Cyber Sentinel's on-device checks. That is a good sign, not a guarantee — still only open files/links from sources you trust."
+    : rep.verdict === "suspicious"
+    ? "Some checks flagged warnings. Read the flagged rows below before opening or running anything. When in doubt, delete it and get it again from the official source."
+    : "Strong malware/scam indicators were found. Do not open, run, or enter any password/OTP. Delete it, and if you already opened it, follow the help steps below.";
+  var filter = scanState.filter;
+  var rows = rep.checks.filter(function(x){
+    return filter === "all" || x.status === filter ||
+      (filter === "flagged" && (x.status === "suspicious" || x.status === "malicious"));
+  });
+  var detection =
+    '<div class="scan-filters" role="group" aria-label="Filter checks">' +
+    [["all","All checks (" + rep.checks.length + ")"],
+     ["flagged","⚠️ Flagged (" + rep.flagged + ")"],
+     ["clean","✓ Clean (" + cleanCount + ")"],
+     ["info","ℹ️ Info"]].map(function(f){
+      return '<button type="button" class="chip' + (filter === f[0] ? " on" : "") +
+        '" data-scan-filter="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>';
+    }).join("") + '</div>' +
+    '<div class="scan-table"><div class="st-head">Cyber Sentinel checks\' analysis</div>' +
+    (rows.length ? rows.map(function(x){
+      return '<div class="scan-row"><div class="sr-name">' + esc(x.name) + '</div>' +
+        '<div>' + scanStatusHtml(x.status) + '</div>' +
+        '<div class="sr-detail">' + esc(x.detail) + '</div></div>';
+    }).join("") : '<div class="scan-row"><div class="sr-detail">No checks in this filter.</div></div>') +
+    '</div>';
+  var detailsBoxes = "";
+  if(rep.kind === "file"){
+    detailsBoxes += '<div class="scan-box"><h4>🔑 Fingerprints (hashes)</h4><div class="scan-kv">' +
+      '<span>SHA-256</span><b class="scan-hash">' + esc(rep.hashes.sha256 || "—") + '</b>' +
+      '<span>SHA-1</span><b class="scan-hash">' + esc(rep.hashes.sha1 || "—") + '</b>' +
+      '<span>MD5</span><b class="scan-hash">' + esc(rep.hashes.md5 || "—") + '</b></div>' +
+      '<p class="small muted" style="margin-top:10px">Same file = same fingerprint everywhere. You can search this SHA-256 on VirusTotal without uploading the file.</p></div>';
+    var struct = [];
+    if(rep.details.pe){
+      struct.push("Architecture: " + rep.details.pe.arch);
+      struct.push("Compiled: " + rep.details.pe.compiled);
+      rep.details.pe.sections.forEach(function(s){ struct.push("Section " + s); });
+      if(rep.details.imports && rep.details.imports.length)
+        struct.push("Imports: " + rep.details.imports.join(", "));
+    }
+    if(rep.details.archiveEntries) struct = struct.concat(rep.details.archiveEntries);
+    if(rep.details.elf) struct.push(rep.details.elf);
+    if(struct.length)
+      detailsBoxes += '<div class="scan-box"><h4>🧩 Structure</h4><ul class="mono-list">' +
+        struct.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>";
+  } else {
+    detailsBoxes += '<div class="scan-box"><h4>🔗 Link anatomy</h4><div class="scan-kv">' +
+      '<span>Full link</span><b class="scan-hash">' + esc(rep.url) + '</b>' +
+      '<span>Host</span><b>' + esc(rep.host) + '</b>' +
+      '<span>Real domain</span><b>' + esc(rep.details.registrableDomain) + '</b>' +
+      '<span>Path</span><b class="scan-hash">' + esc(rep.details.path) + '</b></div>' +
+      '<p class="small muted" style="margin-top:10px">The link was <b>not</b> opened or fetched — this analysis reads the address text only, so scanning can never infect you.</p></div>';
+  }
+  if(rep.urls && rep.urls.length)
+    detailsBoxes += '<div class="scan-box"><h4>🌐 Links found inside (' + rep.urls.length + ')</h4><ul class="mono-list">' +
+      rep.urls.map(function(u){ return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></div>";
+  if(rep.ips && rep.ips.length)
+    detailsBoxes += '<div class="scan-box"><h4>📍 IP addresses inside (' + rep.ips.length + ')</h4><ul class="mono-list">' +
+      rep.ips.map(function(u){ return "<li>" + esc(u) + "</li>"; }).join("") + "</ul></div>";
+  if(rep.strings && rep.strings.length && rep.kind === "file")
+    detailsBoxes += '<div class="scan-box"><h4>🔤 Interesting readable strings</h4><ul class="mono-list">' +
+      rep.strings.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + "</ul></div>";
+  var section = scanState.section;
+  var body = section === "summary"
+    ? '<div class="scan-note' + (rep.verdict === "clean" ? "" : " warn") + '" style="margin-top:16px"><span aria-hidden="true">' +
+        (rep.verdict === "clean" ? "✅" : rep.verdict === "suspicious" ? "⚠️" : "🚨") + '</span><div>' +
+        esc(summary) + '</div></div>' +
+      (flagged.length ? '<div class="scan-table"><div class="st-head">What flagged, in plain words</div>' +
+        flagged.map(function(x){
+          return '<div class="scan-row"><div class="sr-name">' + esc(x.name) + '</div><div>' +
+            scanStatusHtml(x.status) + '</div><div class="sr-detail">' + esc(x.detail) + '</div></div>';
+        }).join("") + "</div>" : "")
+    : section === "details" ? '<div class="scan-details-grid">' + detailsBoxes + "</div>"
+    : detection;
+  var vtLink = rep.kind === "file" && rep.hashes.sha256
+    ? "https://www.virustotal.com/gui/file/" + rep.hashes.sha256
+    : "https://www.virustotal.com/gui/home/url";
+  return '<div class="scan-report" id="scanReport">' +
+    '<div class="scan-head">' +
+      '<div class="scan-gauge"><div class="sg-ring">' +
+        '<svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">' +
+        '<circle cx="66" cy="66" r="56" fill="none" stroke="rgba(96,150,255,.18)" stroke-width="10"/>' +
+        '<circle cx="66" cy="66" r="56" fill="none" stroke="' + ringColor + '" stroke-width="10" ' +
+          'stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c*(1-rep.score/100)) + '"/></svg>' +
+        '<div class="sg-center"><b style="color:' + ringColor + '">' + rep.score + '</b><span>/ 100 risk</span></div></div>' +
+        '<div class="scan-verdict ' + rep.verdict + '">' + rep.verdictLabel + '</div>' +
+        '<small>' + rep.flagged + ' of ' + rep.checks.length + ' checks flagged<br>' +
+        'Mode A · on-device heuristic score<br>not antivirus — Clean ≠ guaranteed safe</small></div>' +
+      '<div class="scan-meta"><span class="sm-kicker">' +
+        (rep.kind === "file" ? "File report" : "URL report") + ' · Mode A (local, nothing sent) · ' +
+        esc(new Date(rep.date).toLocaleString()) + '</span>' +
+        '<h3>' + esc(rep.kind === "file" ? rep.name : rep.host) + '</h3>' +
+        '<p class="sm-sub">' + esc(rep.kind === "file" ? rep.typeLabel : rep.url) + '</p>' +
+        '<div class="scan-meta-grid">' + metaGrid + "</div></div>" +
+    "</div>" +
+    '<div class="scan-actions">' +
+      '<button type="button" class="btn btn-ghost" id="scanCopy">📋 Copy report</button>' +
+      '<button type="button" class="btn btn-ghost" id="scanDownload">⬇️ Download JSON</button>' +
+      '<button type="button" class="btn btn-ghost" id="scanVtLookup">🌐 Mode B: VirusTotal lookup (opt-in)</button>' +
+      '<button type="button" class="btn btn-ghost" id="scanVtOpen">🌐 Mode B: Open on VirusTotal ↗</button>' +
+      '<button type="button" class="btn btn-primary" id="scanAgain">↻ Scan another</button>' +
+    "</div>" +
+    '<div id="scanVtResult"></div>' +
+    '<div class="scan-sec-tabs" role="tablist" aria-label="Report sections">' +
+      [["summary","Summary"],["detection","Detection"],["details","Details"]].map(function(t){
+        return '<button type="button" role="tab" data-scan-section="' + t[0] + '" aria-selected="' +
+          (section === t[0]) + '" class="' + (section === t[0] ? "on" : "") + '">' + t[1] + "</button>";
+      }).join("") + "</div>" + body + "</div>";
+}
+function scanReportText(rep){
+  var lines = ["Cyber Sentinel File & Link Scanner report",
+    "Verdict: " + rep.verdictLabel + " (" + rep.score + "/100 risk, " + rep.flagged + "/" + rep.checks.length + " checks flagged)",
+    (rep.kind === "file" ? "File: " + rep.name + " (" + scanFmtSize(rep.size) + ", " + rep.typeLabel + ")"
+                         : "URL: " + rep.url),
+    rep.hashes.sha256 ? "SHA-256: " + rep.hashes.sha256 : "",
+    "Date: " + rep.date, "",
+    "Checks (Cyber Sentinel on-device heuristics — file never uploaded):"];
+  rep.checks.forEach(function(c){
+    lines.push("- [" + c.status.toUpperCase() + "] " + c.name + ": " + c.detail); });
+  return lines.filter(Boolean).join("\n");
+}
+
+/* ---- optional real VirusTotal lookup with the user's own key ---- */
+function scanVtKey(){
+  try{ return localStorage.getItem(VT_KEY_STORE) || ""; }catch(e){ return ""; }
+}
+function scanVtLookup(rep, box, openSite){
+  /* Mode B consent gate: nothing is sent until the visitor explicitly
+     ticks the box and confirms. Mode A (local) is the default. */
+  var what = openSite
+    ? (rep.kind === "file"
+        ? "open <b>virustotal.com</b> with only this file's <b>SHA-256 fingerprint</b> in the address (the file itself is <b>not</b> uploaded)"
+        : "open <b>virustotal.com</b> — this link's URL is <b>not</b> sent automatically; you would paste it there yourself, and pasting it exposes the full URL to VirusTotal")
+    : (rep.kind === "file"
+        ? "send only this file's <b>SHA-256 fingerprint</b> (the file itself is <b>not</b> uploaded)"
+        : "send this <b>URL text</b>: " + esc(rep.url));
+  box.innerHTML = '<div class="scan-consent"><input type="checkbox" id="scanVtConsent" aria-label="Consent to Mode B VirusTotal sending">' +
+    '<label for="scanVtConsent"><b>Mode B consent:</b> ' + what +
+    (openSite ? '. ' : ' to <b>virustotal.com</b> using my own VirusTotal key, to fetch real vendor verdicts. ') +
+    'I understand this leaves my device, unlike the private Mode A report above.</label></div>' +
+    '<div class="scan-actions" style="margin-top:0">' +
+    '<button type="button" class="btn btn-primary" id="scanVtConfirm" disabled>' +
+    (openSite ? "Open VirusTotal ↗" : "Send to VirusTotal") + '</button>' +
+    '<button type="button" class="btn btn-ghost" id="scanVtCancel">Cancel — stay private</button></div>';
+  var consent = document.getElementById("scanVtConsent");
+  var confirmBtn = document.getElementById("scanVtConfirm");
+  consent.addEventListener("change", function(){ confirmBtn.disabled = !consent.checked; });
+  confirmBtn.addEventListener("click", function(){
+    if(!consent.checked) return;
+    if(openSite){
+      var vtLink = rep.kind === "file" && rep.hashes.sha256
+        ? "https://www.virustotal.com/gui/file/" + rep.hashes.sha256
+        : "https://www.virustotal.com/gui/home/url";
+      window.open(vtLink, "_blank", "noopener");
+      box.innerHTML = "";
+    } else scanVtFetch(rep, box);
+  });
+  document.getElementById("scanVtCancel").addEventListener("click", function(){ box.innerHTML = ""; });
+}
+async function scanVtFetch(rep, box){
+  var key = scanVtKey();
+  if(!key){
+    box.innerHTML = '<div class="scan-note warn"><span aria-hidden="true">🔑</span><div>' +
+      'No VirusTotal key saved yet. Add your own free key in the Mode B box below the scanner. ' +
+      'The private Mode A report above already works fully without it — nothing was sent.</div></div>';
+    var keyInput = document.getElementById("scanVtKey");
+    if(keyInput){ keyInput.scrollIntoView({ behavior:"smooth", block:"center" }); keyInput.focus(); }
+    return;
+  }
+  box.innerHTML = '<div class="scan-note"><span aria-hidden="true">⏳</span><div>Asking VirusTotal… only the ' +
+    (rep.kind === "file" ? "SHA-256 fingerprint" : "link address") + ' is sent, never the file.</div></div>';
+  try{
+    var endpoint;
+    if(rep.kind === "file") endpoint = "https://www.virustotal.com/api/v3/files/" + rep.hashes.sha256;
+    else {
+      var id = btoa(unescape(encodeURIComponent(rep.url))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      endpoint = "https://www.virustotal.com/api/v3/urls/" + id;
+    }
+    var res = await fetch(endpoint, { headers:{ "x-apikey":key, "Accept":"application/json" } });
+    if(res.status === 404){
+      box.innerHTML = '<div class="scan-note warn"><span aria-hidden="true">❔</span><div>' +
+        'VirusTotal has never seen this ' + (rep.kind === "file" ? "file fingerprint" : "link") +
+        ' before — no vendor verdicts exist yet. Unknown ≠ safe: trust the on-device checks above and the source it came from.</div></div>';
+      return;
+    }
+    if(res.status === 401 || res.status === 403){
+      box.innerHTML = '<div class="scan-error">VirusTotal rejected the key (HTTP ' + res.status +
+        '). Check the key in settings — free keys come from virustotal.com → your profile → API key.</div>';
+      return;
+    }
+    if(res.status === 429){
+      box.innerHTML = '<div class="scan-error">VirusTotal free-key limit reached (4 lookups/minute, 500/day). Wait a minute and try again.</div>';
+      return;
+    }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    var data = await res.json();
+    var attrs = (data.data && data.data.attributes) || {};
+    var stats = attrs.last_analysis_stats || {};
+    var results = attrs.last_analysis_results || {};
+    var vendors = Object.keys(results).map(function(name){
+      return { name:name, cat:results[name].category, result:results[name].result || "" }; });
+    vendors.sort(function(a,b){
+      var rank = { malicious:0, suspicious:1, harmless:2, undetected:3 };
+      return (rank[a.cat] === undefined ? 4 : rank[a.cat]) - (rank[b.cat] === undefined ? 4 : rank[b.cat]);
+    });
+    var flaggedVendors = vendors.filter(function(v){ return v.cat === "malicious" || v.cat === "suspicious"; });
+    box.innerHTML = '<div class="scan-table" style="margin-bottom:16px"><div class="st-head">🌐 Mode B — VirusTotal vendor results (sent with your consent, your key)</div>' +
+      '<div class="scan-row"><div class="sr-name">Vendor summary</div><div>' +
+        scanStatusHtml((stats.malicious||0) > 0 ? "malicious" : (stats.suspicious||0) > 0 ? "suspicious" : "clean") + '</div>' +
+        '<div class="sr-detail"><b>' + (stats.malicious||0) + ' malicious · ' + (stats.suspicious||0) +
+        ' suspicious · ' + (stats.harmless||0) + ' harmless · ' + (stats.undetected||0) + ' undetected</b>' +
+        (attrs.reputation !== undefined ? ' · community reputation ' + attrs.reputation : '') + '</div></div>' +
+      (flaggedVendors.length ? flaggedVendors.map(function(v){
+        return '<div class="scan-row"><div class="sr-name">' + esc(v.name) + '</div><div>' +
+          scanStatusHtml(v.cat === "malicious" ? "malicious" : "suspicious") + '</div>' +
+          '<div class="sr-detail">' + esc(v.result || v.cat) + '</div></div>';
+      }).join("") : '<div class="scan-row"><div class="sr-name">All reporting vendors</div><div>' +
+        scanStatusHtml("clean") + '</div><div class="sr-detail">No vendor flagged it.</div></div>') +
+      '</div>';
+    Sfx.play("success");
+  }catch(err){
+    box.innerHTML = '<div class="scan-error">Could not reach VirusTotal from the browser (' +
+      esc(err.message || "network error") + '). Some networks/browsers block the API call (CORS). ' +
+      'You can still use “Open on VirusTotal” above — for files it searches by fingerprint only, no upload.</div>';
+  }
+}
+
+/* ---- page view + wiring ---- */
+function viewScanner(){
+  var mode = scanState.mode;
+  return '<div class="wrap page-head"><span class="kicker">File &amp; Link Scanner</span>' +
+    '<h1>Scan a file or link. <span class="grad">See what looks safe — and what doesn\'t.</span></h1>' +
+    '<p>A VirusTotal-style report that runs <b style="color:var(--ink)">entirely on your device</b>: ' +
+    'fingerprints, hidden-content checks, macro/script patterns and link tricks, explained in plain words.</p></div>' +
+    '<section style="padding-top:28px"><div class="wrap"><div class="scan-shell">' +
+    '<div class="scan-privacy">' +
+      '<div class="scan-mode-card local"><h4>🔒 Mode A — Private on-device scan (default)</h4>' +
+      '<p>Your file/link <b>never leaves this device</b>. Every check runs in this browser tab. ' +
+      'Nothing is uploaded, nothing is sent anywhere. This is always the mode that runs first.</p></div>' +
+      '<div class="scan-mode-card vt"><h4>🌐 Mode B — VirusTotal lookup (opt-in, off by default)</h4>' +
+      '<p>Only if you add your own VirusTotal key <b>and</b> tick the consent box on a report: ' +
+      'for files, only the <b>SHA-256 fingerprint</b> is sent to virustotal.com (the file itself is ' +
+      '<b>never</b> uploaded by Cyber Sentinel); for links, the <b>URL text</b> is sent. ' +
+      'It never runs automatically.</p></div>' +
+    '</div>' +
+    '<p class="scan-limit">⚠️ <b>Honest limit:</b> Mode A is an educational <b>heuristic</b> scan, ' +
+    '<b>not antivirus protection</b>. A “Clean” result means no warning signs were found — it is ' +
+    '<b>not a guarantee the file/link is safe</b>. For real protection, keep a trusted antivirus on ' +
+    'and only download from sources you chose yourself.</p>' +
+    '<div class="scan-modes" role="tablist" aria-label="Scanner mode">' +
+      '<button type="button" class="chip' + (mode === "file" ? " on" : "") + '" data-scan-mode="file" role="tab" aria-selected="' + (mode === "file") + '">📄 Scan a file</button>' +
+      '<button type="button" class="chip' + (mode === "url" ? " on" : "") + '" data-scan-mode="url" role="tab" aria-selected="' + (mode === "url") + '">🔗 Scan a link</button>' +
+    '</div>' +
+    '<div id="scanFilePane"' + (mode === "file" ? "" : " hidden") + '>' +
+      '<div class="scan-drop" id="scanDrop" role="button" tabindex="0" aria-label="Choose a file to scan, or drop it here">' +
+        '<div class="sd-icon" aria-hidden="true">🔍</div>' +
+        '<h3>Drop a suspicious file here</h3>' +
+        '<p>APK from a WhatsApp link? “Invoice.pdf.exe”? A zip from a stranger? Drop it and see every check — ' +
+        'macros, hidden programs, packed code, ransom words, fake extensions.</p>' +
+        '<span class="btn btn-primary">Choose file</span>' +
+        '<p class="small" style="margin-top:14px">Free up to 10 MB · scanned locally · nothing leaves your device · Premium allows larger files</p>' +
+      '</div>' +
+      '<input type="file" id="scanFileInput" hidden aria-label="File to scan">' +
+      '<div class="scan-examples"><span>Try a safe test:</span>' +
+        '<button type="button" class="chip" data-scan-sample="clean">📄 Clean text file</button>' +
+        '<button type="button" class="chip" data-scan-sample="eicar">🦠 EICAR test pattern</button>' +
+        '<button type="button" class="chip" data-scan-sample="disguised">🎭 Disguised “invoice.pdf.exe”</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="scanUrlPane"' + (mode === "url" ? "" : " hidden") + '>' +
+      '<form class="scan-urlrow" id="scanUrlForm">' +
+        '<input type="text" id="scanUrlInput" placeholder="Paste a suspicious link — e.g. https://dgwad.buzz/pgPoXMFQ/…" ' +
+          'aria-label="Link to scan" autocomplete="off" spellcheck="false" inputmode="url">' +
+        '<button type="submit" class="btn btn-primary">🔍 Scan link</button>' +
+      '</form>' +
+      '<p class="small muted" style="margin-top:10px">The link is <b>never opened or fetched</b> — only its address text is analysed, so scanning is always safe.</p>' +
+      '<div class="scan-examples"><span>Try:</span>' +
+        '<button type="button" class="chip" data-scan-url-sample="https://dgwad.buzz/pgPoXMFQ/np-en?122664927389609388303&amp;53">⚠️ Random scam-style link</button>' +
+        '<button type="button" class="chip" data-scan-url-sample="https://esewa-verify-login.xyz/otp-confirm">🎣 Fake eSewa login</button>' +
+        '<button type="button" class="chip" data-scan-url-sample="https://www.google.com">✅ google.com</button>' +
+      '</div>' +
+    '</div>' +
+    '<div id="scanProgress"></div><div id="scanError"></div><div id="scanResult"></div>' +
+    '<div class="scan-box scan-vt"><h4>🌐 Mode B — VirusTotal (optional, off by default, leaves this device)</h4>' +
+      '<p class="small muted">Mode A above never sends anything. Mode B is separate: if you add your own free ' +
+      'VirusTotal key <b>and</b> tick consent on a report, Cyber Sentinel asks virustotal.com for real vendor verdicts. ' +
+      '<b>What leaves your device:</b> for a file, only its SHA-256 fingerprint (the file itself is never uploaded ' +
+      'by Cyber Sentinel); for a link, the URL text. Your key is sent only to virustotal.com as the API credential. ' +
+      'Get a free key: sign up at <a href="https://www.virustotal.com/gui/join-us" target="_blank" rel="noopener">virustotal.com</a> → profile → API key.</p>' +
+      '<p class="key-warn">⚠️ <b>Key warning:</b> the key is kept in localStorage for convenience — that is ' +
+      '<b>not secure credential storage</b>. Anyone with access to this device/browser (or an XSS bug) could read it. ' +
+      'Use only a free, limited key, tap <b>Remove key</b> on shared devices, and revoke it at VirusTotal if it may have leaked.</p>' +
+      '<div class="vt-keyrow"><input type="password" id="scanVtKey" placeholder="Paste your VirusTotal API key…" ' +
+        'aria-label="Your VirusTotal API key" autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="btn btn-ghost" id="scanVtSave">Save key</button>' +
+      '<button type="button" class="btn btn-ghost scan-remove-key" id="scanVtRemove">🗑 Remove key</button></div>' +
+      '<p class="small" id="scanVtStatus" role="status" aria-live="polite" style="margin-top:9px;color:var(--muted)"></p></div>' +
+    '<div id="scanHistory">' + scanHistoryHtml() + '</div>' +
+    '<div class="scan-box scan-help"><h4>🚨 If something looks suspicious — what to do</h4><ul>' +
+      '<li><b>Don\'t open/run it</b>, and never enter a password, PIN or OTP because a file or page asks.</li>' +
+      '<li>Delete the file/message. If you need it, download it again yourself from the official app/store/website.</li>' +
+      '<li>Already opened it? Turn on airplane mode, run a trusted antivirus scan, and change banking/email passwords from a clean device.</li>' +
+      '<li>Money moved or account taken? Call your bank/wallet immediately to freeze, save screenshots as evidence, and report to the ' +
+      '<a href="https://cyberbureau.nepalpolice.gov.np/report-cyber-crime/" target="_blank" rel="noopener">Nepal Police Cyber Bureau ↗</a>.</li>' +
+      '<li>Warn the person who sent it — their account may be hacked and sending it to everyone.</li></ul></div>' +
+    '</div></div></section>';
+}
+
+function scanShowReport(rep){
+  scanState.report = rep;
+  scanState.filter = rep.flagged ? "all" : "all";
+  scanState.section = "detection";
+  var box = document.getElementById("scanResult");
+  if(box){
+    box.innerHTML = scanReportHtml(rep);
+    scanWireReport();
+    box.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+  var hist = document.getElementById("scanHistory");
+  if(hist) hist.innerHTML = scanHistoryHtml();
+  Sfx.play(rep.verdict === "clean" ? "success" : rep.verdict === "suspicious" ? "ding" : "error");
+  try{
+    if(!localStorage.getItem("cybershield_scanner_xp_v1")){
+      localStorage.setItem("cybershield_scanner_xp_v1", "1");
+      unlock("scanner-first");
+      awardXp(20, "First file/link scan — checking before trusting is the shield habit.");
+    }
+  }catch(e){}
+  if(typeof Guardian !== "undefined" && Guardian.say){
+    Guardian.say(rep.verdict === "clean"
+      ? "Scan complete 🔍 No warning signs found. Still, only trust files and links from sources you chose yourself."
+      : rep.verdict === "suspicious"
+      ? "Scan complete ⚠️ Some checks flagged. Read the flagged rows before you open anything — that pause is your superpower."
+      : "Stop 🚨 Strong danger signs in that scan. Do not open it or enter any code. Delete it and follow the help steps.");
+  }
+}
+function scanWireReport(){
+  var rep = scanState.report;
+  if(!rep) return;
+  document.querySelectorAll("[data-scan-filter]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      scanState.filter = btn.getAttribute("data-scan-filter");
+      var box = document.getElementById("scanResult");
+      box.innerHTML = scanReportHtml(rep); scanWireReport();
+    });
+  });
+  document.querySelectorAll("[data-scan-section]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      scanState.section = btn.getAttribute("data-scan-section");
+      var box = document.getElementById("scanResult");
+      box.innerHTML = scanReportHtml(rep); scanWireReport();
+    });
+  });
+  var copyBtn = document.getElementById("scanCopy");
+  if(copyBtn) copyBtn.addEventListener("click", function(){
+    var text = scanReportText(rep);
+    function done(){ toast("Report copied", "Paste it anywhere to share the findings."); }
+    if(navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    else fallback();
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy failed", "Select the report text manually."); }
+      ta.remove();
+    }
+  });
+  var dlBtn = document.getElementById("scanDownload");
+  if(dlBtn) dlBtn.addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(rep, null, 2)], { type:"application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "cyber-sentinel-scan-" + (rep.kind === "file"
+      ? (rep.hashes.sha256 || "file").slice(0,12) : rep.host) + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+  var vtBtn = document.getElementById("scanVtLookup");
+  if(vtBtn) vtBtn.addEventListener("click", function(){
+    scanVtLookup(rep, document.getElementById("scanVtResult"), false);
+  });
+  var vtOpen = document.getElementById("scanVtOpen");
+  if(vtOpen) vtOpen.addEventListener("click", function(){
+    scanVtLookup(rep, document.getElementById("scanVtResult"), true);
+  });
+  var again = document.getElementById("scanAgain");
+  if(again) again.addEventListener("click", function(){
+    document.getElementById("scanResult").innerHTML = "";
+    scanState.report = null;
+    var drop = document.getElementById("scanDrop");
+    if(drop) drop.scrollIntoView({ behavior:"smooth", block:"center" });
+  });
+}
+function scanSetProgress(pct, label){
+  var box = document.getElementById("scanProgress");
+  if(!box) return;
+  if(pct === null){ box.innerHTML = ""; return; }
+  box.innerHTML = '<div class="scan-progress" role="status" aria-live="polite">' +
+    '<div class="sp-label"><span>' + esc(label) + '</span><b>' + pct + '%</b></div>' +
+    '<div class="sp-bar"><i style="width:' + pct + '%"></i></div></div>';
+}
+function scanSetError(msg){
+  var box = document.getElementById("scanError");
+  if(box) box.innerHTML = msg ? '<div class="scan-error" role="alert">' + esc(msg) + "</div>" : "";
+}
+async function scanRunFile(file){
+  if(scanState.busy || !file) return;
+  scanSetError("");
+  if(file.size > SCAN_MAX_BYTES){
+    scanSetError("“" + file.name + "” is " + scanFmtSize(file.size) +
+      " — over the free 10 MB on-device limit, so it was not scanned (nothing was uploaded). Premium allows larger file scanning (see Plans). " +
+      "For very large files, check the fingerprint on VirusTotal or scan with your antivirus.");
+    Sfx.play("error");
+    return;
+  }
+  scanState.busy = true;
+  document.getElementById("scanResult").innerHTML = "";
+  try{
+    var rep = await scanAnalyzeFile(file, scanSetProgress);
+    scanSaveHistory(rep);
+    scanSetProgress(null);
+    scanShowReport(rep);
+  }catch(err){
+    scanSetProgress(null);
+    scanSetError("Scan failed: " + (err.message || "could not read that file") +
+      ". Try again, or check it with your antivirus.");
+  }
+  scanState.busy = false;
+}
+function scanRunUrl(raw){
+  scanSetError("");
+  var rep = scanAnalyzeUrl(raw);
+  if(!rep){
+    scanSetError("That doesn't look like a valid link. Paste the full address, e.g. https://example.com/page");
+    Sfx.play("error");
+    return;
+  }
+  scanSaveHistory(rep);
+  scanShowReport(rep);
+}
+function initScanner(){
+  document.querySelectorAll("[data-scan-mode]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      scanState.mode = btn.getAttribute("data-scan-mode");
+      document.querySelectorAll("[data-scan-mode]").forEach(function(b){
+        var on = b === btn;
+        b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.getElementById("scanFilePane").hidden = scanState.mode !== "file";
+      document.getElementById("scanUrlPane").hidden = scanState.mode !== "url";
+      if(scanState.mode === "url"){
+        var input = document.getElementById("scanUrlInput");
+        if(input) input.focus();
+      }
+    });
+  });
+  var drop = document.getElementById("scanDrop"), input = document.getElementById("scanFileInput");
+  if(drop && input){
+    drop.addEventListener("click", function(){ input.click(); });
+    drop.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); } });
+    input.addEventListener("change", function(){
+      if(input.files && input.files[0]) scanRunFile(input.files[0]);
+      input.value = "";
+    });
+    ["dragenter","dragover"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("drag"); }); });
+    ["dragleave","drop"].forEach(function(ev){
+      drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
+    drop.addEventListener("drop", function(e){
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) scanRunFile(f);
+    });
+  }
+  document.querySelectorAll("[data-scan-sample]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var kind = btn.getAttribute("data-scan-sample"), file;
+      if(kind === "clean")
+        file = new File(["Hello from Cyber Sentinel!\nThis is a plain, safe text file.\n" +
+          "No macros, no scripts, no hidden programs — just words.\n"], "hello.txt", { type:"text/plain" });
+      else if(kind === "eicar")
+        file = new File(["X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"],
+          "eicar-test.txt", { type:"text/plain" });
+      else {
+        var fake = new Uint8Array(4096);
+        fake[0] = 0x4d; fake[1] = 0x5a; fake[0x3c] = 0x80;
+        fake[0x80] = 0x50; fake[0x81] = 0x45;
+        var note = "powershell -enc " + "QQ".repeat(60) + " http://185.220.10.4/payload";
+        for(var i = 0; i < note.length; i++) fake[512+i] = note.charCodeAt(i);
+        file = new File([fake], "invoice.pdf.exe", { type:"application/octet-stream" });
+      }
+      scanRunFile(file);
+    });
+  });
+  var form = document.getElementById("scanUrlForm");
+  if(form) form.addEventListener("submit", function(e){
+    e.preventDefault();
+    scanRunUrl(document.getElementById("scanUrlInput").value);
+  });
+  document.querySelectorAll("[data-scan-url-sample]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var url = btn.getAttribute("data-scan-url-sample");
+      document.getElementById("scanUrlInput").value = url;
+      scanRunUrl(url);
+    });
+  });
+  var keyInput = document.getElementById("scanVtKey"), status = document.getElementById("scanVtStatus");
+  function refreshKeyStatus(){
+    if(status) status.textContent = scanVtKey()
+      ? "✅ A VirusTotal key is saved in this browser (localStorage — not secure storage). Mode B still needs your consent tick on each report before anything is sent."
+      : "No key saved — on-device checks work fully without one.";
+  }
+  refreshKeyStatus();
+  var saveBtn = document.getElementById("scanVtSave");
+  if(saveBtn) saveBtn.addEventListener("click", function(){
+    var v = keyInput.value.trim();
+    if(v.length < 20){ status.textContent = "⚠️ That key looks too short — paste the full API key from VirusTotal."; return; }
+    try{ localStorage.setItem(VT_KEY_STORE, v); }catch(e){}
+    keyInput.value = ""; refreshKeyStatus(); toast("VirusTotal key saved", "Stored only in this browser.");
+  });
+  var removeBtn = document.getElementById("scanVtRemove");
+  if(removeBtn) removeBtn.addEventListener("click", function(){
+    try{ localStorage.removeItem(VT_KEY_STORE); }catch(e){}
+    keyInput.value = ""; refreshKeyStatus(); toast("VirusTotal key removed", "On-device scanning still works.");
+  });
+  if(scanState.report){
+    document.getElementById("scanResult").innerHTML = scanReportHtml(scanState.report);
+    scanWireReport();
+  }
+}
+
 function viewSimulations(){
   var tabs = [["attack","⚔️ Scam Attack"],["phishing","🎣 Phishing Simulator"],["scam","🕵️ Scam Simulator"],
               ["assessment","🛡️ Safety Assessment"],["password","🔐 Password Checker"],["daily","🔥 Daily Challenge"]];
@@ -4662,11 +6098,12 @@ function planCard(badge, gold, title, price, alt, items, cta, note, enquiry){
 function viewPlans(){
   var free = ["All core lessons — every topic, no locked basics",
     "Quiz Center, simulators &amp; the live Scam Attack",
+    "File &amp; Link Scanner — private on-device scan, files up to 10 MB",
     "Cyber Guardian companion + voice assistant",
     "Personal dashboard, XP, badges &amp; daily challenge",
     "Emergency guides — always free, for everyone"];
   var premium = ["Professional track: advanced lessons (SOC basics, incident response, network security, ethical-hacking awareness, malware, cloud, forensics &amp; careers)",
-    "Larger file scanning when the File &amp; Link Scanner returns",
+    "Larger file scanning in the File &amp; Link Scanner (free up to 10 MB)",
     "Pro decision scenarios — harder, job-style cases",
     "Certificate of completion for the professional track",
     "Priority support from the owner"];
