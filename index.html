@@ -1547,6 +1547,53 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
 .foot-qr{width:122px;background:#fff;padding:8px;border-radius:12px;margin-top:12px}
 .foot-qr img{width:100%;display:block;border-radius:6px}
 .foot-qr figcaption{color:#0b1226;font-weight:700;font-size:11.5px;text-align:center;padding-top:6px;line-height:1.35}
+
+/* ============ Premium / Pro track / Certificate ============ */
+.pro-chip{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(92deg,rgba(251,191,36,.22),rgba(245,158,11,.12));
+  border:1px solid rgba(251,191,36,.65);border-radius:999px;padding:6px 13px;font-family:"JetBrains Mono",monospace;
+  font-size:12.5px;font-weight:800;color:#fcd34d;text-decoration:none;white-space:nowrap}
+.pro-chip[hidden]{display:none}
+@media(max-width:640px){.pro-chip{padding:6px 9px;font-size:11.5px}}
+.unlock-card{border-color:rgba(251,191,36,.5);background:linear-gradient(120deg,rgba(251,191,36,.10),#071326 60%)}
+.unlock-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.unlock-row input{flex:1 1 240px;min-height:52px;border-radius:13px;border:1px solid var(--line);
+  background:rgba(5,10,28,.8);padding:12px 16px;font-size:16px;letter-spacing:.06em;text-transform:uppercase;min-width:0;color:var(--ink)}
+.unlock-row input:focus{outline:none;border-color:var(--amber)}
+.unlock-status{margin-top:12px;font-size:14.5px;min-height:22px}
+.pro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+@media(min-width:1061px){body.has-premium .nav-in{max-width:1340px;gap:12px}body.has-premium .nav-links a{padding:10px 8px}body.has-premium .voice-nav-label{display:none}}
+@media(max-width:640px){body.has-premium .xp-chip{display:none}body.has-premium .nav-in{gap:9px;padding:10px 14px}body.has-premium .brand{font-size:16px;gap:7px}body.has-premium .brand small{display:none}}
+@media(max-width:980px){.pro-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.pro-grid{grid-template-columns:1fr}}
+.pro-card{display:flex;flex-direction:column}
+.pro-card.locked{opacity:.92}
+.pro-card .pro-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pro-card .btn{margin-top:auto;width:100%}
+.pro-lock{font-size:13px;color:#fcd34d;font-weight:700;margin:8px 0 14px}
+.pro-done-tag{color:var(--green);font-weight:800;font-size:13px;margin:8px 0 14px}
+.pro-detail{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+.pro-detail ul{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:14.5px}
+.pro-detail li{margin-bottom:8px}
+.pro-detail h4{font-size:15px;margin:14px 0 8px}
+.scen-card{margin-bottom:20px}
+.batch-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%;text-align:left;
+  background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px 16px;margin-top:10px;color:var(--ink)}
+.batch-row:hover{border-color:var(--cyan)}
+.batch-row .b-name{font-weight:700;overflow-wrap:anywhere}
+.cert-shell{max-width:1020px;margin:0 auto}
+.cert-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:18px 0}
+.cert-preview{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a1428}
+.cert-preview canvas{display:block;width:100%;height:auto}
+.cert-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cert-controls .btn{flex:1 1 200px}
+.cert-name-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.cert-name-row>div{flex:1 1 260px}
+@media print{
+  body.on-certificate nav,body.on-certificate footer,body.on-certificate #guardianRoot,
+  body.on-certificate .page-head,body.on-certificate .cert-controls,body.on-certificate .cert-hide-print{display:none!important}
+  body.on-certificate .cert-preview{border:none;border-radius:0}
+  body.on-certificate{background:#fff}
+}
 </style>
 </head>
 <body>
@@ -1767,6 +1814,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
       <span class="voice-nav-label">Voice</span>
     </button>
+    <a class="pro-chip" href="#/pro" id="premiumBadge" title="Premium active — open the Pro track" hidden>👑 PRO</a>
     <a class="xp-chip" href="#/dashboard" id="xpChip" title="Your XP — open dashboard">⚡ 0 XP</a>
     <a class="help-cta" href="#/safety">Get Help</a>
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
@@ -1788,6 +1836,7 @@ footer{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bot
       <a href="#/learn">Learn Center</a><a href="#/threats">Threat Library</a>
       <a href="#/simulations">Simulations</a><a href="#/scanner">File &amp; Link Scanner</a><a href="#/quiz">Quiz Center</a>
       <a href="#/dashboard">My Dashboard</a><a href="#/plans">Plans &amp; Business Model</a>
+      <a href="#/pro">👑 Pro Track (Premium)</a><a href="#/certificate">🎓 Certificate</a>
     </div>
     <div>
       <b>Need help now?</b>
@@ -2198,7 +2247,7 @@ var STORE_KEY = "cybershield_v1";
 var profile = loadProfile();
 function defaultProfile(){
   return { name:"", xp:0, completed:[], quizHistory:[], assessment:null,
-           achievements:[], streak:0, lastDaily:"", checklist:[], simBest:{}, attack:null, kc:{} };
+           achievements:[], streak:0, lastDaily:"", checklist:[], simBest:{}, attack:null, kc:{}, proDone:[], proKc:{}, proScen:{} };
 }
 function loadProfile(){
   try{
@@ -2208,6 +2257,9 @@ function loadProfile(){
     for(var k in d) if(p[k]===undefined) p[k]=d[k];
     if(!p.kc || typeof p.kc!=="object") p.kc={};
     if(!p.simBest || typeof p.simBest!=="object") p.simBest={};
+    if(!Array.isArray(p.proDone)) p.proDone=[];
+    if(!p.proKc || typeof p.proKc!=="object") p.proKc={};
+    if(!p.proScen || typeof p.proScen!=="object") p.proScen={};
     return p;
   }catch(e){ return defaultProfile(); }
 }
@@ -3166,13 +3218,623 @@ var FAQS = [
 ["Can schools or families use Cyber Sentinel?","Yes. Lessons use simple English with Nepal-relevant examples, and the simulators and quizzes work well for classroom or family practice. Progress is per-device, so each learner can use their own phone or browser profile."]
 ];
 
+/* ---------- Premium unlock + Pro track + Certificate ----------
+   Honest limit: this is a static site with no server, so Premium gating
+   is client-side only. The unlock code is checked against its SHA-256
+   hash (the code itself is never written in this file or shown on the
+   site) and the Premium state lives in this browser's localStorage.
+   A determined user can bypass client-side gating by editing local
+   storage — real enforcement needs a backend with accounts. The owner
+   gives the code to a buyer after confirming their QR payment. */
+var PREMIUM_STORE = "cybershield_premium_v1";
+var PREMIUM_CODE_HASH = "c29d391788d853d2003ba0b6b0320ae132caedf93e9c4c47ef6ac8e05201e8f9";
+function premiumRecord(){
+  try{ return JSON.parse(localStorage.getItem(PREMIUM_STORE) || "null"); }catch(e){ return null; }
+}
+function isPremium(){ var r = premiumRecord(); return !!(r && r.active); }
+function setPremium(on){
+  try{
+    if(on) localStorage.setItem(PREMIUM_STORE, JSON.stringify({ active:true, since:new Date().toISOString() }));
+    else localStorage.removeItem(PREMIUM_STORE);
+  }catch(e){}
+  paintPremiumBadge();
+}
+function paintPremiumBadge(){
+  var b = document.getElementById("premiumBadge");
+  if(b) b.hidden = !isPremium();
+  document.body.classList.toggle("has-premium", isPremium());
+}
+/* Compact SHA-256 (FIPS 180-4) so the code check also works from a
+   local file / non-secure context where crypto.subtle is unavailable. */
+function sha256Hex(ascii){
+  function rr(v,a){ return (v>>>a) | (v<<(32-a)); }
+  var maxWord = Math.pow(2,32), result = "", words = [], bitLen = ascii.length*8;
+  var hash = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for(var candidate = 2; primeCounter < 64; candidate++){
+    if(!isComposite[candidate]){
+      for(var i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate,.5)*maxWord)|0;
+      k[primeCounter++] = (Math.pow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii += "\x80";
+  while(ascii.length % 64 - 56) ascii += "\x00";
+  for(var i2 = 0; i2 < ascii.length; i2++){
+    var j = ascii.charCodeAt(i2);
+    if(j >> 8) return ""; /* ASCII only — unlock codes are ASCII */
+    words[i2>>2] |= j << ((3 - i2)%4)*8;
+  }
+  words[words.length] = (bitLen/maxWord)|0;
+  words[words.length] = bitLen;
+  for(var block = 0; block < words.length;){
+    var w = words.slice(block, block += 16), oldHash = hash;
+    hash = hash.slice(0,8);
+    for(var t = 0; t < 64; t++){
+      var w15 = w[t-15], w2 = w[t-2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rr(e,6) ^ rr(e,11) ^ rr(e,25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[t]
+        + (w[t] = (t < 16) ? w[t] : (
+            w[t-16]
+            + (rr(w15,7) ^ rr(w15,18) ^ (w15>>>3))
+            + w[t-7]
+            + (rr(w2,17) ^ rr(w2,19) ^ (w2>>>10))
+          )|0);
+      var temp2 = (rr(a,2) ^ rr(a,13) ^ rr(a,22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2)|0].concat(hash);
+      hash[4] = (hash[4] + temp1)|0;
+    }
+    for(var t2 = 0; t2 < 8; t2++) hash[t2] = (hash[t2] + oldHash[t2])|0;
+  }
+  for(var t3 = 0; t3 < 8; t3++){
+    for(var b2 = 3; b2 + 1; b2--){
+      var byte = (hash[t3] >> (b2*8)) & 255;
+      result += ((byte < 16) ? "0" : "") + byte.toString(16);
+    }
+  }
+  return result;
+}
+function unlockCardHtml(){
+  if(isPremium()){
+    var rec = premiumRecord();
+    var since = rec && rec.since ? new Date(rec.since).toLocaleDateString() : "";
+    return '<span class="kicker" style="color:var(--amber)">👑 Premium active</span>' +
+      '<h2 style="margin:8px 0 10px">Your Premium is unlocked on this device</h2>' +
+      '<p class="pay-copy">Active' + (since ? ' since ' + esc(since) : '') + ' · Pro track, 200 MB + batch scanner, pro scenarios and gold certificate are open. ' +
+      'Premium is stored only in this browser — use your unlock code again on a new device or after clearing browser data.</p>' +
+      '<div class="contact-row" style="margin-top:18px">' +
+      '<a class="btn btn-primary" href="#/pro">👑 Open Pro Track</a>' +
+      '<a class="btn btn-ghost" href="#/scanner">🔍 Scanner (200 MB)</a>' +
+      '<a class="btn btn-ghost" href="#/certificate">🎓 Gold certificate</a></div>' +
+      '<p style="margin-top:18px"><button type="button" class="btn btn-ghost" id="premiumDeactivate" ' +
+      'style="border-color:rgba(251,113,133,.5);color:var(--red)">Deactivate Premium on this device</button> ' +
+      '<span id="premiumDeactivateNote" class="small muted"></span></p>';
+  }
+  return '<span class="kicker" style="color:var(--amber)">Already paid?</span>' +
+    '<h2 style="margin:8px 0 10px">Enter your Premium unlock code</h2>' +
+    '<p class="pay-copy">Pay by the Nabil Bank QR above and send your screenshot to ' +
+    '<a href="mailto:dealerdeath092@gmail.com">dealerdeath092@gmail.com</a> or ' +
+    '<a href="tel:+9779714546709">9714546709</a> — the owner replies with your unlock code. ' +
+    'Enter it here to open the Pro track, 200 MB + batch scanner, pro scenarios and the gold certificate on this device.</p>' +
+    '<form class="unlock-row" id="unlockForm">' +
+    '<input type="text" id="unlockCode" placeholder="UNLOCK CODE" autocomplete="off" spellcheck="false" ' +
+    'maxlength="40" aria-label="Premium unlock code">' +
+    '<button type="submit" class="btn btn-primary">👑 Unlock Premium</button></form>' +
+    '<p class="unlock-status" id="unlockStatus" role="status" aria-live="polite"></p>' +
+    '<p class="pay-safe">No code yet? <a href="#/pro">Preview the Pro track</a> — lesson titles are visible, content opens with Premium.</p>';
+}
+function initUnlock(){
+  var card = document.getElementById("unlockCard");
+  if(!card) return;
+  var form = document.getElementById("unlockForm");
+  if(form) form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = document.getElementById("unlockCode");
+    var status = document.getElementById("unlockStatus");
+    var code = (input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+    if(!code){ status.innerHTML = "⚠️ Paste the unlock code the owner sent you."; input.focus(); return; }
+    if(sha256Hex(code) === PREMIUM_CODE_HASH){
+      setPremium(true);
+      toast("👑 Premium unlocked", "Pro track, 200 MB + batch scanner and gold certificate are open.");
+      if(typeof Sfx !== "undefined") Sfx.play("badge");
+      render();
+    } else {
+      status.innerHTML = "❌ That code is not correct. Check it letter by letter — or contact the owner at " +
+        '<a href="mailto:dealerdeath092@gmail.com">dealerdeath092@gmail.com</a> / 9714546709 with your payment screenshot.';
+      if(typeof Sfx !== "undefined") Sfx.play("error");
+      input.select();
+    }
+  });
+  var deact = document.getElementById("premiumDeactivate");
+  if(deact) deact.addEventListener("click", function(){
+    var note = document.getElementById("premiumDeactivateNote");
+    if(deact.dataset.armed){
+      setPremium(false);
+      toast("Premium deactivated", "Removed from this device. Your code can unlock it again anytime.");
+      render();
+    } else {
+      deact.dataset.armed = "1";
+      deact.textContent = "Tap again to confirm deactivation";
+      if(note) note.textContent = "Progress and XP stay — only Premium access is removed here.";
+      setTimeout(function(){ deact.dataset.armed = ""; deact.textContent = "Deactivate Premium on this device"; }, 4000);
+    }
+  });
+}
+
+/* ---------- Pro track content (Premium) ---------- */
+/* [id, icon, title, minutes, summary, key points(|), check Q, options(|), answer, why] */
+var PRO_LESSONS = [
+["soc","🖥️","SOC Basics: How Security Teams Watch",10,
+ "A Security Operations Center is the team that watches alerts around the clock and decides what is noise and what is an attack.",
+ "SIEM collects logs from computers, servers and firewalls into one searchable place|Analysts triage alerts by severity: true positive, false positive, or needs escalation|Tier 1 watches and triages, Tier 2 investigates, Tier 3 hunts and improves detection|Good tickets record what happened, evidence, and actions taken — memory is not evidence|Metrics like MTTD/MTTR measure how fast threats are found and contained",
+ "An alert fires for 50 failed logins then one success on an admin account at 3 a.m. Best first action?",
+ "Close it as noise|Treat as possible brute-force success: verify with the user, check the session, escalate|Wait until morning|Delete the logs",1,
+ "Failed-then-success on a privileged account is a classic compromise pattern — verify and escalate immediately."],
+["ir","🚨","Incident Response Playbook",10,
+ "When something goes wrong, a calm sequence beats panic: prepare, detect, contain, eradicate, recover, learn.",
+ "Contain first: isolate the device/account before investigating deeply|Preserve evidence: screenshots, logs, timestamps, hashes — do not wipe first|Eradicate the cause (malware, stolen credential, open hole), then recover from clean backups|Communicate early: who is affected, what is known, what happens next|Every incident ends with lessons learned and one concrete improvement",
+ "A staff laptop is encrypting files right now (ransomware). First move?",
+ "Pay the ransom quickly|Disconnect it from the network and call for help|Restart it repeatedly|Keep working and hope",1,
+ "Isolation stops spread to shared drives. Then preserve evidence and start the playbook."],
+["network","🌐","Network Security Essentials",10,
+ "Networks are where attacks travel. Segmentation, firewalls and monitoring decide how far an attacker can go.",
+ "Firewalls filter traffic by rules; default-deny is safer than default-allow|Segmentation splits the network so one hacked PC cannot reach servers or backups|VPNs encrypt remote access; public Wi-Fi without one exposes traffic|DNS filtering blocks known malicious domains before connections start|Unusual outbound traffic to rare countries/IPs is a top detection signal",
+ "Why segment guest Wi-Fi away from office computers?",
+ "Faster internet|So a guest device cannot reach internal systems|Cheaper routers|Better signal",1,
+ "Segmentation limits blast radius — a compromised guest device stays trapped in its zone."],
+["ethhack","🎯","Ethical Hacking Basics (Legal & Safe)",10,
+ "Ethical hacking means testing security with written permission, a defined scope, and a report — never curiosity on other people's systems.",
+ "No permission = crime, even with good intentions; get scope in writing first|Recon → scanning → exploitation → reporting is the standard flow|Test only in labs you own (virtual machines, practice platforms) or authorised targets|Findings are reported with impact and fix steps, not bragged about publicly|Bug bounty programs are the legal way to test real companies",
+ "You find a login bypass on a local shop website. Legal, ethical next step?",
+ "Use it to look around|Tell friends and post it|Report it privately to the owner with steps to reproduce|Sell the information",2,
+ "Private, responsible disclosure with reproduction steps is the ethical path."],
+["malware","🦠","Malware Analysis Fundamentals",10,
+ "Analysts study suspicious files safely: fingerprints, strings, behaviour in a sandbox — never by opening them on a real machine.",
+ "Hash first (SHA-256): search the fingerprint before running anything|Static analysis reads strings, imports and structure without executing|Dynamic analysis runs the sample in an isolated virtual machine and watches behaviour|Indicators (domains, IPs, file names) are shared so others can block them|Packing/encryption hides code — high entropy is a clue, not proof",
+ "Safest first step with a suspicious attachment?",
+ "Open it to see|Compute its hash and check reputation / scan it on-device|Forward to colleagues|Rename and run it",1,
+ "Fingerprint and reputation checks give answers without executing the risk."],
+["bec","✉️","Business Email Compromise (BEC)",9,
+ "BEC is fraud by impersonated email: fake CEO, fake supplier, changed bank details. It steals more money than most malware.",
+ "Attackers study real invoices and writing style, then change only the bank account|Urgency + secrecy + payment change is the BEC signature|Verify bank-detail changes by calling a known number — never the one in the email|DMARC/SPF/DKIM help, but process (dual approval) stops the money|Mailbox rules that auto-forward/delete mail are a sign of a compromised account",
+ "Supplier emails: 'Our bank account changed, pay this invoice to the new account today.' Correct response?",
+ "Pay quickly to keep supply|Call the supplier on the previously known number to verify|Reply asking if it is real|Pay half now",1,
+ "Replying goes to the attacker. Out-of-band verification on a known number defeats BEC."],
+["cloud","☁️","Cloud Security Basics",10,
+ "Cloud breaches are usually misconfiguration, not magic hacking: public storage, weak keys, over-powerful accounts.",
+ "Shared responsibility: the provider secures the cloud, you secure what you put in it|Least privilege: every account/key gets only the access it truly needs|Public storage buckets and open databases leak data silently|Turn on MFA for cloud consoles; leaked access keys are scanned for within minutes|Enable logging (who did what) before you need it in an incident",
+ "A developer commits a cloud access key to a public code repo. What happens?",
+ "Nothing, keys are safe|Bots find and abuse it within minutes — revoke and rotate immediately|It expires in a year|Only the owner can use it",1,
+ "Automated scanners harvest leaked keys fast. Revoke first, then investigate usage."],
+["web","🕸️","Web Security: OWASP Top Risks",10,
+ "Most website attacks use a short list of classic flaws. Knowing them is the start of building and testing safely.",
+ "Broken access control: users reaching data/actions that are not theirs|Injection: untrusted input becomes SQL/commands — use parameterised queries|XSS: attacker script runs in victims' browsers — escape output|Security misconfiguration: default passwords, debug pages, verbose errors|Keep components updated; old plugins are open doors",
+ "A search box that builds SQL by gluing user text into the query is vulnerable to…",
+ "XSS|SQL injection|Phishing|Ransomware",1,
+ "Unsanitised input inside a query is textbook SQL injection; parameterised queries fix it."],
+["osint","🔎","OSINT: Open-Source Intelligence",9,
+ "OSINT is learning from public information — used by defenders to see their exposure, and by attackers to plan scams.",
+ "Your public posts reveal workplace, family, travel and routines|Attackers combine small facts into convincing impersonation|Check what your email/username exposes across sites (your own accounts only)|Reduce exposure: private profiles, fewer location posts, separate emails|Verify people by channels you already trust, not profile details anyone can copy",
+ "A caller knows your name, school and mother's name and asks for an OTP. Why is that not proof?",
+ "They guessed|Those facts are often public OSINT — knowledge is not identity|OTP is public too|Callers are always real",1,
+ "Public facts are easy to gather. Never treat them as authentication — and never share OTP."],
+["forensics","🧬","Digital Forensics Basics",10,
+ "Forensics preserves evidence so it stands up later: image first, analyse copies, document every step.",
+ "Never work on the original — make a forensic image and verify its hash|Chain of custody records who held evidence and when|Timestamps, logs and metadata tell the story; protect them from change|Volatile data (RAM, live connections) disappears at shutdown — capture order matters|Screenshots with URLs and times are the everyday version for scam reports",
+ "Why hash a forensic image?",
+ "To compress it|To prove the copy is unchanged since capture|To encrypt it|To rename it",1,
+ "Matching hashes prove integrity — the evidence was not altered."],
+["grc","📋","GRC: Governance, Risk & Compliance",9,
+ "Security is also management: policies, risk decisions, and proving controls work — the language leadership and auditors speak.",
+ "Risk = likelihood × impact; treat, transfer, tolerate or terminate it|Policies say what must happen; procedures say how; evidence proves it did|Frameworks (ISO 27001, NIST) organise controls so nothing big is forgotten|Access reviews, backups and patching are controls auditors test first|Nepal context: data protection expectations and Cyber Bureau reporting are part of compliance",
+ "A risk is very likely and very damaging. Best treatment?",
+ "Tolerate it silently|Treat it: apply controls to reduce likelihood/impact|Ignore until audit|Blame users",1,
+ "High likelihood + high impact demands active treatment, not tolerance."],
+["career","🧭","Cybersecurity Career Roadmap",9,
+ "A realistic path from learner to professional: foundations, hands-on labs, certifications, portfolio, community.",
+ "Foundations first: networking, operating systems, how the web works|Practise legally: home labs, CTFs, practice platforms — document what you learn|Entry roles: IT support, SOC Tier 1, junior analyst; certs help but skills decide|Build proof: write-ups, projects, GitHub, teaching others (like Cyber Sentinel)|Soft skills matter: clear reports, calm incidents, honest communication",
+ "Best first portfolio project for a beginner?",
+ "Claiming to hack companies|A documented home lab + write-ups of what you tested and learned|Buying followers|Copying certificates",1,
+ "Documented, legal, hands-on work proves skill better than claims."]
+];
+/* [id, title, situation, options(|), bestIndex, feedback(|)] */
+var PRO_SCENARIOS = [
+["bec-wire","The Changed Bank Account",
+ "You handle payments. A long-time supplier emails from a look-alike domain: bank account changed, invoice due today, 'please confirm once paid'. Your manager is travelling.",
+ "Pay now to avoid late fees|Reply to the email asking for proof|Call the supplier on the number from previous invoices and hold payment until verified|Pay half as a compromise",2,
+ "Late-fee pressure is the weapon. Paying completes the fraud.|The reply goes to the attacker, who will happily 'prove' it.|Out-of-band verification on a known number is exactly how BEC is defeated. Hold the payment.|Half a fraud is still a fraud — verification first, always."],
+["soc-alert","3 A.M. Admin Login",
+ "SOC alert: 60 failed logins on an admin account, then a success from a foreign IP. The admin is asleep in Kathmandu. The session is still active.",
+ "Close as false positive|Disable/revoke the session, force password reset + MFA check, escalate and preserve logs|Email the admin and wait|Watch it for a few days",1,
+ "Failed-then-success is a compromise pattern, not noise.|Contain the session first, then investigate with preserved evidence.|Waiting gives the attacker the whole night.|Watching an active compromise is how breaches grow."],
+["ransom-note","Ransomware on the Billing PC",
+ "A shop's billing computer shows a ransom note; files are encrypted. Backups exist on a drive that is currently plugged in. Customers are waiting.",
+ "Pay the ransom immediately|Unplug the backup drive and network cable, photograph the note, call for help, restore from clean backup|Plug the backup into another PC to check|Delete everything and reinstall without checking backups",1,
+ "Payment rarely restores files and funds criminals.|Protect the backup first, isolate, preserve evidence, then recover clean.|That can encrypt or infect the backup too — isolate first.|Destroying evidence and possibly your only recovery path helps no one."],
+["ceo-gift","The CEO's Secret Request",
+ "A message from 'the CEO' on a new number: buy gift cards for a surprise staff reward, keep it secret, send the codes. The CEO is in a meeting.",
+ "Buy the cards — the CEO asked|Ask for the codes' purpose by replying|Verify through the CEO's known number/assistant before any purchase|Buy one card to test",2,
+ "Secrecy + gift cards + new number is a textbook impersonation scam.|Replies reach the impersonator, who will invent a purpose.|Independent verification on a known channel stops this every time.|A 'test' card is still money sent to a scammer."]
+];
+function proDoneCount(){ return (profile.proDone || []).length; }
+function viewPro(){
+  var prem = isPremium(), done = proDoneCount();
+  var cards = PRO_LESSONS.map(function(l, i){
+    var isDone = (profile.proDone || []).indexOf(l[0]) !== -1;
+    var kcDone = !!(profile.proKc && profile.proKc[l[0]]);
+    return '<article class="card pro-card reveal' + (prem ? '' : ' locked') + '" style="transition-delay:' + (i%3*0.06) + 's">' +
+      '<div class="icon"><span style="font-size:24px">' + l[1] + '</span></div>' +
+      '<h3>' + (i+1) + '. ' + esc(l[2]) + '</h3><p>' + esc(l[4]) + '</p>' +
+      '<div class="pro-meta"><span class="tag">⏱ ' + l[3] + ' min</span>' +
+      '<span class="tag">⚡ +30 XP' + (kcDone ? ' · check ✓' : ' · +10 check') + '</span></div>' +
+      (prem
+        ? (isDone ? '<p class="pro-done-tag">✓ Completed</p>' : '')
+        : '<p class="pro-lock">🔒 Premium lesson</p>') +
+      (prem
+        ? '<button type="button" class="btn ' + (isDone ? 'btn-ghost' : 'btn-primary') + '" data-pro-open="' + l[0] + '" aria-expanded="false">' +
+          (isDone ? 'Review lesson' : 'Open lesson') + '</button><div class="pro-detail" id="proDetail-' + l[0] + '" hidden></div>'
+        : '<a class="btn btn-primary" href="#/plans">👑 Unlock with Premium</a>') +
+      '</article>';
+  }).join("");
+  var scen = PRO_SCENARIOS.map(function(sc, i){
+    var solved = !!(profile.proScen && profile.proScen[sc[0]]);
+    if(!prem)
+      return '<article class="card scen-card reveal"><h3>🔒 ' + esc(sc[1]) + '</h3>' +
+        '<p style="margin:8px 0 14px">A job-style decision case. Premium members decide, get expert feedback and earn +15 XP.</p>' +
+        '<a class="btn btn-ghost" href="#/plans">👑 Unlock scenario</a></article>';
+    return '<article class="card scen-card reveal"><h3>' + (solved ? '✓ ' : '') + esc(sc[1]) + '</h3>' +
+      '<p style="margin:8px 0 14px">' + esc(sc[2]) + '</p><div data-scen="' + sc[0] + '">' +
+      sc[3].split("|").map(function(o, oi){
+        return '<button type="button" class="opt-btn" data-scen-opt="' + oi + '">' + esc(o) + '</button>';
+      }).join("") + '</div><div class="feedback" id="scenFb-' + sc[0] + '" aria-live="polite"><b></b><p></p></div></article>';
+  }).join("");
+  return '<div class="wrap page-head"><span class="kicker">👑 Pro Track' + (prem ? ' · Premium active' : ' · Premium') + '</span>' +
+    '<h1>Professional cybersecurity, <span class="grad">step by step.</span></h1>' +
+    '<p>12 professional lessons and job-style decision scenarios — SOC, incident response, ethical hacking basics, forensics and careers. ' +
+    (prem ? 'Completed: <b style="color:var(--ink)">' + done + ' / 12</b> lessons.'
+          : 'Preview every topic below; lesson content, checks and XP open with Premium.') + '</p>' +
+    (prem ? '<div class="bar" style="max-width:520px;margin-top:16px"><i style="width:' + Math.round(done/12*100) + '%"></i></div>'
+          : '<div class="cta-row" style="animation:none"><a class="btn btn-primary" href="#/plans">👑 Get Premium — Rs 199/month</a>' +
+            '<a class="btn btn-ghost" href="#/learn">Keep learning free</a></div>') +
+    '</div>' +
+    '<section style="padding-top:32px"><div class="wrap"><div class="pro-grid">' + cards + '</div></div></section>' +
+    '<section class="alt"><div class="wrap">' +
+    secHead("Pro decision scenarios","Decide like a professional","Real workplace pressure, real consequences — pick an action and read the expert debrief. Best decision: +15 XP, once per scenario.") +
+    scen + '</div></section>' +
+    '<section><div class="wrap"><div class="cta-band reveal">' +
+    (prem
+      ? '<h2>' + (done === 12 ? '🎓 Pro track complete — claim your gold certificate' : 'Finish all 12 for the professional-track gold certificate') + '</h2>' +
+        '<p>Your certificate shows lessons, XP and quiz best from this device.</p>' +
+        '<div class="cta-row" style="justify-content:center;animation:none"><a class="btn btn-primary" href="#/certificate">🎓 My certificate</a>' +
+        '<a class="btn btn-ghost" href="#/scanner">🔍 Scanner — 200 MB + batch</a></div>'
+      : '<h2>Unlock the full Pro track</h2><p>Pay by the Nabil Bank QR on Plans, send your screenshot, enter the unlock code the owner sends you. ' +
+        'Premium also raises the scanner to 200 MB with batch scan and opens the gold certificate.</p>' +
+        '<div class="cta-row" style="justify-content:center;animation:none"><a class="btn btn-primary" href="#/plans">👑 Plans &amp; QR payment</a></div>') +
+    '</div></div></section>';
+}
+function initPro(){
+  if(!isPremium()) return;
+  document.querySelectorAll("[data-pro-open]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-pro-open");
+      var box = document.getElementById("proDetail-" + id);
+      var open = box.hidden;
+      document.querySelectorAll(".pro-detail").forEach(function(d){ d.hidden = true; });
+      document.querySelectorAll("[data-pro-open]").forEach(function(b){ b.setAttribute("aria-expanded","false"); });
+      if(!open) return;
+      var l = PRO_LESSONS.filter(function(x){ return x[0] === id; })[0];
+      var isDone = (profile.proDone || []).indexOf(id) !== -1;
+      var kcDone = !!(profile.proKc && profile.proKc[id]);
+      box.innerHTML = '<h4>Key points</h4><ul>' +
+        l[5].split("|").map(function(pt){ return '<li>' + esc(pt) + '</li>'; }).join("") + '</ul>' +
+        '<h4>🧠 Knowledge check' + (kcDone ? ' ✓ (+10 XP earned)' : ' (+10 XP)') + '</h4>' +
+        '<p style="color:var(--ink);font-weight:600;margin-bottom:10px">' + esc(l[6]) + '</p>' +
+        l[7].split("|").map(function(o, oi){
+          return '<button type="button" class="opt-btn' + (kcDone && oi === l[8] ? ' right' : '') + '" data-pro-kc="' + oi + '"' +
+            (kcDone ? ' disabled' : '') + '>' + esc(o) + '</button>';
+        }).join("") +
+        '<div class="feedback" id="proKcFb-' + id + '" aria-live="polite"><b></b><p></p></div>' +
+        (isDone ? '<p class="pro-done-tag" style="margin-top:14px">✓ Lesson completed (+30 XP earned)</p>'
+                : '<button type="button" class="btn btn-primary" id="proComplete-' + id + '" style="margin-top:14px;width:100%">✓ Mark complete (+30 XP)</button>');
+      box.hidden = false;
+      btn.setAttribute("aria-expanded","true");
+      box.querySelectorAll("[data-pro-kc]").forEach(function(ob){
+        ob.addEventListener("click", function(){
+          if(profile.proKc && profile.proKc[id]) return;
+          var pick = +ob.getAttribute("data-pro-kc"), fb = document.getElementById("proKcFb-" + id);
+          if(pick === l[8]){
+            if(!profile.proKc) profile.proKc = {};
+            profile.proKc[id] = true; saveProfile();
+            ob.classList.add("right");
+            box.querySelectorAll("[data-pro-kc]").forEach(function(x){ x.disabled = true; });
+            fb.className = "feedback show right";
+            fb.querySelector("b").textContent = "✓ Correct! +10 XP";
+            fb.querySelector("p").textContent = l[9];
+            awardXp(10, "Pro knowledge check: " + l[2]);
+          } else {
+            ob.classList.add("wrong"); ob.disabled = true;
+            fb.className = "feedback show wrong";
+            fb.querySelector("b").textContent = "✕ Not that one — try again.";
+            fb.querySelector("p").textContent = "Re-read the key points above; the professional move is in there.";
+            if(typeof Sfx !== "undefined") Sfx.play("error");
+          }
+        });
+      });
+      var completeBtn = document.getElementById("proComplete-" + id);
+      if(completeBtn) completeBtn.addEventListener("click", function(){
+        if(!profile.proDone) profile.proDone = [];
+        if(profile.proDone.indexOf(id) === -1){
+          profile.proDone.push(id); saveProfile();
+          awardXp(30, "Pro lesson completed: " + l[2]);
+          if(profile.proDone.length === 12)
+            toast("🎓 Pro track complete!", "Your professional-track gold certificate is ready.");
+        }
+        render();
+      });
+      box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    });
+  });
+  document.querySelectorAll("[data-scen]").forEach(function(wrap){
+    var id = wrap.getAttribute("data-scen");
+    var sc = PRO_SCENARIOS.filter(function(x){ return x[0] === id; })[0];
+    wrap.querySelectorAll("[data-scen-opt]").forEach(function(ob){
+      ob.addEventListener("click", function(){
+        var pick = +ob.getAttribute("data-scen-opt");
+        var best = pick === sc[4];
+        wrap.querySelectorAll("[data-scen-opt]").forEach(function(x, xi){
+          x.disabled = true;
+          if(xi === sc[4]) x.classList.add("right");
+          else if(xi === pick) x.classList.add("wrong");
+        });
+        var fb = document.getElementById("scenFb-" + id);
+        fb.className = "feedback show " + (best ? "right" : "wrong");
+        fb.querySelector("b").textContent = best ? "✓ Professional decision!" : "✕ Risky — here is the debrief.";
+        fb.querySelector("p").textContent = sc[5].split("|")[pick] +
+          (best ? "" : " Best move: " + sc[3].split("|")[sc[4]]);
+        if(best && !(profile.proScen && profile.proScen[id])){
+          if(!profile.proScen) profile.proScen = {};
+          profile.proScen[id] = true; saveProfile();
+          awardXp(15, "Pro scenario solved: " + sc[1]);
+        } else if(typeof Sfx !== "undefined") Sfx.play(best ? "success" : "error");
+      });
+    });
+  });
+}
+
+/* ---------- Certificate (free milestone / Premium gold) ---------- */
+var CERT_STORE = "cybershield_cert_v1";
+function certStats(){
+  var bestQuiz = (profile.quizHistory || []).reduce(function(m,h){
+    return h.total ? Math.max(m, Math.round(h.score/h.total*100)) : m; }, 0);
+  return { lessons:(profile.completed || []).length, total:ALL_LESSONS.length,
+           pro:proDoneCount(), xp:profile.xp, level:levelOf(profile.xp),
+           bestQuiz:bestQuiz, badges:(profile.achievements || []).length };
+}
+function certTier(){
+  var st = certStats(), milestone = st.lessons >= 5 || st.xp >= 300;
+  if(isPremium() && st.pro >= 12) return { kind:"gold-pro", eligible:true,
+    title:"Professional Track Certificate", milestone:milestone };
+  if(isPremium() && milestone) return { kind:"gold", eligible:true,
+    title:"Premium Learner Certificate", milestone:milestone };
+  if(milestone) return { kind:"basic", eligible:true,
+    title:"Digital Safety Awareness Certificate", milestone:milestone };
+  return { kind:isPremium() ? "gold" : "basic", eligible:false,
+    title:isPremium() ? "Premium Learner Certificate" : "Digital Safety Awareness Certificate",
+    milestone:milestone };
+}
+function certMilestoneText(){
+  var st = certStats(), tier = certTier();
+  if(tier.kind === "gold-pro") return "👑 Professional track complete — your gold certificate is ready to download.";
+  if(tier.eligible && isPremium()) return "👑 Gold certificate unlocked. Finish all 12 Pro lessons for the professional-track certificate (" + st.pro + "/12 done).";
+  if(tier.eligible) return "🎓 Basic certificate unlocked (" + st.lessons + " lessons · " + st.xp + " XP). Premium upgrades it to gold.";
+  return "Complete 5 lessons or earn 300 XP to unlock your " +
+    (isPremium() ? "gold" : "free") + " certificate — you have " +
+    st.lessons + " lesson" + (st.lessons === 1 ? "" : "s") + " and " + st.xp + " XP so far.";
+}
+function certRecord(name){
+  var rec = null;
+  try{ rec = JSON.parse(localStorage.getItem(CERT_STORE) || "null"); }catch(e){}
+  if(!rec || !rec.id){
+    var rand = "";
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    for(var i = 0; i < 6; i++) rand += chars[Math.floor(Math.random()*chars.length)];
+    rec = { id:"CS-" + new Date().getFullYear() + "-" + rand, date:new Date().toISOString() };
+    try{ localStorage.setItem(CERT_STORE, JSON.stringify(rec)); }catch(e){}
+  }
+  return rec;
+}
+function viewCertificate(){
+  var st = certStats(), tier = certTier();
+  var stats = [["📚", st.lessons + " / " + st.total, "core lessons"],
+               ["👑", st.pro + " / 12", "Pro lessons"],
+               ["⚡", st.xp + " XP", "Level " + st.level],
+               ["🧠", st.bestQuiz ? st.bestQuiz + "%" : "—", "best quiz"],
+               ["🏅", st.badges, "badges earned"]];
+  return '<div class="wrap page-head"><span class="kicker">🎓 Certificate</span>' +
+    '<h1>Your learning, <span class="grad">certified.</span></h1>' +
+    '<p>' + esc(certMilestoneText()) + ' The certificate is generated on your device from your real progress — nothing is uploaded.</p></div>' +
+    '<section style="padding-top:28px"><div class="wrap"><div class="cert-shell">' +
+    '<div class="cert-stats cert-hide-print">' + stats.map(function(x){
+      return '<article class="card" style="text-align:center;padding:16px"><div style="font-size:24px" aria-hidden="true">' + x[0] +
+        '</div><div class="big-num" style="margin:6px 0 2px">' + x[1] + '</div><p>' + x[2] + '</p></article>';
+    }).join("") + '</div>' +
+    '<div class="card cert-hide-print" style="margin-bottom:18px"><div class="cert-name-row">' +
+    '<div><label class="f-label" for="certName">Name on certificate</label>' +
+    '<input class="text-input" id="certName" maxlength="40" placeholder="Your full name" value="' + esc(profile.name || "") + '"></div>' +
+    '<button type="button" class="btn btn-ghost" id="certNewId">↻ New certificate ID</button></div>' +
+    '<p class="small muted" style="margin-top:12px">' +
+    (tier.eligible
+      ? (isPremium() ? '👑 Gold certificate — Premium.' : 'Free basic certificate. <a href="#/plans">Premium upgrades it to gold</a> with the Pro track.')
+      : 'Preview below is watermarked until you reach the milestone: <a href="#/learn">complete lessons</a> or earn XP in quizzes and simulators.') +
+    '</p></div>' +
+    '<div class="cert-preview"><canvas id="certCanvas" width="1600" height="1131" ' +
+    'aria-label="Certificate preview for ' + esc(profile.name || "learner") + '"></canvas></div>' +
+    '<div class="cert-controls">' +
+    '<button type="button" class="btn btn-primary" id="certDownload"' + (tier.eligible ? '' : ' disabled style="opacity:.55"') + '>⬇️ Download certificate PNG</button>' +
+    '<button type="button" class="btn btn-ghost" id="certPrint">🖨️ Print view</button>' +
+    (isPremium() ? '<a class="btn btn-ghost" href="#/pro">👑 Pro Track (' + st.pro + '/12)</a>'
+                 : '<a class="btn btn-ghost" href="#/plans">👑 Upgrade to gold</a>') +
+    '</div>' +
+    '<p class="small muted cert-hide-print" id="certNote" style="margin-top:12px" role="status" aria-live="polite"></p>' +
+    '</div></div></section>';
+}
+function drawCertificate(){
+  var canvas = document.getElementById("certCanvas");
+  if(!canvas) return;
+  var nameInput = document.getElementById("certName");
+  var name = (nameInput && nameInput.value.trim()) || profile.name || "Cyber Learner";
+  var st = certStats(), tier = certTier(), rec = certRecord(name);
+  var gold = tier.kind !== "basic";
+  var ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  var accent = gold ? "#b8860b" : "#0369a1", accent2 = gold ? "#d4af37" : "#22d3ee";
+  /* paper + borders */
+  ctx.fillStyle = "#fdfcf7"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = gold ? "#14100a" : "#071326"; ctx.fillRect(0,0,W,26); ctx.fillRect(0,H-26,W,26);
+  ctx.strokeStyle = accent2; ctx.lineWidth = 6; ctx.strokeRect(48,48,W-96,H-96);
+  ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(70,70,W-140,H-140);
+  ctx.textAlign = "center";
+  /* shield mark */
+  ctx.save(); ctx.translate(W/2, 168);
+  ctx.beginPath();
+  ctx.moveTo(0,-62); ctx.lineTo(46,-44); ctx.lineTo(46,6);
+  ctx.quadraticCurveTo(46,46,0,66); ctx.quadraticCurveTo(-46,46,-46,6);
+  ctx.lineTo(-46,-44); ctx.closePath();
+  ctx.fillStyle = gold ? "rgba(212,175,55,.16)" : "rgba(34,211,238,.14)"; ctx.fill();
+  ctx.strokeStyle = accent; ctx.lineWidth = 5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-20,2); ctx.lineTo(-6,18); ctx.lineTo(24,-16);
+  ctx.strokeStyle = "#059669"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = accent;
+  ctx.font = "700 34px 'JetBrains Mono', monospace";
+  ctx.fillText("C Y B E R   S E N T I N E L", W/2, 292);
+  ctx.fillStyle = "#5b6472"; ctx.font = "600 24px 'Public Sans', sans-serif";
+  ctx.fillText("Learn. Detect. Protect.  ·  by Los Noches", W/2, 332);
+  ctx.fillStyle = "#111827"; ctx.font = "800 72px Sora, sans-serif";
+  ctx.fillText(tier.title, W/2, 438);
+  ctx.fillStyle = "#5b6472"; ctx.font = "400 30px 'Public Sans', sans-serif";
+  ctx.fillText("This certificate is proudly presented to", W/2, 512);
+  /* name, shrink to fit */
+  var size = 84;
+  ctx.font = "800 " + size + "px Sora, sans-serif";
+  while(ctx.measureText(name).width > W - 340 && size > 34){
+    size -= 4; ctx.font = "800 " + size + "px Sora, sans-serif";
+  }
+  ctx.fillStyle = gold ? "#8a6508" : "#075985";
+  ctx.fillText(name, W/2, 618);
+  ctx.strokeStyle = accent2; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(W/2 - 340, 652); ctx.lineTo(W/2 + 340, 652); ctx.stroke();
+  var line = tier.kind === "gold-pro"
+    ? "for completing the 12-lesson Professional Track (SOC, incident response, network & web security,"
+    : "for completing cybersecurity and digital-safety learning on Cyber Sentinel";
+  var line2 = tier.kind === "gold-pro"
+    ? "ethical hacking basics, malware analysis, cloud, OSINT, forensics, GRC and career roadmap)"
+    : "(" + st.lessons + " core lesson" + (st.lessons === 1 ? "" : "s") +
+      (st.pro ? ", " + st.pro + " Pro lesson" + (st.pro === 1 ? "" : "s") : "") +
+      " · " + st.xp + " XP · Level " + st.level +
+      (st.bestQuiz ? " · best quiz " + st.bestQuiz + "%" : "") + ")";
+  ctx.fillStyle = "#374151"; ctx.font = "400 29px 'Public Sans', sans-serif";
+  ctx.fillText(line, W/2, 716);
+  ctx.fillText(line2, W/2, 760);
+  if(tier.kind === "gold-pro"){
+    ctx.font = "400 27px 'Public Sans', sans-serif"; ctx.fillStyle = "#5b6472";
+    ctx.fillText(st.xp + " XP · Level " + st.level + (st.bestQuiz ? " · best quiz " + st.bestQuiz + "%" : ""), W/2, 806);
+  }
+  /* date / id / signature */
+  var dateStr = new Date(rec.date).toLocaleDateString("en-GB",
+    { day:"numeric", month:"long", year:"numeric" });
+  ctx.textAlign = "left"; ctx.fillStyle = "#111827";
+  ctx.font = "700 28px 'Public Sans', sans-serif";
+  ctx.fillText(dateStr, 190, 952);
+  ctx.font = "400 23px 'Public Sans', sans-serif"; ctx.fillStyle = "#5b6472";
+  ctx.fillText("Date of issue", 190, 990);
+  ctx.fillText("Certificate ID: " + rec.id, 190, 1030);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#111827";
+  ctx.font = "italic 700 52px 'Segoe Script', 'Brush Script MT', cursive";
+  ctx.fillText("Los Noches", W - 190, 952);
+  ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W - 470, 972); ctx.lineTo(W - 190, 972); ctx.stroke();
+  ctx.font = "400 23px 'Public Sans', sans-serif"; ctx.fillStyle = "#5b6472";
+  ctx.fillText("Los Noches · Cyber Sentinel", W - 190, 1010);
+  if(gold){
+    ctx.textAlign = "center"; ctx.fillStyle = accent;
+    ctx.font = "700 24px 'JetBrains Mono', monospace";
+    ctx.fillText("👑  P R E M I U M", W/2, 1030);
+  }
+  if(!tier.eligible){
+    ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(-0.32);
+    ctx.fillStyle = "rgba(185,28,28,.16)";
+    ctx.font = "800 170px Sora, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("PREVIEW", 0, 60); ctx.restore();
+  }
+}
+function initCertificate(){
+  var nameInput = document.getElementById("certName");
+  var note = document.getElementById("certNote");
+  function draw(){ drawCertificate(); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  draw();
+  if(nameInput){
+    var t = null;
+    nameInput.addEventListener("input", function(){
+      clearTimeout(t); t = setTimeout(draw, 180);
+    });
+  }
+  var newId = document.getElementById("certNewId");
+  if(newId) newId.addEventListener("click", function(){
+    try{ localStorage.removeItem(CERT_STORE); }catch(e){}
+    draw();
+    if(note) note.textContent = "New certificate ID generated: " + certRecord("").id;
+  });
+  var dl = document.getElementById("certDownload");
+  if(dl) dl.addEventListener("click", function(){
+    var tier = certTier();
+    if(!tier.eligible){
+      if(note) note.textContent = "Reach the milestone first: 5 lessons or 300 XP. Your preview shows exactly what you will get.";
+      return;
+    }
+    var name = (nameInput && nameInput.value.trim()) || profile.name || "Cyber Learner";
+    if(name && name !== profile.name){ profile.name = name.slice(0,30); saveProfile(); }
+    drawCertificate();
+    var canvas = document.getElementById("certCanvas");
+    function save(blob){
+      if(!blob){ if(note) note.textContent = "Download failed in this browser — use Print view instead."; return; }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cyber-sentinel-certificate-" + certRecord(name).id + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      if(note) note.textContent = "✅ Certificate PNG downloaded (" + certRecord(name).id + "). Share it, print it, frame it.";
+      toast("🎓 Certificate downloaded", tier.title + " · " + certRecord(name).id);
+    }
+    if(canvas.toBlob) canvas.toBlob(save, "image/png");
+    else {
+      var a2 = document.createElement("a");
+      a2.href = canvas.toDataURL("image/png");
+      a2.download = "cyber-sentinel-certificate.png";
+      document.body.appendChild(a2); a2.click(); a2.remove();
+    }
+  });
+  var printBtn = document.getElementById("certPrint");
+  if(printBtn) printBtn.addEventListener("click", function(){
+    drawCertificate();
+    var preview = document.querySelector(".cert-preview");
+    if(preview) preview.scrollIntoView({ behavior:"smooth", block:"center" });
+    if(note) note.textContent = "Print view ready — use your browser's Print command (Ctrl+P / ⋮ → Print). Only the certificate prints; landscape fits best. Or download the PNG above.";
+  });
+}
+paintPremiumBadge();
+
 /* ---------- 3. Navigation + router ---------- */
 /* Desktop: five calm links. Mobile menu keeps every destination. */
 var NAV = [["home","Overview"],["learn","Learn"],["simulations","Safety Tools"],["scanner","Scanner"],
            ["safety","Resources"],["plans","Plans"],["dashboard","Dashboard"]];
 var NAV_MOBILE = [["home","Overview"],["learn","Learn"],["threats","Threat Library"],
            ["simulations","Safety Tools"],["scanner","File & Link Scanner"],["quiz","Quiz Center"],["safety","Resources & Help"],
-           ["plans","Plans & Business Model"],["dashboard","Dashboard"],["about","About & FAQ"]];
+           ["plans","Plans & Business Model"],["pro","👑 Pro Track"],["certificate","🎓 Certificate"],["dashboard","Dashboard"],["about","About & FAQ"]];
 document.getElementById("navLinks").innerHTML = NAV.map(function(n){
   return '<a href="#/'+n[0]+'" data-route="'+n[0]+'">'+n[1]+'</a>'; }).join("");
 document.getElementById("mobileMenu").innerHTML = NAV_MOBILE.map(function(n){
@@ -3220,14 +3882,14 @@ function routeTitle(r){
     return (c ? c.name + " lessons" : "Learn Center") + " · " + base; }
   if(r.view==="simulations") return "Safety Tools — " + (SIM_TAB_TITLES[r.param] || "Phishing Simulator") + " · " + base;
   return ({ threats:"Threat Library", safety:"Digital Safety & Emergency Help", quiz:"Quiz Center",
-            scanner:"File & Link Scanner", dashboard:"My Dashboard", plans:"Plans & Business Model", about:"About & FAQ" }[r.view] || base) + " · " + base;
+            scanner:"File & Link Scanner", dashboard:"My Dashboard", plans:"Plans & Business Model", pro:"Pro Track (Premium)", certificate:"Certificate", about:"About & FAQ" }[r.view] || base) + " · " + base;
 }
 window.addEventListener("hashchange", render);
 function render(){
   var r = parseRoute();
   var views = { home:viewHome, learn:viewLearn, lesson:viewLesson, threats:viewThreats,
                 safety:viewSafety, simulations:viewSimulations, scanner:viewScanner, quiz:viewQuiz,
-                dashboard:viewDashboard, plans:viewPlans, about:viewAbout };
+                dashboard:viewDashboard, plans:viewPlans, pro:viewPro, certificate:viewCertificate, about:viewAbout };
   if(!views[r.view]){
     history.replaceState(null, "", "#/home");
     r = { view:"home", param:"" };
@@ -3246,7 +3908,7 @@ function render(){
   var app = document.getElementById("app");
   /* Direction-aware slide: forward through the nav order slides in
      from the right, going back from the left, same view fades up. */
-  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:4, safety:5, plans:6, dashboard:7, about:8 };
+  var ORDER = { home:0, learn:1, lesson:1, threats:2, simulations:3, quiz:3, scanner:4, safety:5, plans:6, pro:6, certificate:7, dashboard:7, about:8 };
   var prevIdx = ORDER[lastRouteKey.split("/")[0]], nextIdx = ORDER[r.view];
   var slideCls = (!lastRouteKey || prevIdx === undefined || prevIdx === nextIdx) ? "slide-fade"
     : (nextIdx > prevIdx ? "slide-from-right" : "slide-from-left");
@@ -3285,6 +3947,9 @@ function afterRender(r){
   if(r.view==="quiz") initQuizCenter(r.param);
   if(r.view==="dashboard") initDashboard();
   if(r.view==="plans") initPlans();
+  if(r.view==="pro") initPro();
+  if(r.view==="certificate") initCertificate();
+  document.body.classList.toggle("on-certificate", r.view==="certificate");
   if(r.view==="about"){ initAccordions(); initFeedback(); }
 }
 
@@ -3908,8 +4573,11 @@ var simState = { tab:"phishing" };
    The check rows are Cyber Sentinel's own named checks — never fake
    antivirus-vendor results. Real vendor data appears only if the user
    adds their own VirusTotal API key (sent only to virustotal.com). */
-var scanState = { mode:"file", report:null, filter:"all", section:"detection", busy:false };
-var SCAN_MAX_BYTES = 10 * 1024 * 1024; /* Free limit — Premium allows larger files (see Plans) */
+var scanState = { mode:"file", report:null, filter:"all", section:"detection", busy:false, batch:[] };
+var SCAN_FREE_BYTES = 10 * 1024 * 1024;
+var SCAN_PREMIUM_BYTES = 200 * 1024 * 1024; /* Premium: 200 MB + batch (see Plans) */
+function scanMaxBytes(){ return isPremium() ? SCAN_PREMIUM_BYTES : SCAN_FREE_BYTES; }
+function scanLimitLabel(){ return isPremium() ? "200 MB" : "10 MB"; }
 var VT_KEY_STORE = "cybershield_vt_key_v1";
 var SCAN_HISTORY_STORE = "cybershield_scan_history_v1";
 
@@ -4379,7 +5047,10 @@ async function scanAnalyzeFile(file, onProgress){
     rep.hashes.sha256 = scanHex(await crypto.subtle.digest("SHA-256", bytes));
     rep.hashes.sha1 = scanHex(await crypto.subtle.digest("SHA-1", bytes));
   }
-  rep.hashes.md5 = scanMd5(bytes);
+  if(bytes.length <= 32*1024*1024) rep.hashes.md5 = scanMd5(bytes);
+  else { rep.hashes.md5 = "";
+    scanAddCheck(rep, "MD5 fingerprint", "info",
+      "Skipped for this very large file to save device memory — the SHA-256 fingerprint above is the one that matters.", 0); }
   onProgress(68, "Checking file type, structure and hidden content…");
   await new Promise(function(r){ setTimeout(r, 0); });
 
@@ -4925,6 +5596,7 @@ async function scanVtFetch(rep, box){
 /* ---- page view + wiring ---- */
 function viewScanner(){
   var mode = scanState.mode;
+  var prem = isPremium();
   return '<div class="wrap page-head"><span class="kicker">File &amp; Link Scanner</span>' +
     '<h1>Scan a file or link. <span class="grad">See what looks safe — and what doesn\'t.</span></h1>' +
     '<p>A VirusTotal-style report that runs <b style="color:var(--ink)">entirely on your device</b>: ' +
@@ -4955,9 +5627,11 @@ function viewScanner(){
         '<p>APK from a WhatsApp link? “Invoice.pdf.exe”? A zip from a stranger? Drop it and see every check — ' +
         'macros, hidden programs, packed code, ransom words, fake extensions.</p>' +
         '<span class="btn btn-primary">Choose file</span>' +
-        '<p class="small" style="margin-top:14px">Free up to 10 MB · scanned locally · nothing leaves your device · Premium allows larger files</p>' +
+        (prem
+        ? '<p class="small" style="margin-top:14px">👑 Premium: up to 200 MB per file · batch scan up to 10 files · scanned locally · nothing leaves your device. Very large files use lots of memory — close other tabs first.</p>'
+        : '<p class="small" style="margin-top:14px">Free up to 10 MB · scanned locally · nothing leaves your device · <a href="#/plans">👑 Premium: 200 MB + batch scan</a></p>') +
       '</div>' +
-      '<input type="file" id="scanFileInput" hidden aria-label="File to scan">' +
+      '<input type="file" id="scanFileInput" hidden' + (prem ? ' multiple' : '') + ' aria-label="File to scan">' +
       '<div class="scan-examples"><span>Try a safe test:</span>' +
         '<button type="button" class="chip" data-scan-sample="clean">📄 Clean text file</button>' +
         '<button type="button" class="chip" data-scan-sample="eicar">🦠 EICAR test pattern</button>' +
@@ -4977,7 +5651,7 @@ function viewScanner(){
         '<button type="button" class="chip" data-scan-url-sample="https://www.google.com">✅ google.com</button>' +
       '</div>' +
     '</div>' +
-    '<div id="scanProgress"></div><div id="scanError"></div><div id="scanResult"></div>' +
+    '<div id="scanProgress"></div><div id="scanError"></div><div id="scanBatch"></div><div id="scanResult"></div>' +
     '<div class="scan-box scan-vt"><h4>🌐 Mode B — VirusTotal (optional, off by default, leaves this device)</h4>' +
       '<p class="small muted">Mode A above never sends anything. Mode B is separate: if you add your own free ' +
       'VirusTotal key <b>and</b> tick consent on a report, Cyber Sentinel asks virustotal.com for real vendor verdicts. ' +
@@ -5101,23 +5775,63 @@ function scanSetError(msg){
   var box = document.getElementById("scanError");
   if(box) box.innerHTML = msg ? '<div class="scan-error" role="alert">' + esc(msg) + "</div>" : "";
 }
-async function scanRunFile(file){
-  if(scanState.busy || !file) return;
+async function scanRunFile(file){ return scanRunFiles(file ? [file] : []); }
+async function scanRunFiles(files){
+  if(scanState.busy || !files || !files.length) return;
   scanSetError("");
-  if(file.size > SCAN_MAX_BYTES){
-    scanSetError("“" + file.name + "” is " + scanFmtSize(file.size) +
-      " — over the free 10 MB on-device limit, so it was not scanned (nothing was uploaded). Premium allows larger file scanning (see Plans). " +
-      "For very large files, check the fingerprint on VirusTotal or scan with your antivirus.");
+  var batchBox = document.getElementById("scanBatch");
+  if(batchBox) batchBox.innerHTML = "";
+  if(files.length > 1 && !isPremium()){
+    scanSetError("Batch scanning is a 👑 Premium feature — free scans one file at a time (up to 10 MB). Premium allows 200 MB per file and batches of up to 10. See Plans to upgrade.");
     Sfx.play("error");
     return;
   }
+  var list = files.slice(0, 10), skipped = [];
+  if(files.length > 10) skipped.push((files.length - 10) + " extra file(s) beyond the 10-file batch limit were not scanned.");
+  var limit = scanMaxBytes();
+  list = list.filter(function(f){
+    if(f.size > limit){
+      skipped.push("“" + f.name + "” is " + scanFmtSize(f.size) + " — over the " +
+        (isPremium() ? "Premium 200 MB" : "free 10 MB") + " on-device limit, so it was not scanned (nothing was uploaded)." +
+        (isPremium() ? " For even larger files, check the fingerprint on VirusTotal or scan with your antivirus."
+                     : " 👑 Premium raises the limit to 200 MB — see Plans."));
+      return false;
+    }
+    return true;
+  });
+  if(skipped.length) scanSetError(skipped.join(" "));
+  if(!list.length){ Sfx.play("error"); return; }
   scanState.busy = true;
   document.getElementById("scanResult").innerHTML = "";
+  var reps = [];
   try{
-    var rep = await scanAnalyzeFile(file, scanSetProgress);
-    scanSaveHistory(rep);
+    for(var i = 0; i < list.length; i++){
+      var rep = await scanAnalyzeFile(list[i], function(pct, label){
+        scanSetProgress(Math.round((i + pct/100) / list.length * 100),
+          (list.length > 1 ? "File " + (i+1) + " of " + list.length + " · " : "") + label);
+      });
+      scanSaveHistory(rep);
+      reps.push(rep);
+    }
     scanSetProgress(null);
-    scanShowReport(rep);
+    scanState.batch = reps;
+    if(reps.length > 1 && batchBox){
+      batchBox.innerHTML = '<div class="scan-box" style="margin-top:18px"><h4>👑 Batch results — ' +
+        reps.length + ' files scanned on this device</h4>' +
+        '<p class="small muted">Tap a file to see its full report.</p>' +
+        reps.map(function(r, idx){
+          return '<button type="button" class="batch-row" data-batch-i="' + idx + '">' +
+            '<span class="b-name">' + esc(r.name) + ' <span class="muted small">(' + scanFmtSize(r.size) + ')</span></span>' +
+            '<span><b>' + r.score + '/100</b> · ' + esc(r.verdictLabel) + ' · ' + r.flagged + ' flagged</span></button>';
+        }).join("") + '</div>';
+      batchBox.querySelectorAll("[data-batch-i]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          scanShowReport(scanState.batch[+btn.getAttribute("data-batch-i")]);
+        });
+      });
+    }
+    var firstFlagged = reps.filter(function(r){ return r.flagged > 0; })[0];
+    scanShowReport(firstFlagged || reps[0]);
   }catch(err){
     scanSetProgress(null);
     scanSetError("Scan failed: " + (err.message || "could not read that file") +
@@ -5158,7 +5872,7 @@ function initScanner(){
     drop.addEventListener("keydown", function(e){
       if(e.key === "Enter" || e.key === " "){ e.preventDefault(); input.click(); } });
     input.addEventListener("change", function(){
-      if(input.files && input.files[0]) scanRunFile(input.files[0]);
+      if(input.files && input.files.length) scanRunFiles(Array.prototype.slice.call(input.files));
       input.value = "";
     });
     ["dragenter","dragover"].forEach(function(ev){
@@ -5166,8 +5880,8 @@ function initScanner(){
     ["dragleave","drop"].forEach(function(ev){
       drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
     drop.addEventListener("drop", function(e){
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if(f) scanRunFile(f);
+      var fs = e.dataTransfer && e.dataTransfer.files;
+      if(fs && fs.length) scanRunFiles(Array.prototype.slice.call(fs));
     });
   }
   document.querySelectorAll("[data-scan-sample]").forEach(function(btn){
@@ -6049,6 +6763,17 @@ function viewDashboard(){
         : '<p style="margin-top:10px">Not assessed yet. Seven habit areas, two minutes, personalised lesson plan. <a href="#/simulations" data-open-tab="assessment">Start →</a></p>')+'</article>'+
     '</div>'+
 
+    '<div class="grid g2" style="margin-top:16px">' +
+    '<article class="card reveal"><h3>' + (isPremium() ? '👑 Premium active' : '👑 Pro Track (Premium)') + '</h3>' +
+    '<p style="margin:8px 0 14px">' + (isPremium()
+      ? 'Pro lessons completed: <b style="color:var(--ink)">' + (profile.proDone||[]).length + ' / 12</b>. Scanner limit: 200 MB + batch scan.'
+      : '12 professional lessons (SOC, incident response, ethical hacking basics &amp; more), 200 MB + batch scanner, pro scenarios and a gold certificate.') + '</p>' +
+    '<a class="btn ' + (isPremium() ? 'btn-primary' : 'btn-ghost') + '" href="' + (isPremium() ? '#/pro' : '#/plans') + '">' +
+    (isPremium() ? 'Open Pro Track' : 'See Premium plans') + '</a></article>' +
+    '<article class="card reveal"><h3>🎓 Certificate</h3>' +
+    '<p style="margin:8px 0 14px">' + certMilestoneText() + '</p>' +
+    '<a class="btn btn-ghost" href="#/certificate">Get my certificate</a></article></div>' +
+
     '<div class="card reveal" style="margin-top:16px;border-color:rgba(251,113,133,.35)">'+
     '<h3>Reset progress</h3><p style="margin:8px 0 14px">Erase your local profile — XP, lessons, history, badges and checklist — from this browser. This cannot be undone.</p>'+
     '<button class="btn btn-ghost" id="resetProfile" type="button" style="border-color:rgba(251,113,133,.5);color:var(--red)">Reset all progress</button>'+
@@ -6101,12 +6826,13 @@ function viewPlans(){
     "File &amp; Link Scanner — private on-device scan, files up to 10 MB",
     "Cyber Guardian companion + voice assistant",
     "Personal dashboard, XP, badges &amp; daily challenge",
+    "Basic certificate at learning milestones (5 lessons or 300 XP)",
     "Emergency guides — always free, for everyone"];
-  var premium = ["Professional track: advanced lessons (SOC basics, incident response, network security, ethical-hacking awareness, malware, cloud, forensics &amp; careers)",
-    "Larger file scanning in the File &amp; Link Scanner (free up to 10 MB)",
-    "Pro decision scenarios — harder, job-style cases",
-    "Certificate of completion for the professional track",
-    "Priority support from the owner"];
+  var premium = ["👑 Pro track: 12 professional lessons — SOC, incident response, network &amp; web security, ethical hacking basics, malware analysis, BEC, cloud, OSINT, forensics, GRC &amp; career roadmap (+XP)",
+    "Scanner upgrade: files up to 200 MB (free: 10 MB) + batch scan up to 10 files",
+    "Pro decision scenarios — harder, job-style cases with XP",
+    "👑 Gold certificate (professional-track certificate when you finish all 12)",
+    "Crown badge in the nav + priority support from the owner"];
   var schools = ["Per-student licensing — priced for whole classes, not per device",
     "Teacher dashboard concept: class progress at a glance (in development)",
     "Classroom workshops run with your teachers",
@@ -6152,7 +6878,7 @@ function viewPlans(){
     '<ol class="pay-steps">' +
     '<li><span><b>Scan the QR</b> with your banking or wallet app and pay your plan amount.</span></li>' +
     '<li><span><b>Send the payment screenshot + your plan name</b> (e.g. “Premium — 1 year”) to <a href="mailto:dealerdeath092@gmail.com?subject=Cyber%20Sentinel%20payment%20screenshot">dealerdeath092@gmail.com</a> or call/message <a href="tel:+9779714546709">9714546709</a>.</span></li>' +
-    '<li><span><b>Activation:</b> the owner confirms your payment and activates your plan.</span></li>' +
+    '<li><span><b>Activation:</b> the owner confirms your payment and sends you your Premium unlock code — enter it in the box below.</span></li>' +
     '</ol>' +
     '<div class="contact-row">' +
     '<a class="btn btn-primary" href="mailto:dealerdeath092@gmail.com?subject=Cyber%20Sentinel%20Premium%20activation&amp;body=Hi!%20I%20paid%20for%20Cyber%20Sentinel%20Premium.%20My%20plan%3A%20%0AAttaching%20my%20payment%20screenshot.">✉️ dealerdeath092@gmail.com</a>' +
@@ -6160,6 +6886,10 @@ function viewPlans(){
     '</div>' +
     '<p class="pay-safe">🛡️ Safety check: confirm the receiver name in your banking app before paying. The owner will never ask for your OTP, PIN or password.</p>' +
     '</div></div></div></section>' +
+
+    '<section style="padding-top:0"><div class="wrap"><div class="card unlock-card reveal" id="unlockCard">' +
+    unlockCardHtml() +
+    '</div></div></section>' +
 
     '<section class="alt"><div class="wrap">' +
     secHead("Beyond subscriptions","Three more ways Cyber Sentinel earns","Training and partnerships keep the free core free — without ads, and without selling data.") +
@@ -6198,6 +6928,7 @@ function viewPlans(){
     '</div></div></section>';
 }
 function initPlans(){
+  initUnlock();
   var msgs = {
     premium: ["Cyber Sentinel Premium", "Hi! I want Cyber Sentinel Premium (Rs 199/month or Rs 1,499/year). I will pay by the Nabil Bank QR on the Plans page and send my payment screenshot here for activation. My plan: "],
     school: ["Cyber Sentinel for our school", "Hi! I am from a school/institution and want Cyber Sentinel per-student licensing. Please share pricing and details."],
